@@ -1,0 +1,2 @@
+# fwmag
+magnetic charging

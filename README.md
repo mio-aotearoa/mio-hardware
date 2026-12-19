@@ -1,5 +1,5 @@
 # FramePico2-Expansion-Card
-A USB Type-C devboard dongle based on RP2354, with 2 ports, in expansion card form factor. Soon available on Crowd Supply.
+A USB Type-C devboard dongle based on RP2354, with 2 ports, in expansion card form factor. Now on Crowd Supply, soon to be launched. Subscribe here to the campaign: [https://www.crowdsupply.com/riscfruit-laboratory/framepico2-expansion-card](https://www.crowdsupply.com/riscfruit-laboratory/framepico2-expansion-card)
 
 ### Gallery
 ![Front](images/pico2-expansion-card-front.png)

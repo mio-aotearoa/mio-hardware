@@ -52,11 +52,11 @@ donor_z = cavity_floor + (cavity_height - donor_board_thickness) / 2;
 // Stock Framework bosses at y=10.5 fall inside this donor bay.
 pcb_boss_y = pcb_y + 3.0;
 donor_hole_y = donor_y + 2.5;
-// Donor-board mounting posts at the 16.3 mm study hole spacing. These
-// capture the salvaged board with screws instead of relying on solder joints.
-donor_post_d = 4.0;
+// Donor-board locating posts at the 16.3 mm study hole spacing. They fit
+// inside the 3.0 mm donor holes, with a pilot hole for a retaining screw.
+donor_post_d = donor_hole_d - 0.2;
 // Posts run from the cavity floor through the donor board thickness, so the
-// salvaged board can be screwed down instead of resting on solder joints.
+// donor board can slide over them and be retained by screws from above.
 donor_post_height = donor_z + donor_board_thickness - cavity_floor;
 // Simple front bezel frame around the trial opening. It is a study proxy,
 // not a finished latch or fastener design.

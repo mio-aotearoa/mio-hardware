@@ -1,3 +1,6 @@
+// Rev 0.1 concept study (legacy). Open-front packaging study only; it keeps the
+// unmeasured 26 x 6 x 3.3 mm donor proxy and 18 x 4.4 mm opening proxy.
+// Current mechanical work is in magsafe_fit_check.scad (Rev 0.3).
 base = [30.0, 32.0, 6.8];
 side_wall = 1.5;
 pcb_gap = 0.5;

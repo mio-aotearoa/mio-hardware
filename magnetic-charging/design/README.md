@@ -19,10 +19,11 @@ Printable STLs exported from this revision are in [`stl/`](stl/).
 - Shortens the dummy PCB to **26.0 × 16.4 × 0.8 mm**.
 - Keeps a generous **20.0 × 5.2 mm** trial opening. The photo pin-slot is about 14.3 mm, but plug size and face height are still unmeasured.
 - Adds an assembly-only flex proxy behind the board.
+- Adds donor-board mounting posts at the 16.3 mm study hole spacing and a simple front bezel frame around the trial opening, both as study proxies.
 
 These photo-derived sizes are study values, not caliper measurements. The arithmetic is in [package Rev 0.3](../research/package-rev-0.3.md). If the receptacle face is really about 28 mm wide, it will not fit inside the 27 mm cavity and has to be rechecked against the front opening.
 
-The lid is still Framework's incomplete lid module. Latch hardware, donor-board screws, and a finished bezel are not designed yet.
+The lid is still Framework's incomplete lid module. The donor-board mounting posts and front bezel added in this revision are study proxies only; latch hardware, finished fasteners, and a final bezel are not designed yet.
 
 ## Rev 0.2 fit-check
 

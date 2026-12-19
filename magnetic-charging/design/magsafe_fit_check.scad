@@ -52,6 +52,16 @@ donor_z = cavity_floor + (cavity_height - donor_board_thickness) / 2;
 // Stock Framework bosses at y=10.5 fall inside this donor bay.
 pcb_boss_y = pcb_y + 3.0;
 donor_hole_y = donor_y + 2.5;
+// Donor-board mounting posts at the 16.3 mm study hole spacing. These
+// capture the salvaged board with screws instead of relying on solder joints.
+donor_post_d = 4.0;
+// Posts run from the cavity floor through the donor board thickness, so the
+// salvaged board can be screwed down instead of resting on solder joints.
+donor_post_height = donor_z + donor_board_thickness - cavity_floor;
+// Simple front bezel frame around the trial opening. It is a study proxy,
+// not a finished latch or fastener design.
+bezel_margin = 1.5;
+bezel_depth = 1.0;
 
 module oval_cutout(width, height, depth) {
     hull() {
@@ -69,31 +79,60 @@ module relocated_pcb_bosses() {
             boss(boss_radius, false, true);
 }
 
-module fit_check_base() {
+module donor_mounting_posts() {
+    for (x = [base[0] / 2 - donor_hole_spacing / 2,
+              base[0] / 2 + donor_hole_spacing / 2])
+        translate([x, donor_hole_y, cavity_floor])
+            difference() {
+                cylinder(d=donor_post_d, h=donor_post_height, $fn=32);
+                translate([0, 0, side_wall])
+                    cylinder(d=1.6, h=donor_post_height, $fn=24);
+            }
+}
+
+module front_bezel() {
+    bw = min(port_opening_width + bezel_margin * 2, base[0]);
+    bh = min(port_opening_height + bezel_margin * 2, base[2]);
+    // Extend slightly into the front wall to avoid a coplanar shared face.
+    bd = bezel_depth + 0.1;
     difference() {
-        union() {
+        translate([base[0] / 2 - bw / 2, -bezel_depth,
+                  base[2] / 2 - bh / 2])
+            cube([bw, bd, bh]);
+        translate([base[0] / 2 - port_opening_width / 2, -bezel_depth - 0.1,
+                  base[2] / 2 - port_opening_height / 2])
+            cube([port_opening_width, bd + 0.2, port_opening_height]);
+    }
+}
+
+module fit_check_base() {
+    union() {
+        difference() {
             expansion_card_base(open_end=false, make_printable=true, pcb_mount="");
-            relocated_pcb_bosses();
+
+            translate([
+                base[0] / 2,
+                -0.2,
+                base[2] / 2
+            ])
+                oval_cutout(port_opening_width, port_opening_height, side_wall + 0.6);
+
+            // Pocket for the photo-estimate donor envelope.
+            translate([
+                donor_x - donor_clearance,
+                donor_y - 0.05,
+                donor_z - donor_clearance
+            ])
+                cube([
+                    donor_board_width + donor_clearance * 2,
+                    donor_board_depth + 0.15,
+                    donor_board_thickness + donor_clearance * 2
+                ]);
         }
 
-        translate([
-            base[0] / 2,
-            -0.2,
-            base[2] / 2
-        ])
-            oval_cutout(port_opening_width, port_opening_height, side_wall + 0.6);
-
-        // Pocket for the photo-estimate donor envelope.
-        translate([
-            donor_x - donor_clearance,
-            donor_y - 0.05,
-            donor_z - donor_clearance
-        ])
-            cube([
-                donor_board_width + donor_clearance * 2,
-                donor_board_depth + 0.15,
-                donor_board_thickness + donor_clearance * 2
-            ]);
+        relocated_pcb_bosses();
+        donor_mounting_posts();
+        front_bezel();
     }
 }
 
@@ -189,7 +228,9 @@ module print_plate() {
 echo(str("Rev 0.3 donor ", donor_board_width, " x ", donor_board_depth, " x ", donor_board_thickness));
 echo(str("PCB ", pcb_width, " x ", pcb_length, " starting at y=", pcb_y));
 echo(str("relocated bosses y=", pcb_boss_y));
+echo(str("donor posts at y=", donor_hole_y, " spacing=", donor_hole_spacing));
 echo(str("opening ", port_opening_width, " x ", port_opening_height));
+echo(str("bezel ", port_opening_width + bezel_margin * 2, " x ", port_opening_height + bezel_margin * 2));
 
 if (export_part == "base")
     fit_check_base();

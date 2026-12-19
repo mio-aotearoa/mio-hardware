@@ -6635,7 +6635,7 @@
 		(at 93.84695 69.4)
 		(descr "Mounting Hole 2.2mm, no annular, M2")
 		(tags "mounting hole 2.2mm no annular m2")
-		(property "Reference" "H1"
+		(property "Reference" "H2"
 			(at 0.0225 -1.974 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -12548,7 +12548,7 @@
 		(at 116.03445 69.4)
 		(descr "Mounting Hole 2.2mm, no annular, M2")
 		(tags "mounting hole 2.2mm no annular m2")
-		(property "Reference" "H1"
+		(property "Reference" "H3"
 			(at 0.0225 -1.974 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -19133,7 +19133,7 @@
 		(at 102.32 72.12 180)
 		(descr "Waste Electrical and Electronic Equipment Directive https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=CELEX:32012L0019#page=29")
 		(tags "Logo WEEE")
-		(property "Reference" "REF**"
+		(property "Reference" "REF1"
 			(at 0 0 0)
 			(layer "B.SilkS")
 			(hide yes)

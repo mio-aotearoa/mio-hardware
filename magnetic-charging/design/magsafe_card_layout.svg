@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="790" viewBox="0 0 1200 790" role="img" aria-labelledby="title desc">
+<title id="title">Framework MagSafe expansion card packaging concept, revision 0.1</title>
+<desc id="desc">Dimensioned top layout, front view, and enclosure cross section showing a custom PCB and unmeasured MagSafe donor board proxy.</desc>
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#344054"/></marker>
+  <style>
+    text{font-family:Arial,sans-serif;fill:#17212f}.title{font-size:27px;font-weight:700}.sub{font-size:15px;fill:#475467}.head{font-size:19px;font-weight:700}.label{font-size:14px}.small{font-size:12px;fill:#475467}.dim{stroke:#344054;stroke-width:1.5;marker-start:url(#arrow);marker-end:url(#arrow)}.ext{stroke:#98a2b3;stroke-width:1}.shell{fill:#e8edf3;stroke:#344054;stroke-width:2}.pcb{fill:#62a878;stroke:#28643b;stroke-width:2}.donor{fill:#f4a261;stroke:#a64b12;stroke-width:2}.flex{fill:#f2c94c;stroke:#9b7410;stroke-width:1.5}.lid{fill:#b9c5d3;stroke:#344054;stroke-width:2}
+  </style>
+</defs>
+<rect width="1200" height="790" fill="#fff"/>
+<text x="45" y="48" class="title">Framework MagSafe expansion card · packaging concept</text>
+<text x="45" y="76" class="sub">Rev 0.1 · Drawing dimensions in mm where stated · donor-board geometry is a placeholder, not measured</text>
+<text x="55" y="125" class="head">Top layout</text>
+<!-- card plan: 30 x 32, 10 px/mm -->
+<rect x="80" y="155" width="300" height="320" rx="8" class="shell"/>
+<rect x="100" y="160" width="260" height="60" rx="4" class="donor"/>
+<text x="230" y="184" text-anchor="middle" class="label">A2992 donor board proxy</text><text x="230" y="203" text-anchor="middle" class="small">26 × 6 mm plan · unmeasured</text>
+<rect x="100" y="230" width="260" height="240" rx="4" class="pcb"/>
+<text x="230" y="330" text-anchor="middle" class="label">Custom PCB</text><text x="230" y="352" text-anchor="middle" class="label">26 × 24 × 0.8</text>
+<circle cx="117" cy="260" r="8" fill="#fff" stroke="#28643b" stroke-width="2"/><circle cx="343" cy="260" r="8" fill="#fff" stroke="#28643b" stroke-width="2"/>
+<text x="230" y="448" text-anchor="middle" class="small">Framework reference boss locations retained</text>
+<path d="M 200 215 L 200 245 Q 200 255 210 255 L 250 255 L 250 245" fill="none" stroke="#9b7410" stroke-width="7"/>
+<text x="272" y="244" class="small">flex route</text>
+<!-- USB-C plug silhouette -->
+<path d="M 185 475 L 185 505 Q 185 515 195 515 L 265 515 Q 275 515 275 505 L 275 475" fill="#c6ccd4" stroke="#344054" stroke-width="2"/>
+<text x="230" y="540" text-anchor="middle" class="small">Framework USB-C plug (reference proxy)</text>
+<!-- dimensions -->
+<line x1="80" y1="145" x2="380" y2="145" class="dim"/><line x1="80" y1="148" x2="80" y2="155" class="ext"/><line x1="380" y1="148" x2="380" y2="155" class="ext"/><text x="230" y="137" text-anchor="middle" class="label">30</text>
+<line x1="65" y1="155" x2="65" y2="475" class="dim"/><line x1="68" y1="155" x2="80" y2="155" class="ext"/><line x1="68" y1="475" x2="80" y2="475" class="ext"/><text x="49" y="320" transform="rotate(-90 49 320)" text-anchor="middle" class="label">32 shell body</text>
+<!-- front view -->
+<text x="510" y="125" class="head">Front face / bezel concept</text>
+<rect x="520" y="170" width="300" height="68" rx="5" class="shell"/>
+<rect x="580" y="182" width="180" height="44" rx="14" fill="#263241" stroke="#101828" stroke-width="2"/>
+<rect x="594" y="190" width="152" height="28" rx="10" fill="#48576a"/>
+<text x="670" y="264" text-anchor="middle" class="small">30 × 6.8 mm reference shell envelope</text>
+<text x="670" y="288" text-anchor="middle" class="label">18 × 4.4 mm opening proxy</text>
+<text x="670" y="309" text-anchor="middle" class="small">Aperture and receptacle position require measurement</text>
+<!-- section -->
+<text x="510" y="372" class="head">Enclosure cross-section · concept</text>
+<text x="510" y="397" class="small">6.8 mm total thickness · nominal reference cavity approx. 3.8 mm</text>
+<rect x="535" y="430" width="420" height="150" rx="4" fill="#f7f8fa" stroke="#344054" stroke-width="2"/>
+<rect x="535" y="430" width="420" height="24" class="lid"/>
+<rect x="535" y="556" width="420" height="24" class="lid"/>
+<rect x="580" y="465" width="110" height="66" rx="3" class="donor"/>
+<rect x="705" y="510" width="210" height="16" rx="2" class="pcb"/>
+<path d="M 680 499 Q 700 499 705 512" fill="none" stroke="#9b7410" stroke-width="5"/>
+<text x="635" y="493" text-anchor="middle" class="small">board proxy</text><text x="810" y="499" text-anchor="middle" class="small">PCB 0.8 mm</text>
+<text x="745" y="608" text-anchor="middle" class="small">Tray + separate lid; positive board capture and screw/latch details TBD</text>
+<!-- thickness dimension -->
+<line x1="985" y1="430" x2="985" y2="580" class="dim"/><line x1="955" y1="430" x2="990" y2="430" class="ext"/><line x1="955" y1="580" x2="990" y2="580" class="ext"/><text x="1003" y="510" transform="rotate(-90 1003 510)" text-anchor="middle" class="label">6.8</text>
+<!-- legend/caveat -->
+<rect x="45" y="650" width="1110" height="104" rx="8" fill="#fff7e6" stroke="#e5b24a"/>
+<text x="68" y="680" class="head">Next measurements before fit claims</text>
+<text x="68" y="708" class="label">Measure donor PCB outline, thickness, flex exit/fold, and receptacle face; verify board revision and flex pinout.</text>
+<text x="68" y="733" class="label">Validate the lid, bezel retention, USB-C insertion, and target Framework model. This drawing is an early package study.</text>
+</svg>

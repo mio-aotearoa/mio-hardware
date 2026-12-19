@@ -1,6 +1,10 @@
-# fwmag
+# Magnetic charging expansion card
 
-Magnetic charging expansion card research for Framework Laptop.
+Research and CAD for a Framework Laptop expansion card that accepts a MagSafe 3 cable through a salvaged MacBook DC-in board.
 
-- [Expansion card dimensions, MagSafe board research, and concept sketches](research/framework-expansion-card-dimensions.md)
-- [Rev 0.1 CAD package and design assumptions](design/README.md)
+- [Expansion card dimensions, MagSafe board research, and package notes](research/framework-expansion-card-dimensions.md)
+- [Measurement checklist](research/measurement-checklist.md)
+- [Photo measurements from the USB-C-box pictures](research/photo-measurements.md)
+- [Rev 0.3 package study from those estimates](research/package-rev-0.3.md)
+- [Power-path feasibility notes](research/power-path.md)
+- [Rev 0.3 fit-check CAD](design/README.md)

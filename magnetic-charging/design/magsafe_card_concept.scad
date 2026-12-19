@@ -9,6 +9,7 @@ usb_c_h = 2.2;
 rail_h = 4.25;
 boss_y = 10.5;
 boss_x = 3.7;
+hole_d = 2.2;
 
 use <framework_expansion_card_reference.scad>
 
@@ -59,7 +60,7 @@ module custom_pcb() {
 
         for (x = [boss_x, base[0] - boss_x])
             translate([x, boss_y, pcb_h - 0.1])
-                cylinder(r=0.85, h=pcb[2] + 0.2, $fn=32);
+                cylinder(d=hole_d, h=pcb[2] + 0.2, $fn=32);
     }
 }
 

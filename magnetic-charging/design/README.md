@@ -1,25 +1,37 @@
-# MagSafe Expansion Card Concept, Rev 0.1
+# MagSafe Expansion Card CAD
 
-Open `magsafe_card_concept.scad` with OpenSCAD. The assembly uses Framework's official parametric card shell as the mechanical reference and overlays a shorter custom PCB, a simplified USB-C plug, an FPC route, and a captured MagSafe port-board envelope.
+## Rev 0.3 fit-check
 
-## What the model proposes
+Open `magsafe_fit_check.scad` with OpenSCAD. This is the current mechanical step: a printable Framework-style tray, lid, dummy PCB, and dummy donor board sized from the photo estimates.
 
-- Preserve the Framework shell and rail geometry from the reference model.
-- Mount the MacBook MagSafe receptacle at the exposed end, retained by a replaceable bezel rather than PCB solder joints.
-- Reserve a 6 mm front zone for the donor-board envelope and a 24 mm long custom PCB behind it.
-- Route a short flexible tail from the donor board to the charging/USB-C power-conversion PCB.
-- Use Framework's lid module as a starting closure and show it 4 mm exploded in preview. The official source labels this lid implementation incomplete.
+Set `export_part` to one of:
 
-## Placeholder dimensions
+- `assembly` — preview
+- `print_plate` — all four parts
+- `base_print`, `lid_print`, `dummy_pcb_print`, `dummy_donor_print` — individual print orientations
 
-The donor-board proxy (26 × 6 × 3.3 mm), port opening (18 × 4.4 mm), and FPC (5 × 3 mm) are packaging placeholders only. They are not measurements of the A2992 board. The 3.3 mm thickness is a target that leaves about 0.25 mm clearance above and below inside the reference shell cavity. The actual board dimensions, flex connector, fold radius, connector pinout, and port opening still need measurement or a trustworthy drawing. Update the parameters near the top of the SCAD file before making a fit claim.
+Printable STLs exported from this revision are in [`stl/`](stl/).
 
-The 24 mm PCB length is a first layout proposal that reserves the front 6 mm for the connector board. It retains Framework's reference mounting boss coordinates and uses a 26 × 24 × 0.8 mm outline, shorter than the reference 26 × 30 × 0.8 mm PCB. Component placement and PD power conversion are not designed yet.
+### What Rev 0.3 changes
 
-## Render
+- Uses a photo-estimate donor proxy of **25.0 × 12.0 × 3.3 mm**. Width follows the ~24.8 mm body estimate. Depth adds about 15% to the foreshortened ~10.4 mm body estimate. Thickness is still the unofficial 3.3 mm placeholder.
+- Removes the stock Framework bosses at `y = 10.5 mm`, because that location falls inside the deeper donor bay. PCB bosses move to `y = 17.1 mm`.
+- Shortens the dummy PCB to **26.0 × 16.4 × 0.8 mm**.
+- Keeps a generous **20.0 × 5.2 mm** trial opening. The photo pin-slot is about 14.3 mm, but plug size and face height are still unmeasured.
+- Adds an assembly-only flex proxy behind the board.
 
-The companion [packaging sketch](magsafe_card_layout.svg) shows the proposed top layout, front aperture, and enclosure cross-section. It is an annotated concept drawing; the donor-board shapes and aperture are placeholders.
+These photo-derived sizes are study values, not caliper measurements. The arithmetic is in [package Rev 0.3](../research/package-rev-0.3.md). If the receptacle face is really about 28 mm wide, it will not fit inside the 27 mm cavity and has to be rechecked against the front opening.
 
-The model is a packaging concept, not a print-ready replacement shell. It does not include the custom PCB outline/cutouts, MagSafe contact geometry, verified latch clearances, or electrically characterized circuitry. In OpenSCAD, adjust `explode_lid` to `0` for a closed assembly or set `show_shell` to `false` for a parts view.
+The lid is still Framework's incomplete lid module. Latch hardware, donor-board screws, and a finished bezel are not designed yet.
 
-`framework_expansion_card_reference.scad` is Framework Computer's 2021 parametric Expansion Card model, retained with its original CC BY 4.0 attribution header. The concept calls its shell and lid modules through OpenSCAD's `use` statement.
+## Rev 0.2 fit-check
+
+Rev 0.2 closed the front wall and used an unmeasured 26 × 6 × 3.3 mm donor proxy with a 26 × 22.5 mm PCB. That bay is too shallow for the photo-estimated board. Prefer Rev 0.3 for printing.
+
+## Rev 0.1 concept
+
+`magsafe_card_concept.scad` remains as the earlier open-front packaging study. It still uses a 26 × 24 mm PCB and an 18 × 4.4 mm opening proxy. Open it with OpenSCAD. Adjust `explode_lid` to `0` for a closed assembly, or set `show_shell` to `false` for a parts view. That model is a packaging concept, not a print-ready shell.
+
+The companion [packaging sketch](magsafe_card_layout.svg) is updated to the Rev 0.3 layout.
+
+`framework_expansion_card_reference.scad` is Framework Computer's 2021 parametric Expansion Card model, retained with its original CC BY 4.0 attribution header. Both local models call its shell and lid modules through OpenSCAD's `use` statement.

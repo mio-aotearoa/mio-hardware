@@ -1,0 +1,19 @@
+[package]
+name = "fwair-21voc"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+description = "RP2354A 21VOC UART to USB CDC firmware prototype"
+
+[dependencies]
+cortex-m-rt = "0.7"
+embassy-executor = { version = "0.10.0", features = ["platform-cortex-m", "executor-thread"] }
+embassy-rp = { version = "0.10.0", features = ["rp235xa", "critical-section-impl", "time-driver"] }
+embassy-usb = "0.6.0"
+panic-halt = "1.0.0"
+static_cell = "2.1.1"
+
+[profile.release]
+opt-level = "s"
+lto = true
+debug = 2

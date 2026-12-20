@@ -45,9 +45,19 @@ shape study only; it has no copper, pads, stiffener definition, or connector
 footprint. These dimensions must not be used to order a flex circuit.
 
 The enclosure model retains Framework's overall 30 × 32 × 6.8 mm envelope and
-adapted rail/latch geometry. USB-C and USB-A openings in `dual_usb_expansion.scad`
-are illustrative placements estimated from the side photo, not verified
-connector cutouts. `case.scad` provides shell/cover-only exports of that same
+adapted rail/latch geometry. In `reference/fw16-fats1-side.jpeg`, the dual-card
+face plate spans about 30 mm from its user-left edge to its right edge. Scaling
+the openings against that span gives a USB-C opening centre about 6.3 mm from the
+left edge (opening about 9.0 × 3.3 mm) and a USB-A opening centre about 20.5 mm
+from the left edge (opening about 14.0 × 5.1 mm). `dual_usb_expansion.scad` uses
+those values as photo-scaled estimates (about ±1 mm), not verified connector
+cutouts. The underside photo shows the host plug centered at the inboard end, so
+the model adds a placeholder host plug there with its tongue extending past the
+32 mm card datum; the final plug body, tongue length, and cutout shape must be
+checked against the chosen manufacturer drawing. The PCB standoff bosses at
+x = 3.7 mm and 26.3 mm, y = 10.5 mm use Framework's reference positions, not
+photo-derived locations. The lid is an inset plate sized to the cavity with a
+0.25 mm gap. `case.scad` provides shell/cover/PCB-only exports of that same
 case model.
 
 ## What the sources do not establish

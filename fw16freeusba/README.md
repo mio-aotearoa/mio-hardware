@@ -14,13 +14,17 @@ needed before a functional prototype can be laid out.
 ## Model
 
 Open `dual_usb_expansion.scad` in OpenSCAD. The default exploded assembly shows
-the tray, USB-C and USB-A connector placeholders, PCB placeholder, FPC path,
-and separate cover. Change `exploded = false` for an installed arrangement.
-Set the `part` parameter near the top to `"shell"`, `"cover"`, `"pcb"`, or
-`"connectors"` to export or inspect one piece. Main dimensions and port
-positions are at the top of the file.
+the tray, USB-C and USB-A connector placeholders, the inboard host USB-C plug
+placeholder, PCB placeholder with mounting holes, FPC path, and separate inset
+lid. Change `exploded = false` for an installed arrangement, or toggle
+`show_board`, `show_connectors`, `show_fpc`, and `show_cover`. Set the `part`
+parameter near the top to `"shell"`, `"cover"`, `"pcb"`, or `"connectors"` to
+export or inspect one piece. Main dimensions, port positions, and the
+host-plug tongue length are at the top of the file. The lid fits inside the
+shell cavity with 0.25 mm clearance, and the PCB standoff bosses use Framework's
+reference positions.
 
-`case.scad` exports the shell or cover separately. `normal_pcb.kicad_pcb` is a
+`case.scad` exports the shell, lid, or PCB separately. `normal_pcb.kicad_pcb` is a
 26 × 30 mm board-envelope reference only. `flex_pcb.kicad_pcb` is a
 photo-derived shape study, not a flex circuit: it has no copper, pads, or
 connector footprint. See [`MEASUREMENTS.md`](MEASUREMENTS.md) for evidence and

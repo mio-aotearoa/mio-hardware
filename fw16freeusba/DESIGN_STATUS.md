@@ -33,7 +33,11 @@ the pictured connectors fit the current CAD model.
 ## Current files
 
 - `dual_usb_expansion.scad` and `case.scad` are visual/mechanical studies.
-  Port openings, shell details, board placement, and flex path are estimates.
+  They include the adapted Framework rail/latch profile, an inset lid with
+  0.25 mm cavity clearance, standoff bosses at the Framework reference
+  positions, connector and inboard host-plug placeholders, and port openings
+  scaled from the side photo. Port positions, connector bodies, board placement,
+  plug geometry, and flex path are still estimates.
 - `normal_pcb.kicad_pcb` records the standard board envelope only. It has no
   connector footprints, net assignments, or routed copper.
 - `flex_pcb.kicad_pcb` records a low-confidence photo-derived perimeter only.

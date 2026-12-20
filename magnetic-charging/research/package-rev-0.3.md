@@ -32,10 +32,15 @@ Framework's reference shell gives a closed cavity of **27.0 × 29.0 × 3.8 mm**.
 - Front wall stays 1.5 mm, with a generous **20.0 × 5.2 mm** trial opening. The photo pin-slot is about 14.3 mm; plug size and face height are still unmeasured.
 - Donor proxy: **25.0 × 12.0 × 3.3 mm**, with 16.3 mm hole spacing.
 - Stock front bosses are removed. PCB bosses move to `y = 17.1 mm`.
-- Dummy PCB: **26.0 × 16.4 × 0.8 mm**, starting at `y = 14.1 mm`.
-- An 8.0 mm flex proxy sits behind the board and can pass over the PCB.
+- Dummy PCB: **26.0 × 16.4 × 0.8 mm**, starting at `y = 14.1 mm`. It has **0.8 × 4.0 mm** corner notches at the USB-C end, from `y = 26.5 mm`, because the shell latch ribs reach 0.5 mm inward over about `y = 27.0–30.5 mm`.
+- Donor proxy sits on a **0.25 mm seat** on the cavity floor. It stays centred, with 0.25 mm to the lid above.
+- Donor posts are 2.8 mm wide with a 1.5 mm blind pilot (0.65 mm wall) for a low-profile M2x4 wafer-head screw. The lid has 4.2 × 0.9 mm pockets for the screw heads. Donor top is at 5.05 mm; the pocket ceiling is at 6.2 mm, so heads up to 1.1 mm tall fit.
+- An assembly-only flex proxy leaves the rear top of the donor board and lands flat on the PCB top. It passes 0.5 mm under the lid.
+- The trial opening is 5.2 mm tall in the 6.8 mm card, so the front-wall bridges and bezel rails are 0.8 mm. The bezel adds 1.0 mm to the front; total printed length is 33.0 mm.
 
 That leaves a short PCB. A charging board with protection and a USB-C PD source stage may not fit in 16.4 mm. After calipers, the options are a longer custom shell, a stacked or folded layout, or a different donor orientation.
+
+Component height is also tight. The PCB top is at `z = 3.85 mm` and the lid underside is at `z = 5.3 mm`, so only **1.45 mm** sits above the PCB. The flex proxy takes 0.2 mm of that where it lands. Confirm part heights before the PCB layout.
 
 ## What this revision is for
 

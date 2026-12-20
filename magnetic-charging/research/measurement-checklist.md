@@ -36,12 +36,15 @@ Use millimetres. Note the instrument and date.
 
 Print the Rev 0.3 parts from `design/magsafe_fit_check.scad`, then check:
 
-- [ ] Base inserts, latches, and withdraws from the intended slot
-- [ ] Dummy or real donor board drops into the 25.0 × 12.0 mm front bay
+- [ ] Base inserts, latches, and withdraws from the intended slot, also with the 1.0 mm front bezel on (printed card length 33.0 mm)
+- [ ] Dummy or real donor board drops into the 25.0 × 12.0 mm front bay and sits on the 0.25 mm seat
 - [ ] MagSafe plug can seat through the 20.0 × 5.2 mm trial opening
 - [ ] Donor-board holes line up with the 16.3 mm study spacing
-- [ ] Lid closes without crushing the flex
+- [ ] Low-profile M2x4 wafer-head screws (head no more than 4.0 mm wide and 1.1 mm tall) fit the lid pockets and hold the donor board
+- [ ] Lid closes without crushing the flex; flex proxy passes 0.5 mm under the lid
 - [ ] Neighbouring card or chassis clearance with the cable attached
 - [ ] Dummy PCB 2.2 mm holes line up with the relocated bosses at `y = 17.1 mm`
+- [ ] Dummy PCB corner notches clear the shell latch ribs near the USB-C end
+- [ ] Charging PCB part heights fit the 1.45 mm space above the PCB
 
 If the real donor board is thicker than 3.3 mm, wider than 25.0 mm, or deeper than 12.0 mm, stop and revise the package before laying out a charging PCB. If the receptacle face is wider than 27 mm, it will not fit inside the stock cavity.

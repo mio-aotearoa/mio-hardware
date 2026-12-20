@@ -26,8 +26,8 @@ Rev 0.2 closed the front wall and kept the unmeasured 26 × 6 mm donor proxy. Ph
 
 - Front wall: 1.5 mm, with a generous trial opening of **20.0 × 5.2 mm**.
 - Donor-board proxy: photo-estimate study envelope of **25.0 × 12.0 × 3.3 mm**.
-- Custom PCB: **26 × 16.4 × 0.8 mm**, with bosses moved to `y = 17.1 mm` because the stock `y = 10.5 mm` bosses collide with the deeper bay.
-- Cavity height under the reference lid: **3.8 mm**. The 3.3 mm donor proxy leaves 0.25 mm above and below if it is centred.
+- Custom PCB: **26 × 16.4 × 0.8 mm**, with bosses moved to `y = 17.1 mm` because the stock `y = 10.5 mm` bosses collide with the deeper bay. The USB-C end has two **0.8 × 4.0 mm** corner notches to clear the shell latch ribs.
+- Cavity height under the reference lid: **3.8 mm**. The 3.3 mm donor proxy sits on a **0.25 mm seat** on the cavity floor, so it stays centred with 0.25 mm to the lid above. Only 1.45 mm sits above the PCB for components.
 
 These Rev 0.3 sizes are photo-derived study values, not caliper measurements. See [package Rev 0.3](package-rev-0.3.md). A receptacle face near the 28 mm photo estimate would be wider than the 27 mm cavity. The reference lid module is still marked incomplete in Framework's source.
 
@@ -165,7 +165,7 @@ For early PCB layout, use the reference-model PCB footprint and placement as sta
 
 ## Design implications for a magnetic charging card
 
-1. Keep the proposed custom PCB within 26 × 16.4 × 0.8 mm for the Rev 0.3 photo-estimate package; the 26 × 30 × 0.8 mm reference PCB uses the same width and thickness but leaves no front-bay allowance for the MagSafe board. Use 2.2 mm mounting holes on the relocated bosses.
+1. Keep the proposed custom PCB within 26 × 16.4 × 0.8 mm for the Rev 0.3 photo-estimate package; the 26 × 30 × 0.8 mm reference PCB uses the same width and thickness but leaves no front-bay allowance for the MagSafe board. Add corner notches at the USB-C end for the shell latch ribs, and use 2.2 mm mounting holes on the relocated bosses. Plan for no more than 1.45 mm of component height above the PCB.
 2. Reserve mechanical space for the USB-C plug, rails, latch and shell. The nominal PCB rectangle is not the card's usable internal volume.
 3. Treat component-height clearance as unconfirmed. The `pcb_h` value locates the PCB in the model; it does not certify clearance for the charging coil, magnets, shielding, or components.
 4. Validate the final assembly in CAD against the official model, then check insertion, retention, neighboring-card clearance, and removal on the intended laptop generation.

@@ -1,0 +1,63 @@
+# Photo and CAD measurements
+
+These are reconstruction measurements, not dimensions supplied by the forum
+author. The project has no original CAD, Gerbers, or dimensioned drawings, so
+the photo-derived features should be treated as starting points for a physical
+fit check.
+
+## Directly supported dimensions
+
+| Feature | Value | Evidence |
+| --- | ---: | --- |
+| Expansion card envelope | 30 × 32 × 6.8 mm | [Framework parametric Expansion Card model](https://github.com/FrameworkComputer/ExpansionCards/blob/main/Mechanical/OpenSCAD/ExpansionCard.scad) |
+| Standard expansion-card PCB envelope | 26 × 30 × 0.8 mm | `pcb` and `pcb_h` values in the Framework model above |
+| Input Module pogo pattern | 2 × 4, 2.0 mm pitch; rows 3.5 mm apart; Ø1.5 mm pads | [Framework InputModules KiCad footprint](https://github.com/FrameworkComputer/InputModules/blob/main/Electrical/MicrocontrollerInputModule/InputModule.pretty/PogoPads_2x4_P2.0mm.kicad_mod) |
+| Flex connector | 8 positions, 0.5 mm pitch | Molex part 503480-0800 listed in the [original forum post](https://community.frame.work/t/type-c-free-type-a-2-0-dual-usb-expansion-card-concept/81437); verify exact mating/board footprint against the Molex drawing |
+
+GCT product data lists the forum's `USB4155-03-C` host plug as USB 3.2 Gen 2
+(10 Gbit/s). The forum post describes a 40 Gbit/s connector selection, so the
+part's capability and the post's speed claim do not currently agree. Do not
+claim USB4/40 Gbit/s for this recreation without resolving that mismatch and
+validating the complete path.
+
+The official Input Module PCB maps the pogo footprint pads as follows: pad 1
+GND, 2 +5V, 3 USB_DN, 4 BOARD_ID, 5 USB_DP, 6 ~SLEEP, 7 GND, and 8 +3V3.
+That is the source interface pin map, not a confirmed pin order for the custom
+FPC. The custom flex orientation/pad mapping still needs to be established
+from the target Mid Plate and connector drawing.
+
+## Inferred from the photographs
+
+The underside image gives a near-normal view of the combo card. Its PCB appears
+to stay inside the standard 26 × 30 mm expansion-card board envelope. The photo
+does not expose the board edge consistently enough to infer component
+coordinates. The `normal_pcb.kicad_pcb` file records the standard envelope as
+a reference only; it is not a routed or component-complete PCB.
+
+The ribbon image shows a narrow neck, a diagonal shoulder, and a wide rounded
+contact end. In the 1.8× crop of the reference photo, the end is about 550 px
+wide and the nearby 2 mm pogo pitch is about 34 px, giving an estimated width
+of 32 mm (550 / 34 × 2). The photographed length scales to roughly 38 mm by the
+same local comparison. Perspective and the partly obscured perimeter make
+these low-confidence estimates (about ±3 mm). The KiCad flex board uses a
+straight-edged 32 × 38 mm outline, a 9 mm neck, and a broad contact end as a
+shape study only; it has no copper, pads, stiffener definition, or connector
+footprint. These dimensions must not be used to order a flex circuit.
+
+The enclosure model retains Framework's overall 30 × 32 × 6.8 mm envelope and
+adapted rail/latch geometry. USB-C and USB-A openings in `dual_usb_expansion.scad`
+are illustrative placements estimated from the side photo, not verified
+connector cutouts. `case.scad` provides shell/cover-only exports of that same
+case model.
+
+## What the sources do not establish
+
+- The forum post gives no board files or dimensioned drawings.
+- The photos do not establish USB-C and USB-A connector center coordinates,
+  FPC bend radius, pad orientation, cable copper routing, or the enclosure's
+  internal standoffs and retention details.
+- The chosen FPC path needs to be measured on the target FW16 Mid Plate before
+  fixing the tail length or connector orientation.
+- These files are not fabrication-ready. Confirm connector manufacturer
+  drawings, USB-C signal routing, board placement, clearances, and flex stackup
+  before ordering parts or boards.

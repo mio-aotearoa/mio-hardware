@@ -1,0 +1,11 @@
+**/__pycache__/
+*.py[cod]
+*.kicad_prl
+*.lck
+/tmp*-drc.rpt
+/frame_tastic_reverse/drc_report.txt
+/frame_tastic_reverse/test_*-drc.rpt
+/frame_tastic_reverse/final_render.png
+/frame_tastic_reverse/frame_tastic_render*.png
+/frame_tastic_reverse/gerbers_gen/
+/frame_tastic_reverse/gerbers_final/

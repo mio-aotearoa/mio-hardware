@@ -34,10 +34,17 @@ the pictured connectors fit the current CAD model.
 
 - `dual_usb_expansion.scad` and `case.scad` are visual/mechanical studies.
   They include the adapted Framework rail/latch profile, an inset lid with
-  0.25 mm cavity clearance, standoff bosses at the Framework reference
-  positions, connector and inboard host-plug placeholders, and port openings
-  scaled from the side photo. Port positions, connector bodies, board placement,
-  plug geometry, and flex path are still estimates.
+  0.25 mm cavity clearance, standoff bosses at placeholder positions,
+  connector and inboard host-plug placeholders, and port openings scaled from
+  the side photo. The PCB placeholder clears the cavity walls, the
+  USB-C and USB-A bodies (front-edge cutouts), the host-plug body (inboard
+  notch), and the lock-pin hole; the FPC placeholder starts under the PCB edge.
+  The standoff bosses use placeholder positions at x = 3.7 mm and 26.3 mm,
+  y = 18 mm instead of Framework's reference y = 10.5 mm, which sits under the
+  USB-A placeholder body. In the placeholder layout the parts have no volume
+  overlap; bosses and the FPC ribbon touch the PCB underside. Port positions,
+  connector bodies, board placement, boss positions, plug geometry, and flex
+  path are still estimates.
 - `normal_pcb.kicad_pcb` records the standard board envelope only. It has no
   connector footprints, net assignments, or routed copper.
 - `flex_pcb.kicad_pcb` records a low-confidence photo-derived perimeter only.
@@ -58,7 +65,11 @@ No connectivity or successful USB operation is represented by these PCB files.
 3. **Rigid-board placement:** exact USB-C host plug variant/footprint and
    insertion depth, plus X/Y/Z position and orientation of the USB-C and USB-A
    receptacles relative to the card datum. The BOM part names alone do not
-   establish these coordinates.
+   establish these coordinates. The placeholder layout moves the bosses to
+   y = 18 mm and cuts PCB edge openings for both receptacle bodies so the parts
+   do not overlap. A real board still needs the actual connector footprints,
+   required board cutouts (or mid-mount connectors), and final boss positions
+   resolved together from manufacturer drawings.
 4. **Electrical implementation:** verified USB-C plug-to-receptacle pin map,
    CC/VCONN and shield treatment, USB2 D+/D− path, USB-A 5 V source and current
    limit, ESD protection, and a plug/receptacle pair plus routing stack-up

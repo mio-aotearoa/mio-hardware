@@ -54,11 +54,21 @@ those values as photo-scaled estimates (about ±1 mm), not verified connector
 cutouts. The underside photo shows the host plug centered at the inboard end, so
 the model adds a placeholder host plug there with its tongue extending past the
 32 mm card datum; the final plug body, tongue length, and cutout shape must be
-checked against the chosen manufacturer drawing. The PCB standoff bosses at
-x = 3.7 mm and 26.3 mm, y = 10.5 mm use Framework's reference positions, not
-photo-derived locations. The lid is an inset plate sized to the cavity with a
-0.25 mm gap. `case.scad` provides shell/cover/PCB-only exports of that same
-case model.
+checked against the chosen manufacturer drawing. Framework's reference model
+puts the PCB standoff bosses at x = 3.7 mm and 26.3 mm, y = 10.5 mm, but that
+position sits under the USB-A placeholder body and conflicts with it. The
+model therefore uses placeholder boss positions at x = 3.7 mm and 26.3 mm,
+y = 18 mm. These are not Framework reference positions and must be rechecked
+for the real board. The cavity leaves 0.2 mm end clearance and 0.8 mm side
+clearance around the 26 × 30 mm PCB placeholder. The placeholder connector
+bodies pass through the PCB plane, so the PCB has front-edge cutouts around the
+USB-C and USB-A bodies (0.2 mm clearance), an inboard notch around the host-plug
+body, and a round clearance hole at the lock-pin position. The illustrative
+FPC ribbon starts under the PCB edge at the side-wall slot. With these changes,
+the placeholder shell, lid, PCB, connectors, host plug, and FPC have no volume
+overlap; the bosses and the FPC ribbon touch the PCB underside at z = 3.05 mm.
+The lid is an inset plate sized to the cavity with a 0.25 mm gap. `case.scad`
+provides shell/cover/PCB-only exports of that same case model.
 
 ## What the sources do not establish
 

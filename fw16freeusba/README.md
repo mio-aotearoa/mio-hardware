@@ -21,8 +21,13 @@ lid. Change `exploded = false` for an installed arrangement, or toggle
 parameter near the top to `"shell"`, `"cover"`, `"pcb"`, or `"connectors"` to
 export or inspect one piece. Main dimensions, port positions, and the
 host-plug tongue length are at the top of the file. The lid fits inside the
-shell cavity with 0.25 mm clearance, and the PCB standoff bosses use Framework's
-reference positions.
+shell cavity with 0.25 mm clearance. The placeholder connector bodies pass
+through the PCB plane, so the PCB placeholder has edge cutouts for the USB-C
+and USB-A bodies, an inboard notch for the host-plug body, and a round hole for
+the lock pin. The standoff bosses use placeholder positions at x = 3.7 mm and
+26.3 mm, y = 18 mm. They are not Framework's reference boss positions, which
+sit under the USB-A body and conflict with it; recheck the boss layout for a
+real board. See `DESIGN_STATUS.md`.
 
 `case.scad` exports the shell, lid, or PCB separately. `normal_pcb.kicad_pcb` is a
 26 × 30 mm board-envelope reference only. `flex_pcb.kicad_pcb` is a

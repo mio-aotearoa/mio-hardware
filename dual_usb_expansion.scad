@@ -22,11 +22,11 @@ face_wall = 1.5;
 
 // Main board is a visual placeholder; adjust to the actual PCB and components.
 pcb_w = 26;
-pcb_d = 27.5;
+pcb_d = 30;
 pcb_t = 0.8;
 pcb_x = (card_w - pcb_w) / 2;
-pcb_y = 2.2;
-pcb_z = 2.8;
+pcb_y = 1;
+pcb_z = 3.05;
 
 // The FPC leaves through the right side and routes to the FW16 Mid Plate.
 show_fpc = true;

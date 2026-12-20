@@ -1,6 +1,6 @@
 # Internet research: FW16 dual USB expansion card
 
-Research notes for recreating the concept in [the Framework Community thread](https://community.frame.work/t/type-c-free-type-a-2-0-dual-usb-expansion-card-concept/81437). Links were checked on 2026-12-19. Framework's own CAD and design repositories are the most useful starting points for fit and interface details; the forum post remains the source for this particular dual-port build.
+Research notes for recreating the concept in [the Framework Community thread](https://community.frame.work/t/type-c-free-type-a-2-0-dual-usb-expansion-card-concept/81437). Links were checked on 2026-12-20. Framework's own CAD and design repositories are the most useful starting points for fit and interface details; the forum post remains the source for this particular dual-port build.
 
 ## Primary references
 
@@ -29,6 +29,7 @@ Research notes for recreating the concept in [the Framework Community thread](ht
 - [Mouser listing: 10156001-051100LF](https://www.mouser.com/ProductDetail/Amphenol-FCI/10156001-051100LF) — Distributor listing with datasheet and ECAD model access.
 - [Framework Expansion Card retrofit schematic template](https://github.com/FrameworkComputer/ExpansionCards/blob/main/Electrical/KiCad_templates/Expansion_Card_Retrofit/Expansion_Card_Retrofit.sch) — Reference KiCad schematic for Expansion Card USB-C retrofit wiring.
 - [USB4155-03-C connector drawing/datasheet](https://eu.ariat-tech.com/datasheet/65/USB4155-03-C.pdf) — Mechanical and electrical details for one Type-C connector named in the forum post. Verify the exact manufacturer's current datasheet and ratings before selecting a substitute.
+- [GCT USB4155 product page](https://gct.co/connector/usb4155) — Manufacturer product-family information. Its USB4155-03-C listing specifies USB 3.2 Gen 2 (10 Gbit/s), which does not establish the 40 Gbit/s capability described in the forum post.
 
 ## Related community project
 
@@ -37,10 +38,11 @@ Research notes for recreating the concept in [the Framework Community thread](ht
 ## What this means for this recreation
 
 - The model now uses the official 30 × 32 × 6.8 mm nominal card envelope. Treat this as a starting envelope and compare the complete official OpenSCAD model before printing or machining.
-- The forum build's distinctive feature is the extra USB 2.0 data connection sourced from an unused Input Module interface. The full-featured USB-C port remains separately connected to the Expansion Card interface; these are distinct paths.
+- The forum build's distinctive feature is the extra USB 2.0 data connection sourced from an unused Input Module interface. The USB-C path is separate, but the listed USB4155-03-C plug's published 10 Gbit/s rating does not substantiate a 40 Gbit/s USB4 path.
 - The supplied `dual_usb_expansion.scad` uses the official envelope and adapts the Framework rail/latch profile under its CC BY 4.0 license. The rail placement and latch-pin clearance, PCB layout, connector bodies, and FPC routing still need measurement and fit verification; it is not ready for fabrication.
 - The forum author notes that a custom Mid Plate Cable using the two BergStak connector part numbers is a cleaner path than routing FPC through the vent and locking-pin opening. Pinout, cable stack-up, flex limits, and mechanical clearances still need independent verification.
 - Treat USB-A as USB 2.0 only, as described in the post. Do not infer USB 3.x from the Type-A connector shape.
+- The complete build remains unverified: exact footprints, connector placement, Mid Plate cable mapping, flex construction, and the USB-C speed mismatch need resolution before fabrication.
 
 ## Search terms for further investigation
 

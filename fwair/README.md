@@ -16,14 +16,18 @@ a 4-layer, 0.8 mm native KiCad layout. `pcb/build_board.py` generates the
 outline, placement, and unrouted board; the saved board is fully routed. Copper,
 edge, hole, track-width, and hole-clearance DRC checks pass with 0 unconnected
 connections. Silkscreen graphics and reference labels were removed to avoid
-overlap warnings; use the placement plan and assembly drawing for reference
+overlap warnings; use the placement plan and fab assembly files for reference
 locations. The 21VOC manual confirms two pin styles: left-edge through-hole
 pins at 2.0 mm pitch (VCC, TXD, RXD, GND) and top/bottom edge pads at 2.54 mm
 pitch. The board has J2 wire pads for the through-hole row and J3 wire pads for
-the edge pads, both tied to the same sensor nets. The remaining electrical and
-fabrication limits are the sensor orientation on the physical module, startup
-current, and the need for a plugged/filled via at the C9/U1 pad-54 connection.
-Re-check JLCPCB stock before ordering. See the placement plan for the exact state.
+the edge pads, both tied to the same sensor nets. Use J3 for the edge-pad
+connection. The board has one fixed orientation: F.Cu faces the lid, the module
+sits on the case floor under the exposed-end cutout, and the sensing can faces
+up to the lid vents. It is not designed to be flipped. Fabrication outputs are
+in [pcb/fab/](pcb/fab/README.md). The remaining electrical and fabrication
+limits are the sensor orientation on the physical module, startup current, and
+the need for a plugged/filled via at the C9/U1 pad-54 connection. Re-check
+JLCPCB stock before ordering. See the placement plan for the exact state.
 
 The fit model uses Framework reference geometry and the 21VOC manual's nominal
 18 × 15 × 3 mm module envelope. It places the module on the case floor under a

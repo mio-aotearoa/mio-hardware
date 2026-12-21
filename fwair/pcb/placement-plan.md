@@ -32,6 +32,20 @@ relief at X=5–25 mm and Y=2–18.5 mm (0.5 mm top clearance, 1.0 mm bottom) ma
 to KiCad X=130–150 mm and Y=138.5–155 mm.
 The template's mounting holes at (128.7, 146.5) and (151.3, 146.5) map to case
 boss centers (3.7, 10.5) and (26.3, 10.5).
+Fabrication and assembly files are in `fwair/pcb/fab/` (Gerbers, drill files,
+BOM, placement file, and order notes).
+
+## Mounting orientation
+
+The board has one fixed orientation. It is not designed to be flipped. The
+front (F.Cu) faces the lid, and the back (B.Cu) faces the case floor. Mount the
+board on the two case bosses with M2 screws through H1 (128.7, 146.5) and H2
+(151.3, 146.5). The 20 × 16.5 mm relief at the exposed end is cut through the
+board. The 21VOC module sits on the case floor under this relief, with its
+sensing can facing up through the relief to the lid vents. The board does not
+carry the module and has no matching cutout for a flipped mounting. Connect the
+module edge pads to J3 (2.54 mm pitch) with short wires; J2 (2.0 mm pitch) is
+the alternative connection for the left-edge through-hole pins.
 
 ## Functional blocks
 
@@ -51,8 +65,8 @@ pads at 2.54 mm pitch; the top row is TX, VCC, NC, NC and the bottom row is RX,
 NC, NC, GND from left to right. Connect module TXD to RP2354A UART RX and module
 RXD to UART TX. J2 is a four-pad 2.0 mm wire footprint for the through-hole pin
 row. J3 is a four-pad 2.54 mm wire footprint for the edge pads (pad 1 GND, pad
-2 TX, pad 3 RX, pad 4 VCC). Both connect to the same sensor nets, so the first
-build can use short wires from either module pin style.
+2 TX, pad 3 RX, pad 4 VCC). Both connect to the same sensor nets. Use J3 for
+the edge-pad connection; J2 is the alternative for the through-hole pins.
 
 ## Placement sequence
 
@@ -65,8 +79,8 @@ build can use short wires from either module pin style.
 4. Reserve the exposed end for the sensor. The 18 × 15 mm module sits on the
    case floor under a 20 × 16.5 mm PCB relief, with its sensing can facing the lid
    vents. Keep the MCU, crystal, and regulator out of this airflow path. Route
-   four short wires from the module pads to J2 (2.0 mm through-hole pin row) or
-   J3 (2.54 mm edge pads) beside the relief.
+   four short wires from the module edge pads to J3 (2.54 mm) beside the relief.
+   J2 (2.0 mm through-hole pin row) is the alternative connection.
 5. Add test pads for VBUS, 3V3, GND, UART RX, and UART TX; include a removable
    3V3-to-sensor power link for current measurements.
 
@@ -95,8 +109,8 @@ locates the 18 × 15 mm body with 0.4 mm clearance at the opposite side. Its
 0.6 mm rails rise 1.2 mm from the case floor, below the module's sensing can.
 The module envelope comes from the manual; the vent center is estimated from
 the module pin image.
-Treat the output as a preliminary fit check until physical orientation,
-connector pitch, airflow, and print tolerances are confirmed.
+Treat the output as a preliminary fit check until physical pad access,
+sensor orientation, airflow, and print tolerances are confirmed.
 
 The Framework reference CAD and KiCad templates are in the
 [ExpansionCards repository](https://github.com/FrameworkComputer/ExpansionCards).

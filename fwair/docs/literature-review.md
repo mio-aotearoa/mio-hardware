@@ -55,13 +55,13 @@ Both devices can enumerate as a USB peripheral when connected to the Framework h
 1. **Confirm the sensor protocol first.** Capture real frames to verify baud rate, framing, command/stream behavior, byte order, field units/scaling, checksum, and update rate; check whether `0x2C` is safe for resynchronization and verify signed-temperature edge cases.
 2. **Clarify the eCO₂ measurement.** Confirm the manufacturer’s sensing method and whether this output is an estimate or a direct CO₂ measurement before describing it as CO₂ in product materials.
 3. **Confirm electrical limits.** Measure startup and steady current, verify UART I/O levels, and check USB VBUS availability/current budget in the intended Framework slot before deciding whether power switching or limiting is needed.
-4. **Prove mechanical fit.** Check connector pitch and sensor-face orientation against the physical module. Compare the manual's nominal envelope with Framework reference CAD and make a printed enclosure mock-up before ordering a PCB.
+4. **Prove mechanical fit.** The pin orders and both pitches are confirmed by the manual and image. Check pad access and sensor-face orientation on the physical module. Compare the manual's nominal envelope with Framework reference CAD and make a printed enclosure mock-up before ordering a PCB.
 5. **Protect measurement quality.** Provide an unobstructed ambient-air inlet and outlet, and evaluate whether MCU/regulator heat biases the sensor’s temperature/humidity readings or local air sample.
 6. **Prototype both MCU paths at the interface level.** Reuse the same UART parser and USB CDC protocol across RP2354A and SAMD21 firmware, but make separate PCB variants. Measure enumeration reliability, sensor stability, power draw, temperature rise, and enclosure fit.
 
 ## Preliminary conclusion
 
-Start the first hardware prototype with **RP2354A**. Its compact package with built-in flash and generous firmware headroom make iteration straightforward, while its USB device and UART peripherals meet the known interface needs. Build a **SAMD21 comparison** if the goal is to test whether a smaller and simpler firmware target is sufficient. Do not freeze a layout until the module connector and orientation, startup current, UART protocol, and physical Framework fit have been checked.
+Start the first hardware prototype with **RP2354A**. Its compact package with built-in flash and generous firmware headroom make iteration straightforward, while its USB device and UART peripherals meet the known interface needs. Build a **SAMD21 comparison** if the goal is to test whether a smaller and simpler firmware target is sufficient. Do not order the card until physical module pad access and orientation, startup current, the UART protocol, and the printed enclosure fit have been checked.
 
 ## References
 

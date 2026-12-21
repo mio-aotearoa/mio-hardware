@@ -67,7 +67,8 @@ same active parts as the bench board except P1 (Molex USB-C plug instead of the
 bench receptacle), J2 (four 2.0 mm wire pads for the left-edge through-hole
 pins), J3 (four 2.54 mm wire pads for the edge pads), and R9 (0 Ω sensor-power
 link). Switches SW1/SW2 and the bench LED resistor are replaced by test pads
-and the direct LED circuit.
+and the direct LED circuit. Gerbers, drill files, a BOM, a placement file, and
+order notes are in `fwair/pcb/fab/`.
 
 | Ref | Function | Part | LCSC | Qty | Notes |
 | --- | --- | --- | --- | ---: | --- |

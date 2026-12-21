@@ -2,10 +2,19 @@
 
 An alternative to the [fwair 21VOC card](../fwair/README.md) for logging
 room-air CO₂ in ppm and O₂ in percent by volume. The first revision is a
-routed bench carrier for a Raspberry Pi Pico 2 and two sensor modules.
+routed bench carrier for a Raspberry Pi Pico 2 and two sensor modules. The
+card design for the Framework expansion card envelope is in the
+[card placement and fit plan](card-plan.md) and the
+[card fit model](mechanical/card-fit.scad).
 
 ## Build files
 
+- [Card placement and fit plan](card-plan.md) and
+  [OpenSCAD card fit model](mechanical/card-fit.scad). The model uses the
+  Framework reference 30 × 32 × 6.8 mm card and a 26 × 30 × 0.8 mm PCB.
+  It places the RP2354A block, the STCC4 and SHT40 sensors at the vented
+  exposed end, and the O₂ front-end. The bare ES1-O2 cell does not fit in
+  the card; it goes in an external pod on a 4-wire cable.
 - [KiCad project](pcb/o2-co2-bench.kicad_pro), [schematic](pcb/o2-co2-bench.kicad_sch),
   and [routed PCB](pcb/o2-co2-bench.kicad_pcb). The 48 × 58 mm carrier uses
   two copper layers, a 1.6 mm board, and four 2.7 mm mounting holes.
@@ -101,10 +110,14 @@ in. Power the assembled carrier through the Pico's micro-USB port.
 
 ## Card integration
 
+See the [card placement and fit plan](card-plan.md) for the envelope,
+placement coordinates, height budget, air path, pin map, and O₂ cell fit
+study.
+
 - Reuse the RP2354A USB architecture from [fwair](../fwair/pcb/placement-plan.md). Run the STCC4 and SHT40 at 3.3 V with the dedicated compensation bus from the reference schematic. Place both near the same air opening and thermally isolate them from the MCU and laptop chassis.
 - For the bare ES1, reserve a three-electrode potentiostat, a low-offset transimpedance stage, and ADC. Confirm the vendor's bias and load circuit before picking feedback gain or assigning the footprint. Establish headroom from the measured span and record cell-specific calibration.
-- The TB200B is about 40 × 30 × 12 mm and is the bench implementation. The bare ES1 has an 11.5 mm square body, reaches 12.5 mm across its side tabs, and is 5.8 mm high before the 3.5 mm leads. With the existing 6.8 mm card envelope and 1.5 mm floor and roof, only 3.8 mm remains between the inner faces. Even a floor-seated body needs another 2 mm before accounting for its leads. Use a dedicated case and carrier fit study before choosing a cell mount. Keep the O₂ inlet exposed and provide room for the leads and solder joints.
-[EC Sense package drawings](https://ecsense.com/wp-content/uploads/2021/01/ES1-O2-25-01-Oxygen-Gas-Sensor_Datasheet_V1.4_20250228.pdf#page=3),
+- The TB200B is about 40 × 30 × 12 mm and is the bench implementation. The bare ES1 has an 11.5 mm square body, reaches 12.5 mm across its side tabs, and is 5.8 mm high before the 3.5 mm leads. With the existing 6.8 mm card envelope and 1.5 mm floor and roof, only 3.8 mm remains between the inner faces. Even a floor-seated body needs another 2 mm before accounting for its leads. The cell with its pins is 9.3 mm tip to top, 2.5 mm over the card height. Keep the O₂ cell in an external pod on a 4-wire cable from the exposed end, and keep the analog front-end on the card. The [card fit model](mechanical/card-fit.scad) shows the card and the pod envelope.
+[EC Sense package drawings](https://ecsense.com/wp-content/uploads/2021/01/ES1-O2-25-01-Oxygen-Gas-Sensor_Datasheet_V1.4_20250228.pdf#page=2),
 [Existing fwair fit model](../fwair/mechanical/21voc-fit.scad)
 
 Open [clearance.scad](clearance.scad) in OpenSCAD for a section through the

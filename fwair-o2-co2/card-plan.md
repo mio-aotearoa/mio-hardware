@@ -1,0 +1,232 @@
+# O2 and CO2 card: placement and fit plan (rev A)
+
+This is the card design for the Framework expansion card envelope. It
+replaces the bench carrier as the layout target. The card holds the RP2354A
+USB block, the STCC4 CO₂ sensor, the SHT40 compensation sensor, and the O₂
+analog front-end. The bare ES1-O2 cell does not fit in the card; it sits in
+an external pod on a 4-wire cable. The numbers below come from
+[card-fit.scad](mechanical/card-fit.scad) and the source datasheets.
+
+## Envelope and frames
+
+The model uses the [Framework reference card](../magnetic-charging/design/framework_expansion_card_reference.scad):
+30 × 32 × 6.8 mm card body, 26 × 30 × 0.8 mm PCB, 1.5 mm floor and lid, M2
+mounting bosses.
+
+| Item | Case frame (X, Y, Z) |
+| --- | --- |
+| Card body | X 0–30, Y 0–32, Z 0–6.8 |
+| Interior (floor to lid underside) | X 1.5–28.5, Y 0–30.5, Z 1.5–5.3 |
+| PCB | X 2–28, Y 0–30, Z 3.05–3.85 |
+| Mounting holes H1, H2 | (3.7, 10.5), (26.3, 10.5), Ø2.2 |
+| USB-C plug P1 | centered X = 15, Y = 28–32 |
+
+Y = 0 is the exposed end (outside the laptop when inserted). Y = 32 is the
+USB-C plug end. F.Cu faces the lid (+Z).
+
+KiCad frame mapping (same as the [fwair card](../fwair/pcb/placement-plan.md)):
+`Kx = case_x + 125`, `Ky = 157 − case_y`. H1 and H2 map to (128.7, 146.5) and
+(151.3, 146.5).
+
+## Height budget
+
+| Item | Height (mm) | Top Z (mm) | Clearance to lid underside (Z = 5.3) |
+| --- | ---: | ---: | ---: |
+| Space above PCB | 1.45 | — | — |
+| STCC4 | 1.2 | 5.05 | 0.25 |
+| SHT40 | 0.5 | 4.35 | 0.95 |
+| RP2354A QFN-60 | 0.9 | 4.75 | 0.55 |
+| SOT-23-5 LDO / ESD | 1.2 | 5.05 | 0.25 |
+| VSSOP-8 O₂ front-end | 0.9 | 4.75 | 0.55 |
+| Space below PCB | 1.55 | — | — |
+| Bottom-side 0402 passives | 0.5 | 2.55 (bottom) | 1.05 to floor |
+| U1 core inductor L1 | 1.0 | 2.05 (bottom) | 0.55 to floor |
+
+All top-side parts fit under the lid with the stock 1.5 mm roof. The STCC4
+and the LDO have the smallest margin, 0.25 mm. Do not place any part higher
+than 1.2 mm on the top face.
+
+## Placement
+
+Coordinates are case-frame centers. KiCad coordinates are in brackets.
+
+| Ref | Part / envelope | Center X, Y (KiCad X, Y) | Size X × Y × Z | Side |
+| --- | --- | --- | --- | --- |
+| P1 | USB-C plug, Molex 105444 | 15.0, 28.0 (140.0, 129.0) | 8.6 × 4.0 × 2.2 | edge notch |
+| U1 | RP2354A | 23.6, 23.32 (148.6, 133.68) | 7.0 × 7.0 × 0.9 | top |
+| Y1 | 12 MHz crystal | 16.8, 21.0 (141.8, 136.0) | 3.2 × 2.5 × 0.8 | top |
+| U2 | AP2112K-3.3 LDO | 6.2, 25.6 (131.2, 131.4) | 2.9 × 2.8 × 1.2 | top |
+| D1 | SRV05-4 USB ESD | 11.9, 24.1 (136.9, 132.9) | 2.9 × 2.8 × 1.2 | top |
+| D2 | Status LED 0603 | 4.8, 22.7 (129.8, 134.3) | 1.6 × 0.8 × 0.8 | top |
+| U3 | STCC4 CO₂ sensor | 15.0, 6.2 (140.0, 150.8) | 4.0 × 3.0 × 1.2 | top |
+| U4 | SHT40 temperature/RH | 15.0, 9.6 (140.0, 147.4) | 1.5 × 1.5 × 0.5 | top |
+| U5 | O₂ analog front-end | 7.0, 15.0 (132.0, 142.0) | 2.3 × 2.0 × 0.9 | top |
+| J1 | O₂ pod cable pads | X = 3.6, 5.6, 7.6, 9.6; Y = 3.0 (128.6–134.6, 154.0) | 1.2 × 2.5 pads | top |
+| L1 | 3.3 µH core inductor | 24.95, 28.55 (149.95, 128.45) | 2.0 × 1.6 × 1.0 | bottom |
+| — | Remaining passives | same as fwair card Rev A | — | both |
+
+Two 1.0 mm wide thermal-relief slots cut through the PCB at Y = 12.0–13.0
+(KiCad Y = 144.0–145.0), from X = 3.2–10.8 and X = 19.2–26.8. They leave a
+1.2 mm rail at each board edge and an 8.4 mm center bridge for the STCC4
+traces. The sensor island keeps the two mounting holes and the vent.
+
+The lid has a vent grille centered at (15.0, 7.4) (KiCad 140.0, 149.6):
+3 columns × 4 rows of Ø1.4 mm holes at 2.0 mm pitch. The holes cover the
+STCC4 opening (Y = 4.4–6.4 rows) and the SHT40 opening (Y = 8.4–10.4 rows).
+Leave the exposed end (Y = 0) open or slotted over X = 11–19 so room air can
+enter through the end face.
+
+## Air path and heat
+
+- Both sensors face the lid and share the one vent window. The STCC4 inlet
+  is at the center of its package; center the vent rows on both openings.
+- The STCC4 and SHT40 sit 3.4 mm apart at the exposed end. U1 is 19.2 mm
+  away (center to center), with the thermal slots in between. Keep the MCU,
+  crystal, LDO, and LED on the far side of the slots.
+- Remove copper under the SHT40 except its pads (datasheet rule), and keep
+  the top and bottom copper planes out from under the STCC4 cap. No traces
+  across the sensor island unless needed for the two I²C lines and 3V3/GND.
+- When the card is inserted, the lid faces the laptop interior. The 21VOC
+  card also vents through the lid. For room-air readings, prefer the slots in
+  the exposed end cap and test the air path in the target laptop model.
+- The STCC4 infers CO₂ from thermal conductivity. The lid vent and thermal
+  slots reduce heat, not cross-sensitivity to changing O₂. Keep the
+  ambient-air validity limit from the [README](README.md#measurement-limits).
+
+## Electrical blocks
+
+Reuse the fwair card Rev A RP2354A block unchanged: P1 USB-C plug, D1 ESD,
+R2/R3 27 Ω series, CC pull-downs, U1 RP2354A, Y1 crystal with 15 pF load
+capacitors and 1 kΩ XOUT series resistor, U2 AP2112K-3.3, L1 core inductor,
+decoupling, and test pads. Replace the 21VOC wire pads (J3) with the blocks
+below.
+
+```text
+USB-C plug P1 ── ESD/logic ── RP2354A U1 ── USB CDC to laptop
+                                   │
+       3V3 ├── STCC4 U3 (I²C0: GP4 SDA, GP5 SCL, 0x64)
+           │      └── SHT40 U4 on STCC4 SDA_C/SCL_C (compensation bus)
+           │
+           └── O2 AFE U5 ── ADC0/GP26
+                  │
+             J1 pads: CELL_W, CELL_R, CELL_C, GUARD ── cable ── O2 pod (ES1 cell)
+```
+
+### STCC4 and SHT40 (from the STCC4 datasheet Table 5 and the SparkFun schematic)
+
+| Part pin | Connect to |
+| --- | --- |
+| STCC4 pin 1 SCL | RP2354A GP5 (pin 7), 2.2 kΩ pull-up to 3V3 |
+| STCC4 pin 5 SDA | RP2354A GP4 (pin 6), 2.2 kΩ pull-up to 3V3 |
+| STCC4 pin 3 ADDR | GND → address 0x64 |
+| STCC4 pin 2 SDA_C | SHT40 pin 1 SDA |
+| STCC4 pin 8 SCL_C | SHT40 pin 2 SCL |
+| STCC4 pin 6 VDDIO, pin 7 VDD | 3V3, 100 nF to GND |
+| STCC4 pin 4 VSS | GND |
+| SHT40 pin 3 VDD | 3V3, 100 nF to GND |
+| SHT40 pin 4 VSS | GND |
+
+No pull-ups on the SHT40 bus; the STCC4 drives SCL_C. STCC4 supply current
+is 950 µA average and 4.2 mA maximum at 3.3 V. SHT40 average current is
+0.4 µA. Add one 100 nF capacitor at each sensor.
+
+### O2 channel
+
+- J1 is four 1.2 × 2.5 mm solder pads at the exposed end. Order: 1 CELL_W
+  (working electrode), 2 CELL_R (reference), 3 CELL_C (counter), 4 GUARD/GND.
+  A 4-wire cable exits through the open exposed end. Check the end cover for
+  a cable notch.
+- U5 reserves one dual low-offset op-amp (VSSOP-8, ≤0.9 mm high) for the
+  potentiostat and transimpedance stage. Reserve room around it for the bias
+  divider, the 100 Ω load, and the feedback resistor and capacitor. Guard the
+  CELL_R and CELL_W traces with GND copper.
+- The datasheet gives a −400 to −600 mV bias, a 100 Ω recommended load, and
+  a −40 to −55 µA cell current in air. Confirm the vendor's analog circuit
+  before choosing U5, the feedback gain, and the bias values. Do not connect
+  a bare cell until the polarity is confirmed.
+- ADC: route the transimpedance output to RP2354A ADC0 (GP26, pin 31) through
+  an RC filter. If the noise check needs 16-bit resolution, replace the RC
+  filter with a small I²C ADC on GP2/GP3 (or keep the footprint as a DNP
+  option) and record cell-specific calibration.
+- The analog front-end stays on the card, so the pod holds only the ES1 cell
+  on a small passive carrier PCB. The pod adds no active parts and needs no
+  extra supply pin.
+
+The O₂ pod can be replaced by the bench TB200B UART module for bring-up
+only. The card AFE is the product path.
+
+## O2 cell fit: why the cell is outside the card
+
+| Measure | Value (mm) |
+| --- | ---: |
+| Card outer height | 6.8 |
+| Interior height (floor 1.5 to lid underside 5.3) | 3.8 |
+| ES1 body height, no pins | 5.8 |
+| ES1 pin length | 3.5 |
+| ES1 overall height, pin tip to top | 9.3 |
+| ES1 overall over the card height | 2.5 |
+| ES1 overall over the interior height | 5.5 |
+| Floor-seated body top Z (floor 1.5 + body 5.8) | 7.3 (0.5 above the card top) |
+| Body on a 0.8 mm carrier, pins through it | 11.6 top Z |
+
+Options considered:
+
+1. **External pod (chosen).** The card keeps the stock shell. The cell sits
+   on its own carrier PCB in a printed pod with the pins intact. The inlet
+   faces the pod roof hole. The pod envelope in the model is
+   16.5 × 16.5 × 12.0 mm. The cell sits at Z = 5.3 in the pod, inlet under a
+   Ø6 mm roof hole. The pod design is a separate, later task.
+2. **Flush cell in a custom base and lid.** The body top can be flush with
+   the lid only if the body bottom is at Z = 1.0. That leaves 1.0 mm below
+   the body for the floor and the cell carrier: about 0.2 mm floor membrane
+   and a 0.8 mm carrier. The 3.5 mm pins must be cut to about 0.7 mm, and the
+   lid needs a 13 × 13 mm window. The vendor does not specify a cut-pin
+   mount, and the inlet faces the laptop interior when inserted. Not chosen.
+3. **TB200B module.** 40 × 30 × 12 mm. Also does not fit the card. Stays a
+   bench bring-up module.
+
+## Card BOM change from fwair Rev A
+
+Add: U3 STCC4, U4 SHT40, two 100 nF decoupling capacitors, two 2.2 kΩ I²C
+pull-ups, U5 dual op-amp and its passive network (values after the vendor
+circuit check), J1 pads (copper only, no part), and the O₂ pod PCB, ES1 cell,
+cable, and pod housing. Remove: the 21VOC J3 wire pads and the 0 Ω sensor
+power link R9 (or keep R9 as the 3V3 sensor-current measurement link).
+Confirm STCC4 and SHT40 land patterns from their datasheets before layout.
+
+## Layout gates before ordering
+
+1. Confirm STCC4 and SHT40 footprints and the no-copper rule under the SHT40.
+2. Confirm the ES1 bias circuit, load placement, and TIA values with the
+   vendor, then choose U5 and the ADC.
+3. Check the lid vent and exposed-end slots air path in a printed shell and
+   in the target laptop.
+4. Confirm the cable notch in the end cover and the strain relief at J1.
+5. Measure STCC4 and SHT40 self-heating next to U1/LDO on the assembled card.
+6. Before layout, generate the card board by adapting
+   [fwair/pcb/build_board.py](../fwair/pcb/build_board.py): replace the
+   sensor relief and J3 with the sensor island, slots, vent-side keep-outs,
+   and the new parts in this plan.
+
+## Generate views and print files
+
+Run from the repository root:
+
+```sh
+# Check the fit model and print the height budget.
+openscad -o /tmp/o2-co2-card.csg fwair-o2-co2/mechanical/card-fit.scad
+
+# Print base and ventilated lid (put STLs in a git-ignored folder).
+mkdir -p fwair-o2-co2/mechanical/stl
+openscad -o fwair-o2-co2/mechanical/stl/o2-co2-base.stl \
+    -D 'print_part="base"' fwair-o2-co2/mechanical/card-fit.scad
+openscad -o fwair-o2-co2/mechanical/stl/o2-co2-lid.stl \
+    -D 'print_part="lid"' fwair-o2-co2/mechanical/card-fit.scad
+
+# View the interior with the shell hidden.
+openscad -D 'show_shell=false' fwair-o2-co2/mechanical/card-fit.scad
+```
+
+The STL files are nominal fit models; they are not a finished enclosure.
+The base is the stock Framework reference base. The pod in the model is a
+size envelope only.

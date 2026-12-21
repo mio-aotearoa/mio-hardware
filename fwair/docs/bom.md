@@ -92,7 +92,7 @@ generated outputs are ignored by git. Hand-written order notes are in
 | R5, R7, R8 | 1 kΩ ±1% 0402 | UNI-ROYAL 0402WGF1001TCE | C11702 | 3 | R5 LED; R7 BOOT; R8 crystal series |
 | R9 | 0 Ω ±1% 0402 link | UNI-ROYAL 0402WGF0000TCE | C17168 | 1 | Basic; sensor power link |
 
-J3 is a four-pad PCB wire footprint at 2.54 mm pitch (`SensorWirePads_2mm54`).
+J3 is a four-pad PCB wire footprint at 2.54 mm pitch (`21VOC_Edge_Up`).
 The separately installed 21VOC module uses four wires to J3. See the
 [edge-pad views](../pcb/placement-plan.md#21voc-soldering-views) for the pad
 mapping. TP_* are 1.0 × 1.0 mm test pads. H1/H2 are 2.2 mm

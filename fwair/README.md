@@ -23,8 +23,9 @@ overlap warnings; use the placement plan and fab assembly files for reference
 locations. The 21VOC connects to J3 with four short wires hand-soldered to its
 castellated edge pads. The [soldering views](pcb/placement-plan.md#21voc-soldering-views)
 show both module orientations and their shared J3 pinout. The carrier's F.Cu
-faces the lid. The model defaults to the module's sensing can facing the lid
-vents. Run `pcb/generate_fab.sh` to create
+faces the lid. In KiCad, `F.Fab` shows the module outline and edge contacts
+in the cutout. The PCB Editor's 3D Viewer shows the installed module. Both
+views default to the sensing can facing the lid vents. Run `pcb/generate_fab.sh` to create
 fabrication outputs locally; generated outputs are ignored by git, and order
 notes are in [pcb/fab/README.md](pcb/fab/README.md). The remaining electrical
 and fabrication limits are the sensor orientation on the physical module,

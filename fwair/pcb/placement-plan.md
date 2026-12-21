@@ -95,9 +95,18 @@ through-hole row bare. The manual specifies a 250 °C iron, up to three
 seconds per joint, and low-chlorine rosin flux for hand soldering. Avoid hot
 air on the module and keep its sensing openings clear.
 
-The KiCad library includes `21VOC_Edge_Up` and `21VOC_Edge_Down`. The card
-schematic uses the can-up symbol (U3). Both symbols represent the same
-hand-wired module and are excluded from the carrier layout and assembly lists.
+The KiCad libraries include `21VOC_Edge_Up` and `21VOC_Edge_Down` as both
+symbols and carrier footprints. U3 shows the module in the schematic. J3
+holds the four carrier wire pads and the assembly drawing on `F.Fab`.
+The drawing depicts the module body, its notch, and both castellated rows
+in the cutout. The 3D Viewer shows the same orientation.
+
+The saved project uses can-up. For can-down, replace U3 with the down symbol
+and reconnect the four nets by pad ID. Set J3's footprint to
+`fwair:21VOC_Edge_Down` in the schematic, then update the PCB from the
+schematic with footprint replacement enabled. The J3 pad positions and pin
+numbers are the same in both versions. Only the assembly drawing and 3D model
+placement change on the carrier.
 
 ## Placement sequence
 

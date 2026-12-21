@@ -165,7 +165,7 @@ COMPONENTS = {
     "R2": ("Resistor_SMD", "R_0402_1005Metric", "27", 143.1, 132.0, 0, "F"),
     "R3": ("Resistor_SMD", "R_0402_1005Metric", "27", 143.1, 133.15, 0, "F"),
     "R5": ("Resistor_SMD", "R_0402_1005Metric", "1k", 132.4, 134.3, 0, "F"),
-    "J3": (LOCAL_LIB, "SensorWirePads_2mm54", "21VOC_EDGE_WIRE_PADS", 147.61, 156.1, 0, "F"),
+    "J3": (LOCAL_LIB, "21VOC_Edge_Up", "21VOC_EDGE_WIRE_PADS", 147.61, 156.1, 0, "F"),
     # Bottom-side decoupling and support passives.
     "C8": ("Capacitor_SMD", "C_0402_1005Metric", "100nF", 145.65, 130.45, 0, "B"),
     "C9": ("Capacitor_SMD", "C_0402_1005Metric", "100nF", 147.65, 130.45, 0, "B"),

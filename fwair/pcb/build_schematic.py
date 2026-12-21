@@ -181,10 +181,16 @@ class SensorModule(SymbolInfo):
 
     def lib_symbol(self) -> str:
         name = self.lib_id.split(":")[1]
+        # The pad centers are shared by the pin anchors and the castellations
+        # drawn into the upper and lower edges of the module silhouette.
+        pad_centers = [self.pin_pos[num][0] * self.flip for num, _, _ in self.edge_pads[:4]]
+        top_edge = [(x + dx, self.half_h - dip) for x in pad_centers
+                    for dx, dip in [(-0.89, 0), (-0.63, 0.63), (0, 0.89), (0.63, 0.63), (0.89, 0)]]
+        bottom_edge = [(x, -y) for x, y in reversed(top_edge)]
         outline = [
-            (-16.51, -10.16), (-16.51, 10.16), (13.97, 10.16),
+            (-16.51, -10.16), (-16.51, 10.16), *top_edge, (13.97, 10.16),
             (13.97, 8.89), (16.51, 8.89), (16.51, 3.81), (11.43, 3.81),
-            (11.43, 1.27), (16.51, 1.27), (16.51, -10.16), (-16.51, -10.16),
+            (11.43, 1.27), (16.51, 1.27), (16.51, -10.16), *bottom_edge, (-16.51, -10.16),
         ]
         points = " ".join(f"(xy {fnum(x * self.flip)} {fnum(y)})" for x, y in outline)
         lines = [

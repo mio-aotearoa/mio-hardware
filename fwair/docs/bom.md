@@ -64,8 +64,8 @@ been re-verified. Re-check every part in JLCPCB before ordering.
 
 The native card board is `fwair/pcb/fwair-21voc-card.kicad_pcb`. It uses the
 same active parts as the bench board except P1 (Molex USB-C plug instead of the
-bench receptacle), J2 (four 2.0 mm wire pads for the left-edge through-hole
-pins), J3 (four 2.54 mm wire pads for the edge pads), and R9 (0 Ω sensor-power
+bench receptacle), J3 (four hand-solder wire pads for the module castellations),
+and R9 (0 Ω sensor-power
 link). Switches SW1/SW2 and the bench LED resistor are replaced by test pads
 and the direct LED circuit. Run `fwair/pcb/generate_fab.sh` to generate
 Gerbers, drill files, BOM, and placement files under `fwair/pcb/fab/`; those
@@ -92,12 +92,10 @@ generated outputs are ignored by git. Hand-written order notes are in
 | R5, R7, R8 | 1 kΩ ±1% 0402 | UNI-ROYAL 0402WGF1001TCE | C11702 | 3 | R5 LED; R7 BOOT; R8 crystal series |
 | R9 | 0 Ω ±1% 0402 link | UNI-ROYAL 0402WGF0000TCE | C17168 | 1 | Basic; sensor power link |
 
-Net-tie and non-part items: J2 is a four-pad PCB wire footprint at 2.0 mm
-pitch (`SensorWirePads_2mm`) for the left-edge through-hole pins
-(VCC, TXD, RXD, GND); J3 is a four-pad PCB wire footprint at 2.54 mm pitch
-(`SensorWirePads_2mm54`) for the edge pads (pad 1 GND, pad 2 TX, pad 3 RX,
-pad 4 VCC). Both footprints connect to the same sensor nets; use one pair of
-wires from the module. TP_* are 1.0 × 1.0 mm test pads; H1/H2 are 2.2 mm
+J3 is a four-pad PCB wire footprint at 2.54 mm pitch (`SensorWirePads_2mm54`).
+The separately installed 21VOC module uses four wires to J3. See the
+[edge-pad views](../pcb/placement-plan.md#21voc-soldering-views) for the pad
+mapping. TP_* are 1.0 × 1.0 mm test pads. H1/H2 are 2.2 mm
 mounting holes for M2 screws. The case uses M2 self-threading screws in printed
 bosses.
 

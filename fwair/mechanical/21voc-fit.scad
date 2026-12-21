@@ -17,14 +17,20 @@ show_lid = true;
 show_pcb = true;
 sensor_size = [18, 15, 3];
 sensor_origin = [6, 3];
-// Approximate sensing-can center from the module pin image; the photo is not
-// a dimensioned drawing.
-sensor_air_offset = [14.7, 11.0];
+// Flip about the Y axis to show the other soldering orientation.
+sensor_face = "up"; // [up, down]
+// Manual p. 2 gives the envelope and the 2.54 mm / 15 mm pad spacing.
+// Substrate, notch, holes, and can details are estimated from 21VOC-pins.png.
+sensor_pcb_thickness = 1.0;
+sensor_pad_pitch = 2.54;
+sensor_first_pad_x = 5.5;
+sensor_can_size = 4.8;
+sensor_can_offset = [14.7, 4.0];
 sensor_slot_clearance = 1.0;
 sensor_slot_clearance_top = 0.5;
 vent_center = [
-    sensor_size[0] > 0 ? sensor_origin[0] + sensor_air_offset[0] : 15,
-    sensor_size[1] > 0 ? sensor_origin[1] + sensor_air_offset[1] : 13
+    sensor_size[0] > 0 ? sensor_origin[0] + sensor_can_offset[0] : 15,
+    sensor_size[1] > 0 ? sensor_origin[1] + sensor_can_offset[1] : 13
 ];
 vent_count_x = 5;
 vent_count_y = 4;
@@ -32,12 +38,44 @@ vent_pitch = 2.0;
 vent_diameter = 1.2;
 relief_support_width = 0.5;
 sensor_cradle_clearance = 0.4;
-// Top and bottom module edges carry the 2.54 mm edge pads; keep the rails
-// clear so wires can be soldered there. The open left edge is the 2.0 mm
-// through-hole pin edge.
+// Leave room along both castellated edges for the hand-soldered wires.
 sensor_pin_edge_clearance = 0.2;
 sensor_cradle_width = 0.6;
 sensor_cradle_height = 1.2;
+
+module sensor_21voc() {
+    difference() {
+        color([0.09, 0.37, 0.20]) cube([sensor_size[0], sensor_size[1], sensor_pcb_thickness]);
+        for (y = [0, sensor_size[1]]) {
+            for (i = [0 : 3])
+                translate([sensor_first_pad_x + i * sensor_pad_pitch, y, -0.1])
+                    cylinder(h = sensor_pcb_thickness + 0.2, d = 1.2, $fn = 32);
+            translate([1.35, y == 0 ? 1.25 : y - 1.25, -0.1])
+                cylinder(h = sensor_pcb_thickness + 0.2, d = 1.5, $fn = 32);
+        }
+        translate([sensor_size[0] - 4.3, 8.9, -0.1])
+            cube([4.4, 1.5, sensor_pcb_thickness + 0.2]);
+    }
+    for (y = [0, sensor_size[1]], i = [0 : 3]) {
+        // Thin exposed pads on both faces and inside the half-hole.
+        color([0.86, 0.63, 0.24]) difference() {
+            translate([sensor_first_pad_x + i * sensor_pad_pitch - 0.85,
+                       y == 0 ? 0 : y - 1.1, -0.02])
+                cube([1.7, 1.1, sensor_pcb_thickness + 0.04]);
+            translate([sensor_first_pad_x + i * sensor_pad_pitch, y, -0.1])
+                cylinder(h = sensor_pcb_thickness + 0.2, d = 1.12, $fn = 32);
+        }
+    }
+    color([0.72, 0.73, 0.68]) difference() {
+        translate([sensor_can_offset[0] - sensor_can_size / 2,
+                   sensor_can_offset[1] - sensor_can_size / 2, sensor_pcb_thickness])
+            cube([sensor_can_size, sensor_can_size, sensor_size[2] - sensor_pcb_thickness]);
+        for (offset = [[0, 0.9], [-0.9, -0.6], [0.9, -0.6]])
+            translate([sensor_can_offset[0] + offset[0], sensor_can_offset[1] + offset[1],
+                       sensor_size[2] - 0.3])
+                cylinder(h = 0.4, d = 0.45, $fn = 24);
+    }
+}
 
 module sensor_cradle() {
     cradle_z = side_wall;
@@ -151,14 +189,14 @@ module fit_assembly() {
 
             color([0.72, 0.50, 0.18]) sensor_cradle();
 
-            if (sensor_size[0] > 0 && sensor_size[1] > 0 && sensor_size[2] > 0)
-                color([0.90, 0.18, 0.12, 0.8])
-                    translate([
-                        sensor_origin[0],
-                        sensor_origin[1],
-                        side_wall
-                    ])
-                        cube(sensor_size);
+            if (sensor_size[0] > 0 && sensor_size[1] > 0 && sensor_size[2] > 0) {
+                translate([sensor_origin[0], sensor_origin[1], side_wall])
+                    if (sensor_face == "down")
+                        translate([sensor_size[0], 0, sensor_size[2]])
+                            rotate([0, 180, 0]) sensor_21voc();
+                    else
+                        sensor_21voc();
+            }
         }
 }
 

@@ -12,5 +12,6 @@
 # Generated fabrication outputs: keep the hand-written order notes only.
 /fwair/pcb/fab/*
 !/fwair/pcb/fab/README.md
+/fwair/mechanical/stl/
 # Local editor/file history directories.
 .history/

@@ -9,9 +9,9 @@ card board.
 
 This is the electrical and placement definition for the first card revision.
 The native KiCad project has a routed board
-(`fwair/pcb/fwair-21voc-card.kicad_pcb`: 4 layers, 0.8 mm, 52 footprints) and
-a schematic (`fwair/pcb/fwair-21voc-card.kicad_sch`) whose 52 symbols and pin
-nets match the board. The USB-C plug shield pads (SH) are tied to GND.
+(`fwair/pcb/fwair-21voc-card.kicad_pcb`: 4 layers, 0.8 mm, 51 footprints) and
+a schematic (`fwair/pcb/fwair-21voc-card.kicad_sch`) showing the carrier and
+its separately wired 21VOC module. The USB-C plug shield pads (SH) are tied to GND.
 `build_board.py` generates the outline, placement, and unrouted board; the
 saved board is fully routed. `build_schematic.py` regenerates the schematic
 and its companion symbol library from the board. Copper clearance, edge
@@ -42,15 +42,13 @@ git; the hand-written order notes are in `fwair/pcb/fab/README.md`.
 
 ## Mounting orientation
 
-The board has one fixed orientation. It is not designed to be flipped. The
-front (F.Cu) faces the lid, and the back (B.Cu) faces the case floor. Mount the
-board on the two case bosses with M2 screws through H1 (128.7, 146.5) and H2
-(151.3, 146.5). The 20 × 16.5 mm relief at the exposed end is cut through the
-board. The 21VOC module sits on the case floor under this relief, with its
-sensing can facing up through the relief to the lid vents. The board does not
-carry the module and has no matching cutout for a flipped mounting. Connect the
-module edge pads to J3 (2.54 mm pitch) with short wires; J2 (2.0 mm pitch) is
-the alternative connection for the left-edge through-hole pins.
+The carrier's F.Cu faces the lid and B.Cu faces the case floor. Mount the
+carrier on the two bosses with M2 screws through H1 (128.7, 146.5) and H2
+(151.3, 146.5). The 21VOC sits in the 20 × 16.5 mm through-cut relief and
+connects to J3 with four short wires.
+The can-up orientation puts the sensing can below the lid vents. For a
+can-down installation, the can needs clearance and an air path below the
+module. The current enclosure provides an air path above the module.
 
 ## Functional blocks
 
@@ -63,15 +61,43 @@ Framework USB-C plug
 RP2354A UART0 TX/RX ── 4-wire sensor connection ── 21VOC module
 ```
 
-The manual and the [module pin image](../../references/21VOC-pins.png) show two
-pin styles. The left-edge through-hole pads are 2.0 mm pitch, ordered VCC, TXD,
-RXD, GND from top to bottom. The top and bottom edges each have four castellated
-pads at 2.54 mm pitch; the top row is TX, VCC, NC, NC and the bottom row is RX,
-NC, NC, GND from left to right. Connect module TXD to RP2354A UART RX and module
-RXD to UART TX. J2 is a four-pad 2.0 mm wire footprint for the through-hole pin
-row. J3 is a four-pad 2.54 mm wire footprint for the edge pads (pad 1 GND, pad
-2 TX, pad 3 RX, pad 4 VCC). Both connect to the same sensor nets. Use J3 for
-the edge-pad connection; J2 is the alternative for the through-hole pins.
+## 21VOC soldering views
+
+Both views look down from the lid side. To go from can up to can down,
+turn the module over left-to-right so its side notch moves to the left.
+The pad IDs below are assigned in the can-up view and stay with the physical
+pads when the module is flipped. Use the [module photo](../../references/21VOC-pins.png)
+for the edge-pad functions. Page 2 of the manual gives the 2.54 mm pitch and
+15 mm row spacing. Its numbered pin table applies to the 2.0 mm through-hole row.
+
+```text
+21VOC facing up                     21VOC facing down
+       A1   A2   A3   A4                   A4   A3   A2   A1
+       TXD  VCC  NC   NC                   NC   NC   VCC  TXD
+┌───────●────●────●────●───────┐    ┌───────●────●────●────●───────┐
+│ ○                         ┌──┘    └──┐                         ○ │
+│                           └──┐    ┌──┘                           │
+│ ○                    ▣ can   │    │                            ○ │
+└───────●────●────●────●───────┘    └───────●────●────●────●───────┘
+       RXD  NC   NC   GND                  GND  NC   NC   RXD
+       B1   B2   B3   B4                   B4   B3   B2   B1
+```
+
+| 21VOC edge pad | Module signal | Carrier solder pad | Carrier signal |
+| --- | --- | --- | --- |
+| A1 | TXD | J3.2 | RP2354A UART0 RX |
+| A2 | VCC | J3.4 | 3.3 V via R9 |
+| B1 | RXD | J3.3 | RP2354A UART0 TX |
+| B4 | GND | J3.1 | GND |
+
+Solder only A1, A2, B1, and B4. Leave the four NC castellations and the
+through-hole row bare. The manual specifies a 250 °C iron, up to three
+seconds per joint, and low-chlorine rosin flux for hand soldering. Avoid hot
+air on the module and keep its sensing openings clear.
+
+The KiCad library includes `21VOC_Edge_Up` and `21VOC_Edge_Down`. The card
+schematic uses the can-up symbol (U3). Both symbols represent the same
+hand-wired module and are excluded from the carrier layout and assembly lists.
 
 ## Placement sequence
 
@@ -84,8 +110,7 @@ the edge-pad connection; J2 is the alternative for the through-hole pins.
 4. Reserve the exposed end for the sensor. The 18 × 15 mm module sits on the
    case floor under a 20 × 16.5 mm PCB relief, with its sensing can facing the lid
    vents. Keep the MCU, crystal, and regulator out of this airflow path. Route
-   four short wires from the module edge pads to J3 (2.54 mm) beside the relief.
-   J2 (2.0 mm through-hole pin row) is the alternative connection.
+   four short wires from the module castellations to J3 beside the relief.
 5. Add test pads for VBUS, 3V3, GND, UART RX, and UART TX; include a removable
    3V3-to-sensor power link for current measurements.
 
@@ -106,17 +131,22 @@ The module therefore passes through the board relief: its top is 0.65 mm above
 the PCB top and 0.8 mm below the lid underside (z=5.3 mm). The board does not
 support the sensor module; the case floor does.
 
-The fit model is [21voc-fit.scad](../mechanical/21voc-fit.scad). Render the printable parts with `-D print_part="base"` and `-D print_part="lid"`; the checked STLs are [21voc-base.stl](../mechanical/stl/21voc-base.stl) and [21voc-lid.stl](../mechanical/stl/21voc-lid.stl). Set
-`sensor_origin` there to explore placement. It includes the two Framework
-mounting bosses, 2.2 mm PCB holes, narrow support bridges beside the holes, and
-a three-sided floor cradle. The cradle leaves the module's 2.0 mm through-hole
-pin edge open, keeps 0.2 mm clearance at the top and bottom edge-pad rows, and
-locates the 18 × 15 mm body with 0.4 mm clearance at the opposite side. Its
-0.6 mm rails rise 1.2 mm from the case floor, below the module's sensing can.
-The module envelope comes from the manual; the sensing-can center and vent
-center are estimated from the module pin image, which is a photo rather than a
-dimensioned drawing (14.7 mm from the module left edge, 11.0 mm from its top
-edge in the current model).
+The fit model is [21voc-fit.scad](../mechanical/21voc-fit.scad). Set
+`sensor_face` to `"up"` or `"down"` to view each soldering orientation.
+Set `sensor_origin` to explore placement. The three-sided cradle leaves
+0.2 mm clearance at the castellated rows and 0.4 mm at the closed side.
+Its rails are 0.6 mm wide and rise 1.2 mm from the case floor. The model
+uses the manual's module envelope and pad spacing. Substrate thickness,
+notch, hole locations, and the sensing-can center are estimated from the
+photo. The printable enclosure is for the can-up orientation. Generate
+the base and lid from the model and keep the STLs local.
+
+```sh
+mkdir -p fwair/mechanical/stl
+openscad -o fwair/mechanical/stl/21voc-base.stl -D 'print_part="base"' fwair/mechanical/21voc-fit.scad
+openscad -o fwair/mechanical/stl/21voc-lid.stl -D 'print_part="lid"' fwair/mechanical/21voc-fit.scad
+```
+
 Treat the output as a preliminary fit check until physical pad access,
 sensor orientation, airflow, and print tolerances are confirmed.
 

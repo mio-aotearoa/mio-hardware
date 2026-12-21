@@ -16,8 +16,8 @@ tracked.
   `Edge.Cuts`, plus the KiCad job file.
 - `drill/`: Excellon plated and non-plated drill files, maps, and report.
 - `assembly/fwair-21voc-card-bom.csv`: JLCPCB BOM for the 38 placed parts.
-- `assembly/fwair-21voc-card-pos.csv`: placement file for both sides. J2/J3
-  wire pads, test pads, and mounting holes are not included.
+- `assembly/fwair-21voc-card-pos.csv`: placement file for both sides. The
+  hand-soldered J3 wire pads, test pads, and mounting holes are excluded.
 
 ## Order notes
 
@@ -28,10 +28,10 @@ tracked.
 - Via in pad: the 0.35/0.2 mm via at U1 pad 54 / C9 pad 1 (148.2, 130.2425 mm)
   needs plugged and filled vias (POFV), or the builder must accept solder
   wicking risk.
-- Several vias use 0.2 mm drills (22 holes), 0.25 mm drills, and one 0.28 mm
+- Several vias use 0.2 mm drills (21 holes), 0.25 mm drills, and one 0.28 mm
   drill. JLCPCB may add a small-via surcharge. Re-check current capabilities
   and prices.
 - Silkscreen has no reference labels or graphics. Use the placement plan and
   assembly files for part locations.
-- Confirm 21VOC pad access and orientation on the physical module, measure
-  startup current, and re-check all LCSC stock before ordering.
+- Hand-solder the 21VOC to J3 using the [edge-pad views](../placement-plan.md#21voc-soldering-views).
+  Confirm pad access and measure startup current before ordering.

@@ -10,6 +10,8 @@ Every board footprint becomes a symbol with one schematic pin per unique pad
 number.  Pins with a board net get a global label with that exact net name;
 pins without a net get a no-connect flag.  The generated schematic therefore
 contains the same components and pin-to-net connections as the routed board.
+The separately installed 21VOC module is shown on the schematic and excluded
+from the carrier PCB and fabrication lists.
 """
 
 from __future__ import annotations
@@ -90,11 +92,14 @@ class SymbolInfo:
         self.footprint = footprint
         self.pins = pins  # (pin number, net name; empty = unconnected)
         self.in_bom = in_bom
+        self.on_board = True
+        self.in_pos_files = ref != "J3"
         self.lib_id = f"fwair:{ref}"
+        self.description = ""
         self.half_w = 7.62
         self.pin_len = 2.54
         self.rows = max(1, math.ceil(len(pins) / 2))
-        self.y_step = 2.54
+        self.y_step = 5.08 if ref == "J3" else 2.54
         self.top_y = (self.rows - 1) * self.y_step / 2
         self.half_h = max(2.54, self.rows * self.y_step / 2 + 1.27)
         self.pin_pos: dict[str, tuple[float, float, int]] = {}
@@ -116,7 +121,7 @@ class SymbolInfo:
         lines.append("\t\t\t(exclude_from_sim no)")
         lines.append(f"\t\t\t(in_bom {'yes' if self.in_bom else 'no'})")
         lines.append("\t\t\t(on_board yes)")
-        lines.append("\t\t\t(in_pos_files yes)")
+        lines.append(f"\t\t\t(in_pos_files {'yes' if self.in_pos_files else 'no'})")
         lines.append("\t\t\t(duplicate_pin_numbers_are_jumpers no)")
         lines.append(prop_block("Reference", "U" if len(self.pins) > 2 else "R", 0, self.half_h + 1.27))
         lines.append(prop_block("Value", self.value, 0, -self.half_h - 1.27))
@@ -147,6 +152,83 @@ class SymbolInfo:
         return "\n".join(lines)
 
 
+class SensorModule(SymbolInfo):
+    # Positions and IDs are defined looking at the face with the sensing can.
+    # The PDF's numbered pins describe the separate through-hole row.
+    edge_pads = (
+        ("A1", "TXD", "SENSOR_TX"), ("A2", "VCC", "SENSOR_VCC"),
+        ("A3", "NC", ""), ("A4", "NC", ""),
+        ("B1", "RXD", "SENSOR_RX"), ("B2", "NC", ""),
+        ("B3", "NC", ""), ("B4", "GND", "GND"),
+    )
+
+    def __init__(self, facing_up: bool):
+        face = "Up" if facing_up else "Down"
+        super().__init__("U3", f"21VOC (can {face.lower()})", "",
+                         [(num, net) for num, _, net in self.edge_pads], False)
+        self.lib_id = f"fwair:21VOC_Edge_{face}"
+        self.description = f"21VOC castellated edge contacts, sensing can facing {face.lower()}"
+        self.on_board = False
+        self.in_pos_files = False
+        self.half_h = 10.16
+        self.pin_len = 2.54
+        self.flip = 1 if facing_up else -1
+        for i, (num, _, _) in enumerate(self.edge_pads):
+            top = num.startswith("A")
+            x = (-6.35 + 5.08 * (i % 4)) * self.flip
+            y = self.half_h + self.pin_len
+            self.pin_pos[num] = (x, y if top else -y, 270 if top else 90)
+
+    def lib_symbol(self) -> str:
+        name = self.lib_id.split(":")[1]
+        outline = [
+            (-16.51, -10.16), (-16.51, 10.16), (13.97, 10.16),
+            (13.97, 8.89), (16.51, 8.89), (16.51, 3.81), (11.43, 3.81),
+            (11.43, 1.27), (16.51, 1.27), (16.51, -10.16), (-16.51, -10.16),
+        ]
+        points = " ".join(f"(xy {fnum(x * self.flip)} {fnum(y)})" for x, y in outline)
+        lines = [
+            f'\t\t(symbol "{self.lib_id}"',
+            "\t\t\t(pin_names (offset 0) (hide yes))",
+            "\t\t\t(exclude_from_sim yes) (in_bom no) (on_board no) (in_pos_files no)",
+            prop_block("Reference", "U", -3.81, 1.27),
+            prop_block("Value", self.value, -3.81, -1.27),
+            prop_block("Footprint", "", 0, 0, hide=True),
+            prop_block("Datasheet", "", 0, 0, hide=True),
+            prop_block("Description", self.description, 0, 0, hide=True),
+            f'\t\t\t(symbol "{name}_0_1"',
+            f"\t\t\t\t(polyline (pts {points}) (stroke (width 0.254) (type default)) (fill (type none)))",
+        ]
+        if self.flip == 1:
+            lines.extend([
+                "\t\t\t\t(rectangle (start 10.16 -8.89) (end 15.24 -3.81)"
+                " (stroke (width 0.1524) (type default)) (fill (type none)))",
+                "\t\t\t\t(circle (center 12.7 -6.35) (radius 0.508)"
+                " (stroke (width 0.1524) (type default)) (fill (type none)))",
+            ])
+        for y in (-7.62, 7.62):
+            lines.append(
+                f"\t\t\t\t(circle (center {fnum(-13.97 * self.flip)} {fnum(y)}) (radius 0.762)"
+                " (stroke (width 0.1524) (type default)) (fill (type none)))"
+            )
+        for num, label, _ in self.edge_pads:
+            x, y, _ = self.pin_pos[num]
+            lines.append(f'\t\t\t\t(text "{label}" (at {fnum(x)} {fnum(y * 0.6)} 0) {effect(1.016)})')
+        lines.append("\t\t\t)")
+        lines.append(f'\t\t\t(symbol "{name}_1_1"')
+        for num, label, net in self.edge_pads:
+            x, y, angle = self.pin_pos[num]
+            # Use passive terminals for the hand-wired interface, matching the
+            # PCB-derived net labels and the other end of the wire at J3.
+            pin_type = "passive" if net else "no_connect"
+            lines.append(
+                f"\t\t\t\t(pin {pin_type} line (at {fnum(x)} {fnum(y)} {angle})"
+                f' (length 2.54) (name "{label}" {effect()}) (number "{num}" {effect(0.889)}))'
+            )
+        lines.extend(["\t\t\t)", "\t\t\t(embedded_fonts no)", "\t\t)"])
+        return "\n".join(lines)
+
+
 def main() -> None:
     board = pcbnew.LoadBoard(str(BOARD))
     footprints = sorted(board.GetFootprints(), key=lambda fp: fp.GetReference())
@@ -169,20 +251,27 @@ def main() -> None:
             if net:
                 pin_nets[num] = net
         pins = list(pin_nets.items())
-        in_bom = not (ref.startswith("TP_") or ref in {"J2", "J3", "H1", "H2"})
+        in_bom = not (ref.startswith("TP_") or ref in {"J3", "H1", "H2"})
         symbols.append(SymbolInfo(ref, value, footprint, pins, in_bom))
+    sensor = SensorModule(facing_up=True)
+    symbols.append(sensor)
 
     # Place U1 in the left-center area and the other parts in a grid on the right.
     # All instance positions and symbol pin offsets are on the 1.27 mm grid.
     u1 = next((s for s in symbols if s.ref == "U1"), None)
-    other = [s for s in symbols if s.ref != "U1"]
+    other = [s for s in symbols if s.ref not in {"U1", "J3", sensor.ref}]
     placements: dict[str, tuple[float, float]] = {}
     if u1:
         placements["U1"] = (149.86, 209.55)
     for i, sym in enumerate(other):
+        # Keep the original grid positions after the two former connector slots.
+        if i >= 26:
+            i += 2
         col = i // 13
         row = i % 13
         placements[sym.ref] = (309.88 + col * 69.85, 25.4 + row * 27.94)
+    placements["J3"] = (241.3, 147.32)
+    placements[sensor.ref] = (241.3, 101.6)
 
     out = []
     out.append("(kicad_sch")
@@ -196,7 +285,7 @@ def main() -> None:
     out.append('\t\t(date "2026-12-21")')
     out.append('\t\t(rev "Rev A")')
     out.append('\t\t(company "fwair")')
-    out.append('\t\t(comment 1 "Schematic netlist mirrors fwair-21voc-card.kicad_pcb")')
+    out.append('\t\t(comment 1 "Carrier netlist plus one hand-wired 21VOC module")')
     out.append('\t\t(comment 2 "See placement-plan.md for mounting and fab notes")')
     out.append("\t)")
     out.append("\t(lib_symbols")
@@ -205,33 +294,29 @@ def main() -> None:
     out.append("\t)")
 
     # Global labels, wires and no-connect flags.
+    label_directions = {
+        0: (-2.54, 0, 180, "right bottom"),
+        90: (0, 2.54, 90, "right bottom"),
+        180: (2.54, 0, 0, "left bottom"),
+        270: (0, -2.54, 270, "left bottom"),
+    }
     for sym in symbols:
         ix, iy = placements[sym.ref]
         for num, net in sym.pins:
-            lx, ly, _angle = sym.pin_pos[num]
+            lx, ly, angle = sym.pin_pos[num]
             px = ix + lx
             py = iy - ly
             if net:
-                if lx < 0:
-                    wx = px - 2.54
-                    out.append(
-                        f'\t(wire (pts (xy {fnum(px)} {fnum(py)}) (xy {fnum(wx)} {fnum(py)})) '
-                        f'(stroke (width 0) (type default)) (uuid "{new_uuid()}"))'
-                    )
-                    out.append(
-                        f'\t(global_label "{net}" (shape passive) (at {fnum(wx)} {fnum(py)} 180) '
-                        f'(fields_autoplaced yes) {effect(justify="right bottom")} (uuid "{new_uuid()}"))'
-                    )
-                else:
-                    wx = px + 2.54
-                    out.append(
-                        f'\t(wire (pts (xy {fnum(px)} {fnum(py)}) (xy {fnum(wx)} {fnum(py)})) '
-                        f'(stroke (width 0) (type default)) (uuid "{new_uuid()}"))'
-                    )
-                    out.append(
-                        f'\t(global_label "{net}" (shape passive) (at {fnum(wx)} {fnum(py)} 0) '
-                        f'(fields_autoplaced yes) {effect(justify="left bottom")} (uuid "{new_uuid()}"))'
-                    )
+                dx, dy, rotation, justify = label_directions[angle]
+                wx, wy = px + dx, py + dy
+                out.append(
+                    f'\t(wire (pts (xy {fnum(px)} {fnum(py)}) (xy {fnum(wx)} {fnum(wy)})) '
+                    f'(stroke (width 0) (type default)) (uuid "{new_uuid()}"))'
+                )
+                out.append(
+                    f'\t(global_label "{net}" (shape passive) (at {fnum(wx)} {fnum(wy)} {rotation}) '
+                    f'(fields_autoplaced yes) {effect(justify=justify)} (uuid "{new_uuid()}"))'
+                )
             else:
                 out.append(f'\t(no_connect (at {fnum(px)} {fnum(py)}) (uuid "{new_uuid()}"))')
 
@@ -243,17 +328,21 @@ def main() -> None:
         out.append(f"\t\t(at {fnum(ix)} {fnum(iy)} 0)")
         out.append("\t\t(unit 1)")
         out.append("\t\t(body_style 1)")
-        out.append("\t\t(exclude_from_sim no)")
+        out.append(f"\t\t(exclude_from_sim {'no' if sym.on_board else 'yes'})")
         out.append(f"\t\t(in_bom {'yes' if sym.in_bom else 'no'})")
-        out.append("\t\t(on_board yes)")
-        out.append("\t\t(in_pos_files yes)")
+        out.append(f"\t\t(on_board {'yes' if sym.on_board else 'no'})")
+        out.append(f"\t\t(in_pos_files {'yes' if sym.in_pos_files else 'no'})")
         out.append("\t\t(dnp no)")
         out.append(f'\t\t(uuid "{new_uuid()}")')
-        out.append("\t\t" + prop_block("Reference", sym.ref, ix, iy - sym.half_h - 2.54))
-        out.append("\t\t" + prop_block("Value", sym.value, ix, iy + sym.half_h + 2.54))
+        if sym is sensor:
+            out.append("\t\t" + prop_block("Reference", sym.ref, ix - 3.81, iy - 1.27))
+            out.append("\t\t" + prop_block("Value", sym.value, ix - 3.81, iy + 1.27))
+        else:
+            out.append("\t\t" + prop_block("Reference", sym.ref, ix, iy - sym.half_h - 2.54))
+            out.append("\t\t" + prop_block("Value", sym.value, ix, iy + sym.half_h + 2.54))
         out.append("\t\t" + prop_block("Footprint", sym.footprint, ix, iy, hide=True))
         out.append("\t\t" + prop_block("Datasheet", "", ix, iy, hide=True))
-        out.append("\t\t" + prop_block("Description", "", ix, iy, hide=True))
+        out.append("\t\t" + prop_block("Description", sym.description, ix, iy, hide=True))
         out.append("\t\t" + prop_block("LCSC", LCSC.get(sym.ref, ""), ix, iy, hide=True))
         for num, _net in sym.pins:
             out.append(f'\t\t(pin "{num}" (uuid "{new_uuid()}"))')
@@ -279,8 +368,8 @@ def main() -> None:
     lib_out.append("\t(version 20251024)")
     lib_out.append('\t(generator "kicad_symbol_editor")')
     lib_out.append('\t(generator_version "10.0")')
-    for sym in symbols:
-        block = sym.lib_symbol().replace(f'(symbol "{sym.lib_id}"', f'(symbol "{sym.ref}"', 1)
+    for sym in [*symbols, SensorModule(facing_up=False)]:
+        block = sym.lib_symbol().replace(f'(symbol "{sym.lib_id}"', f'(symbol "{sym.lib_id.split(":")[1]}"', 1)
         lib_out.append(block)
     lib_out.append(")")
     LIB_OUT.write_text("\n".join(lib_out) + "\n")

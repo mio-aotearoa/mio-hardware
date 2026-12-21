@@ -75,9 +75,9 @@ shape:
 | GND | Sensor GND |
 | 3.3 V (through R9 link) | Sensor VCC |
 
-The 21VOC module has two pin styles: left-edge through-hole pins at 2.0 mm
-pitch (VCC, TXD, RXD, GND) and top/bottom edge pads at 2.54 mm pitch. The card
-board provides J2 (2.0 mm) and J3 (2.54 mm) wire pads for either connection.
+On the card, solder four wires from the module castellations to J3. The
+[soldering views](../../pcb/placement-plan.md#21voc-soldering-views) identify
+the contacts in either module orientation.
 
 The module manual specifies 3.3 V and less than 40 mW, equivalent to under
 12.2 mA at 3.3 V; it does not provide a startup-current profile. Keep sensor

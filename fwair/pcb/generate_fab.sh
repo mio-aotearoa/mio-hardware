@@ -30,10 +30,7 @@ kicad-cli sch export bom \
 
 kicad-cli pcb export pos \
   --side both --format csv --units mm --smd-only \
-  --exclude-dnp -o "$OUT/assembly/pos-raw.csv" "$PCB"
-# J2/J3 are PCB wire-pad footprints, not assembled parts.
-grep -v -E '^"(J2|J3)"' "$OUT/assembly/pos-raw.csv" > "$OUT/assembly/fwair-21voc-card-pos.csv"
-rm -f "$OUT/assembly/pos-raw.csv"
+  --exclude-dnp -o "$OUT/assembly/fwair-21voc-card-pos.csv" "$PCB"
 
 (cd "$OUT" && zip -qr fwair-21voc-card-fabrication.zip gerbers drill)
 echo "wrote generated fabrication files under fwair/pcb/$OUT/"

@@ -20,13 +20,11 @@ board, so the schematic pin nets match the PCB. The USB-C plug shield pads are
 tied to GND. Copper, edge, hole, track-width, and hole-clearance DRC checks
 pass with 0 unconnected connections. Silkscreen graphics and reference labels were removed to avoid
 overlap warnings; use the placement plan and fab assembly files for reference
-locations. The 21VOC manual confirms two pin styles: left-edge through-hole
-pins at 2.0 mm pitch (VCC, TXD, RXD, GND) and top/bottom edge pads at 2.54 mm
-pitch. The board has J2 wire pads for the through-hole row and J3 wire pads for
-the edge pads, both tied to the same sensor nets. Use J3 for the edge-pad
-connection. The board has one fixed orientation: F.Cu faces the lid, the module
-sits on the case floor under the exposed-end cutout, and the sensing can faces
-up to the lid vents. It is not designed to be flipped. Run `pcb/generate_fab.sh` to create
+locations. The 21VOC connects to J3 with four short wires hand-soldered to its
+castellated edge pads. The [soldering views](pcb/placement-plan.md#21voc-soldering-views)
+show both module orientations and their shared J3 pinout. The carrier's F.Cu
+faces the lid. The model defaults to the module's sensing can facing the lid
+vents. Run `pcb/generate_fab.sh` to create
 fabrication outputs locally; generated outputs are ignored by git, and order
 notes are in [pcb/fab/README.md](pcb/fab/README.md). The remaining electrical
 and fabrication limits are the sensor orientation on the physical module,
@@ -36,7 +34,6 @@ the exact state.
 
 The fit model uses Framework reference geometry and the 21VOC manual's nominal
 18 × 15 × 3 mm module envelope. It places the module on the case floor under a
-PCB relief and aligns lid vents over the sensing can. Printable STLs are in
-`mechanical/stl/`: `21voc-base.stl` (base with integrated sensor cradle) and
-`21voc-lid.stl` (vented lid). The manual and image confirm the pin orders and the two
-pitches; check pad access and orientation on the physical module before ordering.
+PCB relief and aligns lid vents over the sensing can. Set `sensor_face` to
+`"up"` or `"down"` for the two fit views. Generate the printable base and lid
+locally with the [OpenSCAD commands](pcb/placement-plan.md#layout-gate).

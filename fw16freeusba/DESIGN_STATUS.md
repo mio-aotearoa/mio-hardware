@@ -47,6 +47,22 @@ prototype, but the design is not published.
 - The forum author names Amphenol FCI `10156000-051100LF` and
   `10156001-051100LF` as Mid Plate cable connector parts, and says a custom
   Mid Plate cable would be cleaner than the photographed FPC route.
+- The Framework Laptop 16 mainboard interface schematic PDF gives a pinout for
+  the Mid Plate connector `10156000-051100LF` (34 positions). USB-relevant
+  pins are HUB_A USB20 P4/N4 on 2/4, P3/N3 on 8/10 and 20/22, P2/N2 on
+  26/28; HUB_B USB20 P2/N2 on 14/16; +5V_SW on 27/29/31/33; +3V_SW on
+  32/34; +5VALW_MUX on 25; GND on 6/12/18/24/30/11/21. This is a sourced
+  reading, not a continuity-verified mapping.
+- UNE `USB402` is a candidate 24-pin board-mount USB-C plug rated for 5 A
+  VBUS and 40 Gbit/s. Its drawing and footprint are not verified, so it is not
+  a selected part; the concept still uses GCT `USB4155-03-C` at 10 Gbit/s.
+- The Coilcraft `0805USB` land pattern uses 0.76 × 0.51 mm pads with 1.67 mm
+  horizontal and 0.87 mm vertical centre spacing. The D+ winding is pins 1–2
+  and the D− winding is pins 4–3. This corrected an earlier wrong choke
+  pairing; the local footprint is `CMC_Coilcraft_0805USB.kicad_mod`.
+- The Molex 503480 drawing recommends a 0.3 mm stiffener and 4.5 mm FPC width
+  at the card end. This is proposed for the flex concept only and is not yet
+  designed.
 - The GoARKS `USB-C-thru` open-hardware paddle card wires a USB-C plug to a
   receptacle straight through, including CC1 to CC1 and CC2 to CC2. That
   supports the 1:1 USB-C concept here. It does not prove signal integrity at
@@ -86,6 +102,10 @@ the pictured connectors fit the current CAD model.
   `flex_pcb.kicad_pro` and `flex_pcb.kicad_sch` add a straight 8-net placeholder
   schematic using the same pogo function order; physical pad orientation and
   connector pin 1 are unverified.
+- `fp-lib-table` and `fw16freeusba.pretty/` add a project footprint library.
+  It contains a local Coilcraft 0805USB land pattern and a copy of the
+  Framework `PogoPads_2x4_P2.0mm` footprint. L1 and flex J5 reference them.
+  J1–J4 and J6 still need trimmed-shell drawings and verified land patterns.
 - `MEASUREMENTS.md` separates sourced dimensions from photo estimates.
 
 No connectivity or successful USB operation is represented by these schematic

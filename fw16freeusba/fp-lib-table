@@ -1,0 +1,10 @@
+(fp_lib_table
+	(version 7)
+	(lib
+		(name "fw16freeusba")
+		(type "KiCad")
+		(uri "${KIPRJMOD}/fw16freeusba.pretty")
+		(options "")
+		(descr "FW16 free USB-A concept project footprints")
+	)
+)

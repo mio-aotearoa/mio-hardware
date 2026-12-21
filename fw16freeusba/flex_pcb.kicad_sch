@@ -269,7 +269,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "fw16freeusba:PogoPads_2x4_P2.0mm"
 			(at 44.45 99.05999999999999 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -806,6 +806,28 @@
 			(justify left bottom)
 		)
 		(uuid "c16ad67c-bd14-58c2-949a-e532ac79c58f")
+	)
+	(text "J5 footprint is the published Framework PogoPads_2x4_P2.0mm footprint (CC BY 4.0)."
+		(exclude_from_sim no)
+		(at 30 44 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "86bddee8-2ad2-5f6b-9a95-814ac542a020")
+	)
+	(text "Molex 503480 drawing recommends 0.3 mm stiffener, 4.5 mm FPC width at J6; not yet designed."
+		(exclude_from_sim no)
+		(at 30 48 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "980c01a9-d96f-5175-9988-1461b423cb8a")
 	)
 	(sheet_instances
 		(path "/"

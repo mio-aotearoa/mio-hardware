@@ -1580,7 +1580,7 @@
 							)
 						)
 					)
-					(number "4"
+					(number "2"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -1598,7 +1598,7 @@
 							)
 						)
 					)
-					(number "2"
+					(number "4"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -2566,7 +2566,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "fw16freeusba:CMC_Coilcraft_0805USB"
 			(at 125.73 149.86 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2602,11 +2602,11 @@
 		(pin "1"
 			(uuid "59b0257b-64d5-5044-bcfb-ecdbbc813d33")
 		)
-		(pin "4"
-			(uuid "3cd760cd-3e68-59ee-bc44-048836c4cbfd")
-		)
 		(pin "2"
 			(uuid "8b685eaf-459d-5710-9467-9b2c8edeb420")
+		)
+		(pin "4"
+			(uuid "3cd760cd-3e68-59ee-bc44-048836c4cbfd")
 		)
 		(pin "3"
 			(uuid "1c8f3d82-bfbe-5e18-8a70-3aa3601d34be")
@@ -4432,7 +4432,7 @@
 		)
 		(uuid "feca3c51-fa0f-588f-915f-5acb2b080ae0")
 	)
-	(text "Straight-through mapping follows open-hardware GoARKS USB-C-thru; EMCA/PD and SI need test."
+	(text "Candidate 40 Gbit/s replacement plug: UNE USB402 (24-pin board-mount, 5 A VBUS); footprint not verified."
 		(exclude_from_sim no)
 		(at 30 44 0)
 		(effects
@@ -4441,7 +4441,18 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "25ab2b1a-9b5d-50ee-b73f-98c6c18535f9")
+		(uuid "7bfe8052-881f-5918-8edf-6064c6e87612")
+	)
+	(text "Straight-through mapping follows open-hardware GoARKS USB-C-thru; EMCA/PD and SI need test."
+		(exclude_from_sim no)
+		(at 30 48 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "1739f294-0a3c-5e30-80f3-5a79d01a45ba")
 	)
 	(text "J4 503480-0800 to J3 USB-A: FPC pin order follows the Framework Input Module pogo"
 		(exclude_from_sim no)
@@ -4497,6 +4508,28 @@
 			(justify left bottom)
 		)
 		(uuid "e908f1e1-2715-5cad-bdcd-3a7eee46ad1d")
+	)
+	(text "L1 uses the Coilcraft recommended land pattern; pins 1-2 are the D+ winding and pins 4-3 the D- winding."
+		(exclude_from_sim no)
+		(at 30 198 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "2a490d88-c491-5113-b9ad-48c974e29c4b")
+	)
+	(text "D2, F1 and R1 use standard KiCad footprints. J1-J4 need trimmed-shell drawings and verified land patterns."
+		(exclude_from_sim no)
+		(at 30 202 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "f1807df3-9deb-515d-8be1-c862027249d9")
 	)
 	(sheet_instances
 		(path "/"

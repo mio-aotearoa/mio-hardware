@@ -42,14 +42,20 @@ reference adapters, and marks the BOARD_ID resistor DNP. The choke, ESD array,
 and fuse are now proposed real parts: Coilcraft 0805USB-901MLC (500 mA),
 ST USBLC6-2SC6, and Littelfuse 0805L050WR (500 mA PTC). These are design
 proposals, not the forum author's BOM. Connector footprints, placement, and
-copper are still missing. `flex_pcb.kicad_pcb` is a photo-derived shape study,
+copper are still missing. A local footprint library now holds the Coilcraft
+0805USB land pattern and a copy of the Framework pogo footprint; the other
+connector footprints (including the UNE USB402 candidate plug) are not built.
+`flex_pcb.kicad_pcb` is a photo-derived shape study,
 not a flex circuit: it has no copper, pads, or connector footprint. Its project
 and schematic files use the same pogo function order, but the physical pad
 orientation is still unverified. See
 [`MEASUREMENTS.md`](MEASUREMENTS.md) for evidence and uncertainty. The forum
 author names Mid Plate cable connector parts 10156000-051100LF and
-10156001-051100LF; that does not establish their mapping to the custom flex
-or the laptop-side pinout.
+10156001-051100LF. A USB-relevant pinout for the `10156000-051100LF` Mid
+Plate connector is now recorded in `MEASUREMENTS.md` from the Framework
+Laptop 16 mainboard interface schematic PDF. It is a sourced reading, not a
+continuity-verified mapping for this build. The flex orientation, custom cable,
+and trimmed receptacle footprints remain unverified.
 
 Internet research notes and additional references are collected in
 [`LITERATURE_RESEARCH.md`](LITERATURE_RESEARCH.md).

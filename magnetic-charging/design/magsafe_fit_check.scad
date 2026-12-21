@@ -15,6 +15,7 @@ boss_x = 3.7;
 hole_d = 2.2;
 
 use <framework_expansion_card_reference.scad>
+use <magsafe_donor_no_flex.scad>
 
 // export_part: assembly, print_plate, base, lid, dummy_pcb, dummy_donor,
 // base_print, lid_print, dummy_pcb_print, dummy_donor_print
@@ -199,31 +200,15 @@ module dummy_pcb() {
 }
 
 module dummy_donor() {
-    difference() {
-        union() {
-            translate([donor_x, donor_y, donor_z])
-                cube([donor_board_width, donor_board_depth, donor_board_thickness]);
-
-            // Receptacle nose sized from the unofficial 14.2 x 3.3 mm listing.
-            translate([
-                base[0] / 2,
-                donor_y + 1.0,
-                base[2] / 2
-            ])
-                rotate([90, 0, 0])
-                    hull() {
-                        translate([-(14.2 - 3.3) / 2, 0, 0])
-                            cylinder(d=3.3, h=donor_y - front_y + 1.4, $fn=40);
-                        translate([(14.2 - 3.3) / 2, 0, 0])
-                            cylinder(d=3.3, h=donor_y - front_y + 1.4, $fn=40);
-                    }
-
-        }
-
-        for (x = [base[0] / 2 - donor_hole_spacing / 2, base[0] / 2 + donor_hole_spacing / 2])
-            translate([x, donor_hole_y, donor_z - 0.1])
-                cylinder(d=donor_hole_d, h=donor_board_thickness + 0.2, $fn=24);
-    }
+    translate([base[0] / 2, donor_y, donor_z])
+        magsafe_donor_no_flex(
+            body_width=donor_board_width,
+            body_depth=donor_board_depth,
+            body_height=donor_board_thickness,
+            hole_spacing=donor_hole_spacing,
+            hole_d=donor_hole_d,
+            hole_y=donor_hole_y - donor_y
+        );
 }
 
 module interconnect_proxy() {
@@ -278,7 +263,7 @@ module dummy_pcb_print() {
 }
 
 module dummy_donor_print() {
-    translate([-donor_x, -front_y + 0.40, -donor_z]) dummy_donor();
+    translate([-base[0] / 2 + (donor_board_width + 0.5) / 2, -donor_y, -donor_z]) dummy_donor();
 }
 
 module lid_print() {

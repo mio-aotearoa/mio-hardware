@@ -22,6 +22,10 @@ Both candidates keep the Apple receptacle and its mounting flange, remove the Ap
 
 Develop B first because its tail accommodates the likely height change and preserves the current KiCad board. Short insulated leads can serve as an early electrical fixture for J1 while the tail is designed. Advance A in parallel as a fit candidate once the donor's solderable surfaces are exposed.
 
+## Donor without Apple flex
+
+The [standalone OpenSCAD donor](magsafe_donor_no_flex.scad) models the remaining receptacle body, mounting flange, holes, recessed mating opening, and five contacts. Both assembly candidates use this same model. The nominal body envelope is 25 × 17 × 3.3 mm, with a 25.5 mm face and provisional 13.25 mm hole spacing. At the default seat, the model's mating face is 2.7 mm behind the bezel front. Verify that the real plug reaches the contact face and seats fully. The donor's rear connection geometry stays open for measurement. See the [paired KiCad symbol and orientation notes](../pcb/README.md#donor-symbol-and-3d-model).
+
 ## Build both prototypes
 
 With Python 3, OpenSCAD and KiCad 10 on PATH, run from the repository root.

@@ -13,6 +13,14 @@ This revision captures the laptop-side USB-C plug, J1 donor solder lands, and th
 
 The flex uses a 0.20 mm mechanical stack-up assumption, with no copper on the back layer. Its six routes are separate, including both raw-power and both return paths. Route widths are provisional fit-study values and carry no current rating. Specify copper thickness, coverlay openings, stiffeners if needed, bend limits, and solder access with the flex fabricator before release. Keep pad numbers aligned if doing a face-down lap joint at the main-board J1. The donor end needs a verified hand-solder or lap-joint geometry before it can replace the fixture leads.
 
+The PCB outlines sit near the center of their A4 drawing sheets. Coordinates below are relative to the grid and drill origin, at (135.5, 96.5) mm on the sheet for the rigid boards and (141.5, 100.5) mm for the flex. The fit-build STEP exports use the drill origin.
+
+## Donor symbol and 3D model
+
+Both candidate projects load [`magsafe-donor:MagSafe_3_Donor_No_Flex`](magsafe-donor.kicad_sym). It represents the salvaged receptacle after removal of the Apple flex. View the mating face with the mounting flange down. `FACE_1` through `FACE_5` run left to right, and `SH` is the metal shell. This is the project's observation convention. Match the rear terminals to the face contacts with a continuity test before wiring them to J1. The symbol represents an external part and has no PCB footprint assignment.
+
+The [parametric donor model](../design/magsafe_donor_no_flex.scad) shares that orientation. Its X origin is the contact-row center, the face is at Y = 0, the body extends in +Y, and the flange underside is Z = 0. The fit build exports a millimetre STL, a KiCad VRML mesh, and an SVG preview of the symbol. The body, flange, and face opening use photo-derived approximations. There is no Apple flex, proprietary socket, or assumed rear solder-pad geometry in the model.
+
 ## Mechanical layout
 
 - The overall PCB envelope is 26.0 × 16.4 mm with a nominal thickness of 0.80 mm and 0.8 × 4.0 mm corner notches for the latch ribs.

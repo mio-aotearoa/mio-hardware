@@ -67,11 +67,41 @@ def verify_mesh(mesh, expected_solids):
     return f"{len(vertices) // 3} triangles, {solids} watertight solids"
 
 
+def export_donor_vrml(mesh, path):
+    """Convert the donor STL to KiCad's 2.54 mm VRML units."""
+    vertices = {}
+    indices = []
+    for match in VERTEX.finditer(mesh):
+        vertex = tuple(Decimal(value) / Decimal("2.54") for value in match.groups()[1:])
+        indices.append(vertices.setdefault(vertex, len(vertices)))
+    points = "\n".join("      " + " ".join(f"{value:.8f}" for value in xyz) + ","
+                       for xyz in vertices)
+    faces = "\n".join(f"      {a}, {b}, {c}, -1,"
+                      for a, b, c in zip(indices[::3], indices[1::3], indices[2::3]))
+    path.write_text(f"""#VRML V2.0 utf8
+Shape {{
+  appearance Appearance {{
+    material Material {{ diffuseColor 0.72 0.68 0.56 }}
+  }}
+  geometry IndexedFaceSet {{
+    coord Coordinate {{
+      point [
+{points}
+      ]
+    }}
+    coordIndex [
+{faces}
+    ]
+  }}
+}}
+""")
+
+
 def export_board(board, folder, reports, width, depth, thickness):
     name = board.stem
     schematic = board.with_suffix(".kicad_sch")
     stl = folder / f"{name}-fit-gauge.stl"
-    run("kicad-cli", "pcb", "export", "stl", "--board-only", "-o", stl, board)
+    run("kicad-cli", "pcb", "export", "stl", "--board-only", "--drill-origin", "-o", stl, board)
     mesh = move(stl.read_text(), 0, 0, Decimal(thickness))
     actual = [hi - lo for lo, hi in bounds(mesh)]
     if any(abs(size - Decimal(wanted)) > Decimal("0.002")
@@ -79,7 +109,7 @@ def export_board(board, folder, reports, width, depth, thickness):
         raise ValueError(f"{name} dimensions differ from the fit envelope: {actual}")
     verify_mesh(mesh, 1)
     stl.write_text(mesh)
-    run("kicad-cli", "pcb", "export", "step", "--board-only", "-o", folder / f"{name}.step", board)
+    run("kicad-cli", "pcb", "export", "step", "--board-only", "--drill-origin", "-o", folder / f"{name}.step", board)
     run("kicad-cli", "pcb", "export", "svg", "--mode-single", "--fit-page-to-board",
         "--exclude-drawing-sheet", "--layers", "Edge.Cuts,F.Cu,F.Silkscreen",
         "-o", folder / f"{name}.svg", board)
@@ -96,8 +126,17 @@ def build(output):
     source = DESIGN / "magsafe_fit_check.scad"
     for path in (shared, reports):
         path.mkdir(parents=True)
-    for path in (source, DESIGN / "framework_expansion_card_reference.scad"):
+    donor_model = DESIGN / "magsafe_donor_no_flex.scad"
+    donor_symbols = PROJECT / "pcb" / "magsafe-donor.kicad_sym"
+    for path in (source, donor_model, donor_symbols, DESIGN / "framework_expansion_card_reference.scad"):
         shutil.copy2(path, shared)
+    donor_stl = shared / "magsafe-donor-no-flex.stl"
+    run("openscad", "-o", donor_stl, donor_model)
+    donor_mesh = donor_stl.read_text()
+    verify_mesh(donor_mesh, 1)
+    export_donor_vrml(donor_mesh, shared / "magsafe-donor-no-flex.wrl")
+    run("kicad-cli", "sym", "export", "svg", "--output", f"{shared}/",
+        "--symbol", "MagSafe_3_Donor_No_Flex", donor_symbols)
     shared_parts = []
     for part, x, y in (("base_print", 0, 0), ("lid_print", 36, 0), ("dummy_donor_print", 36, 40)):
         target = shared / f"{part}.stl"
@@ -140,6 +179,7 @@ def build(output):
         "Print each candidate's print-plate.stl at 100%. Each plate includes the shell, lid, "
         "donor proxy and the exact PCB outline at nominal board thickness. "
         "Candidate B includes a separate flex paper gauge with a 20 mm scale bar. "
+        "The shared folder includes the donor symbol library, its preview, and the STL and VRML models. "
         "CAD assemblies use estimated donor dimensions. Verify the donor terminals, fit "
         "and power-path design before fabrication or powered testing.\n"
     )

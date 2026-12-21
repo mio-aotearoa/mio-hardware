@@ -1,0 +1,4 @@
+(sym_lib_table
+	(version 7)
+	(lib (name "magsafe-donor") (type "KiCad") (uri "${KIPRJMOD}/../magsafe-donor.kicad_sym") (options "") (descr "External MagSafe 3 donor receptacle, Apple flex removed"))
+)

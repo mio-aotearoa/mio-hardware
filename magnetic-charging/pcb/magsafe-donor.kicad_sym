@@ -22,7 +22,7 @@
 				(stroke (width 0.254) (type default))
 				(fill (type background)))
 			(text "MATING FACE"
-				(at -3.81 -1.27 900)
+				(at 3.81 -1.27 900)
 				(effects (font (size 1.016 1.016))))
 		)
 		(symbol "MagSafe_3_Donor_No_Flex_1_1"

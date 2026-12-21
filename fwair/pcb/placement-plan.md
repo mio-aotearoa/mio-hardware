@@ -99,14 +99,16 @@ The KiCad libraries include `21VOC_Edge_Up` and `21VOC_Edge_Down` as both
 symbols and carrier footprints. U3 shows the module in the schematic. J3
 holds the four carrier wire pads and the assembly drawing on `F.Fab`.
 The drawing depicts the module body, its notch, and both castellated rows
-in the cutout. The 3D Viewer shows the same orientation.
+in the cutout. The 3D Viewer shows an approximate fit model in the same
+orientation. U3 is excluded from the carrier PCB and assembly exports,
+and J3 is excluded from the BOM and placement exports.
 
 The saved project uses can-up. For can-down, replace U3 with the down symbol
-and reconnect the four nets by pad ID. Set J3's footprint to
-`fwair:21VOC_Edge_Down` in the schematic, then update the PCB from the
-schematic with footprint replacement enabled. The J3 pad positions and pin
-numbers are the same in both versions. Only the assembly drawing and 3D model
-placement change on the carrier.
+and reconnect the four nets by pad ID. In the PCB Editor, change the J3
+footprint alone to `fwair:21VOC_Edge_Down`. Set J3's Footprint field in
+the schematic to the same library entry. Both orientations use the same
+J3 pad positions, numbers, and nets. The change to J3 affects the assembly
+drawing and 3D model placement.
 
 ## Placement sequence
 

@@ -18,6 +18,10 @@ fit check.
 | Input Module pogo pattern | 2 × 4, 2.0 mm pitch; rows 3.5 mm apart; Ø1.5 mm pads | [Framework InputModules KiCad footprint](https://github.com/FrameworkComputer/InputModules/blob/main/Electrical/MicrocontrollerInputModule/InputModule.pretty/PogoPads_2x4_P2.0mm.kicad_mod) |
 | Input Module power | Up to 500 mA on 5 V and 100 mA on 3.3 V per module | [Framework InputModules README](https://github.com/FrameworkComputer/InputModules/blob/main/README.md) |
 | Flex connector | 8 positions, 0.5 mm pitch | Molex part 503480-0800 listed in the [original forum post](https://community.frame.work/t/type-c-free-type-a-2-0-dual-usb-expansion-card-concept/81437); verify exact mating/board footprint against the Molex drawing |
+| Pogo pin functions | 1 GND, 2 +5V, 3 USB_DN, 4 BOARD_ID, 5 USB_DP, 6 ~SLEEP, 7 GND, 8 +3V3 | [Framework InputModules README](https://github.com/FrameworkComputer/InputModules/blob/main/README.md); the [cscott SpringAdapter](https://github.com/cscott/ExternalEnclosureFW16) and [BBBSnowball adapter](https://github.com/BBBSnowball/fw16/tree/main/electrical/adapter2) use the same order and leave BOARD_ID unconnected or DNP |
+| Proposed USB-A ESD array | ST USBLC6-2SC6, SOT-23-6; pin 1/6 I/O1, pin 2 GND, pin 3/4 I/O2, pin 5 VBUS | [ST USBLC6-2SC6 datasheet](https://www.st.com/resource/en/datasheet/usblc6-2.pdf) |
+| Proposed USB2 common-mode choke | Coilcraft 0805USB-901MLC, 0805 4-pin; 90 Ω at 100 MHz, 500 mA per winding, 0.17 Ω max DCR | [Coilcraft 0805USB datasheet](https://www.coilcraft.com/getmedia/ce4aa2f5-bab8-483b-8648-08c605ae7422/0805usb.pdf) |
+| Proposed 5 V PTC fuse | Littelfuse 0805L050WR, 0805; 500 mA hold, 1 A trip, 6 V max | [Littelfuse 0805L datasheet](https://www.littelfuse.com/assetdocs/resettable-ptcs-0805l-datasheet?assetguid=3B1FA5DC-24AA-4363-B543-EDB057C2FFFA) and [DigiKey listing](https://www.digikey.com/en/products/detail/littelfuse-inc/0805L050WR/1212822) |
 
 Amphenol lists `12402075E512A` as USB4 Gen3 (40 Gbit/s) and GCT lists
 `USB4155-03-C` as USB 3.2 Gen 2 (10 Gbit/s). The forum author says both USB-C
@@ -32,9 +36,10 @@ untrimmed placeholders, so the real trimmed shape and footprint are unknown.
 
 The official Input Module PCB maps the pogo footprint pads as follows: pad 1
 GND, 2 +5V, 3 USB_DN, 4 BOARD_ID, 5 USB_DP, 6 ~SLEEP, 7 GND, and 8 +3V3.
-That is the source interface pin map, not a confirmed pin order for the custom
-FPC. The custom flex orientation/pad mapping still needs to be established
-from the target Mid Plate and connector drawing.
+Two independent adapter designs (cscott SpringAdapter and BBBSnowball's
+adapter2) use the same order, and both leave BOARD_ID unconnected or DNP.
+This supports the custom FPC function order. The physical pad orientation,
+connector pin 1, and the Mid Plate end still need a fit check.
 
 ## Inferred from the photographs
 
@@ -101,8 +106,12 @@ depth still needs measurement.
 - The chosen FPC path needs to be measured on the target FW16 Mid Plate before
   fixing the tail length or connector orientation.
 - The KiCad schematic is a connector-level concept only. Its USB-C 1:1 pass-
-  through nets and its assumed FPC pin order are not verified against any
-  published design. Choke, ESD, fuse, and BOARD_ID values are TBD.
+  through follows the open-hardware GoARKS USB-C-thru design, but high-speed
+  routing and E-marked-cable behavior are not validated. Its FPC function order
+  matches two published reference adapters, but the physical orientation and
+  connector footprint are not verified. The ESD, choke, and fuse are proposed
+  parts, not the forum author's BOM; BOARD_ID is DNP per the BBBSnowball
+  reference.
 - These files are not fabrication-ready. Confirm connector manufacturer
   drawings and trimmed-shell fit, USB-C signal routing, board placement,
   clearances, and flex stackup before ordering parts or boards.

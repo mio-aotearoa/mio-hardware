@@ -774,7 +774,7 @@
 		)
 		(uuid "cd6e8faa-6e71-5fa4-a1be-179a9fafe7a2")
 	)
-	(text "J5 to J6 is drawn as straight 1:1 nets. Pad orientation and the Mid Plate pogo"
+	(text "J5 to J6 nets 1..8 follow the Framework Input Module pogo pin order and the BBBSnowball"
 		(exclude_from_sim no)
 		(at 30 32 0)
 		(effects
@@ -783,9 +783,9 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "d00682af-e511-59d5-8d3b-1ab9f0b7d8cb")
+		(uuid "bf65f4d0-09af-531c-a4fc-2540136aae96")
 	)
-	(text "mapping are NOT established; verify on a physical Mid Plate before ordering."
+	(text "and cscott reference adapters. Pad orientation and connector footprint still need"
 		(exclude_from_sim no)
 		(at 30 36 0)
 		(effects
@@ -794,9 +794,9 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "87389a24-72d9-54d1-a5c2-b893f9bdc2cd")
+		(uuid "bef9cd63-813b-5d53-92b5-3e2506a7032b")
 	)
-	(text "J6 mates with the 503480-0800 connector on the card PCB; footprint TBD."
+	(text "physical verification. J6 mates with the 503480-0800 connector; footprint TBD."
 		(exclude_from_sim no)
 		(at 30 40 0)
 		(effects
@@ -805,7 +805,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "5f2304ce-627d-5a3c-a012-36c7acc95069")
+		(uuid "c16ad67c-bd14-58c2-949a-e532ac79c58f")
 	)
 	(sheet_instances
 		(path "/"

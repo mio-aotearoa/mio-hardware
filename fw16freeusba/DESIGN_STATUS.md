@@ -23,7 +23,10 @@ prototype, but the design is not published.
   0.5 mm pitch Molex FPC connector. The author says both female receptacles
   had their outer limbs trimmed with a Dremel to fit the card.
 - The author reports using ESD and choke passives, but gives no part numbers,
-  values, or netlist.
+  values, or netlist. This project proposes ST `USBLC6-2SC6` (SOT-23-6 USB2
+  ESD array), Coilcraft `0805USB-901MLC` (0805 4-pin common-mode choke, 90 Ω at
+  100 MHz, 500 mA per winding), and Littelfuse `0805L050WR` (0805 PTC fuse,
+  500 mA hold, 1 A trip). These are proposed parts, not the author's BOM.
 - Framework's Expansion Card reference model gives a nominal 30 × 32 × 6.8 mm
   outer envelope, 1.5 mm side walls and floor, 0.5 mm PCB gap, and a
   26 × 30 × 0.8 mm PCB envelope. The official template establishes the host
@@ -34,13 +37,20 @@ prototype, but the design is not published.
   USB_DN, BOARD_ID, USB_DP, ~SLEEP, GND, and +3V3, respectively. Each Input
   Module supports up to 500 mA on 5 V and 100 mA on 3.3 V. USB is enabled on
   any connector regardless of module type, but the EC uses the BOARD_ID
-  pulldown resistor for module detection and power sequencing.
+  pulldown resistor for module detection and power sequencing. The cscott
+  `SpringAdapter` and BBBSnowball `adapter2` reference adapters both map pogo
+  pins 1–8 in this order and leave the BOARD_ID resistor unconnected or DNP.
+  The proposed schematic follows that practice and marks R1 DNP.
 - The author says the enclosure slides over the PCB with no fixtures and is
   locked only by the expansion-card locking pin. The FPC passes through a Mid
   Plate vent and out through the Slot 1 locking-pin hole.
 - The forum author names Amphenol FCI `10156000-051100LF` and
   `10156001-051100LF` as Mid Plate cable connector parts, and says a custom
   Mid Plate cable would be cleaner than the photographed FPC route.
+- The GoARKS `USB-C-thru` open-hardware paddle card wires a USB-C plug to a
+  receptacle straight through, including CC1 to CC1 and CC2 to CC2. That
+  supports the 1:1 USB-C concept here. It does not prove signal integrity at
+  10 Gbit/s, E-marked-cable compatibility, or 240 W operation.
 
 These facts describe the cited reference designs and forum build. They do not
 prove that a custom cable can mate safely at a particular orientation or that
@@ -63,18 +73,19 @@ the pictured connectors fit the current CAD model.
   layout the parts have no volume overlap; bosses and the FPC ribbon touch the
   PCB underside. Port positions, connector bodies, board placement, boss
   positions, plug geometry, and flex path are still estimates.
-- `normal_pcb.kicad_pcb` now follows the SCAD PCB placeholder outline (front
+- `normal_pcb.kicad_pcb` follows the SCAD PCB placeholder outline (front
   cutouts, inboard notch, boss holes, lock-pin hole) with 0 DRC violations, but
   it has no connector footprints, copper, or routing. `normal_pcb.kicad_pro` and
   `normal_pcb.kicad_sch` add a connector-level concept schematic. The schematic
-  draws the USB-C plug to receptacle pins 1:1 and assumes the FPC pin order
-  follows the Input Module pogo table; those are unverified assumptions. It
-  includes TBD placeholders for the choke, ESD array, 5 V fuse, and BOARD_ID
-  resistor.
+  draws the USB-C plug to receptacle pins 1:1 (GoARKS reference), uses the
+  Framework pogo function order (cscott and BBBSnowball reference adapters),
+  marks BOARD_ID R1 DNP, and uses the proposed parts above. It still lacks
+  connector footprints and placement and is not a released netlist.
 - `flex_pcb.kicad_pcb` records a low-confidence photo-derived perimeter only.
   It has no copper, pogo lands, stiffener definition, or connector footprint.
-  `flex_pcb.kicad_pro` and `flex_pcb.kicad_sch` add a straight 1:1 8-net
-  placeholder schematic with pad orientation unverified.
+  `flex_pcb.kicad_pro` and `flex_pcb.kicad_sch` add a straight 8-net placeholder
+  schematic using the same pogo function order; physical pad orientation and
+  connector pin 1 are unverified.
 - `MEASUREMENTS.md` separates sourced dimensions from photo estimates.
 
 No connectivity or successful USB operation is represented by these schematic
@@ -92,22 +103,26 @@ or PCB files. They are planning documents only.
 3. **Rigid-board placement:** exact trimmed-shell dimensions and footprints
    for the USB-C receptacle and USB-A receptacle, exact USB-C host plug
    footprint and insertion depth, plus X/Y/Z position and orientation of the
-   connectors relative to the card datum. The BOM part names alone do not
-   establish these coordinates. The placeholder layout moves the bosses to
-   y = 18 mm and cuts PCB edge openings for both receptacle bodies so the parts
-   do not overlap. A real board still needs the actual connector footprints,
-   required board cutouts (or mid-mount connectors), and final retention layout
-   resolved together from manufacturer drawings and trimmed samples.
-4. **Electrical implementation:** verified USB-C plug-to-receptacle pin map,
-   CC/VCONN and shield treatment, USB2 D+/D− path, USB-A 5 V source and current
-   limit, ESD/choke/fuse part selection, BOARD_ID resistor value, and a
-   plug/receptacle pair plus routing stack-up qualified for the intended speed.
-   In particular, replace or validate the cited 10 Gbit/s host plug before
-   claiming USB4 or 40 Gbit/s support. The schematic's 1:1 USB-C wiring is a
-   placeholder, not a released netlist.
-5. **Flex interface mapping:** verify the 503480-0800 pin order and which pogo
-   pads the custom FPC uses. The schematic assumes FPC pins 1–8 match Input
-   Module pogo pads 1–8 in order.
+   connectors relative to the card datum. Untrimmed footprints can be sourced
+   from distributor/EDA libraries (EasyEDA or UltraLibrarian for
+   `USB4155-03-C`; EasyEDA for `UB21F-B011-HLRG23-P`), but the Dremel-trimmed
+   shell shape and the resulting pad/keepout changes are not published. The
+   placeholder layout moves the bosses to y = 18 mm and cuts PCB edge openings
+   for both receptacle bodies so the parts do not overlap. A real board still
+   needs trimmed samples, actual footprints, required board cutouts, and final
+   retention layout resolved together.
+4. **Electrical layout and validation:** USB2 D+/D− routing through the choke
+   and ESD array, CC/VCONN and shield treatment, VBUS distribution, fuse and
+   ESD placement, high-speed USB-C routing stack-up, and a plug/receptacle pair
+   qualified for the intended speed. The 1:1 USB-C pin map follows GoARKS
+   `USB-C-thru`, but high-speed signal integrity and E-marked-cable behavior
+   are not tested. Replace or validate the cited 10 Gbit/s host plug before
+   claiming USB4 or 40 Gbit/s support. The protection parts are proposals and
+   need footprint/rating review. The schematic is not a released netlist.
+5. **Flex interface mapping:** verify the 503480-0800 pin 1 orientation, FPC
+   pad orientation, and which pogo pads the custom FPC uses. The pogo function
+   order is supported by the Framework pin map and two reference adapters, but
+   the physical mapping on the target Mid Plate still needs a continuity check.
 6. **Mechanical retention:** enclosure wall and rail clearances, connector
    shell support, flex strain relief, trimmed-shell fit, and latch-pin clearance
    on the target laptop revision. The photographed build has no PCB screws, so
@@ -126,10 +141,11 @@ or PCB files. They are planning documents only.
 3. Measure connector opening centers and heights from a physical reference
    card or a dimensioned Framework drawing. Verify the PCB, connector shells,
    and case together in a nonconductive fit mock-up before ordering metal.
-4. Replace the concept schematic with a verified netlist and power budget.
-   Check USB-C role, pass-through lane mapping, CC/VBUS protection, 5 V source
-   protection (500 mA Input Module limit), ESD, choke, BOARD_ID, and the
-   USB4-capable path with the connector manufacturers' routing requirements.
+4. Turn the concept schematic into a routed layout and power budget with
+   verified footprints. Check USB-C role, pass-through lane mapping, CC/VBUS
+   protection, 5 V source protection (500 mA Input Module limit), ESD, choke,
+   BOARD_ID DNP, and the USB4-capable path with the connector manufacturers'
+   routing requirements.
 5. After design release, run KiCad DRC and inspect Gerber/drill outputs; then
    check unpowered continuity and shorts before fitting. Test USB-A USB2
    enumeration, and separately test USB-C charging, data, and display behavior
@@ -145,4 +161,7 @@ or PCB files. They are planning documents only.
 - [GCT USB4155-03-C product page](https://gct.co/connector/usb4155) and [drawing](https://gct.co/files/drawings/usb4155.pdf)
 - [Heling UB21F-B011-HLRG23-P listing](https://www.lcsc.com/product-detail/C17702063.html)
 - [Framework Input Modules README and pinout](https://github.com/FrameworkComputer/InputModules/blob/main/README.md)
+- [cscott ExternalEnclosureFW16 SpringAdapter schematic](https://github.com/cscott/ExternalEnclosureFW16) and [BBBSnowball FW16 adapter2 schematic](https://github.com/BBBSnowball/fw16/tree/main/electrical/adapter2)
+- [GoARKS USB-C-thru open-hardware USB-C paddle card](https://github.com/GoARKS/USB-C-thru)
+- [ST USBLC6-2SC6 datasheet](https://www.st.com/resource/en/datasheet/usblc6-2.pdf), [Coilcraft 0805USB datasheet](https://www.coilcraft.com/getmedia/ce4aa2f5-bab8-483b-8648-08c605ae7422/0805usb.pdf), and [Littelfuse 0805L050WR listing](https://www.digikey.com/en/products/detail/littelfuse-inc/0805L050WR/1212822)
 - Additional source links and caveats: [`LITERATURE_RESEARCH.md`](LITERATURE_RESEARCH.md)

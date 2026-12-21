@@ -6,8 +6,9 @@ plug and an additional USB 2.0 Type-A port fed by an unused Input Module
 interface. The source post's five images are saved in `reference/`.
 
 Do not order the current PCB outlines or machine the case from these files.
-Exact connector positions, the flex cable pin mapping and stack-up, and several
-internal clearances are not established by the available source material.
+Exact connector positions, trimmed connector footprints, the flex cable
+orientation and stack-up, and several internal clearances are not established
+by the available source material.
 `DESIGN_STATUS.md` lists the facts, assumptions, and physical measurements
 needed before a functional prototype can be laid out.
 
@@ -34,12 +35,17 @@ no PCB fixtures at all; recheck the retention layout for a real board. See
 `case.scad` exports the shell, lid, or PCB separately. `normal_pcb.kicad_pcb`
 follows the PCB placeholder outline only, with no footprints or copper;
 `normal_pcb.kicad_pro` and `normal_pcb.kicad_sch` add a connector-level concept
-schematic. That schematic draws the USB-C plug to receptacle pins 1:1 and
-assumes the FPC pin order follows the Input Module pogo table. Both are
-unverified assumptions, and the choke, ESD, fuse, and BOARD_ID values are TBD.
-`flex_pcb.kicad_pcb` is a photo-derived shape study, not a flex circuit: it has
-no copper, pads, or connector footprint. Its project and schematic files are
-straight 1:1 placeholders with unverified pad orientation. See
+schematic. That schematic draws the USB-C plug to receptacle pins 1:1, like
+the open-hardware GoARKS USB-C-thru design. It uses the Framework Input Module
+pogo function order, which matches the cscott SpringAdapter and BBBSnowball
+reference adapters, and marks the BOARD_ID resistor DNP. The choke, ESD array,
+and fuse are now proposed real parts: Coilcraft 0805USB-901MLC (500 mA),
+ST USBLC6-2SC6, and Littelfuse 0805L050WR (500 mA PTC). These are design
+proposals, not the forum author's BOM. Connector footprints, placement, and
+copper are still missing. `flex_pcb.kicad_pcb` is a photo-derived shape study,
+not a flex circuit: it has no copper, pads, or connector footprint. Its project
+and schematic files use the same pogo function order, but the physical pad
+orientation is still unverified. See
 [`MEASUREMENTS.md`](MEASUREMENTS.md) for evidence and uncertainty. The forum
 author names Mid Plate cable connector parts 10156000-051100LF and
 10156001-051100LF; that does not establish their mapping to the custom flex
@@ -50,14 +56,18 @@ Internet research notes and additional references are collected in
 
 ## Prototype readiness
 
-The supported parts and measurements are not enough to assign a safe flex
-pinout or place the two receptacles. The Input Module pogo pad map is known,
-but its orientation on the custom flex and the Mid Plate cable's laptop-side
-mapping are not. The forum author trimmed the outer limbs of both female
-receptacles, and the trimmed footprint is not published. Amphenol lists the
+The supported parts and measurements are not enough to place the two
+receptacles or lay out the flex. The pogo function order is supported by
+Framework's pin map and two independent reference adapters, but the pad
+orientation on the custom flex and the Mid Plate cable's laptop-side mapping
+still need physical checks. The forum author trimmed the outer limbs of both
+female receptacles, and the trimmed footprint is not published. Trimming and
+connector placement remain the main mechanical blockers. Amphenol lists the
 `12402075E512A` receptacle as USB4 Gen3 (40 Gbit/s), but GCT lists the
 `USB4155-03-C` host plug as USB 3.2 Gen 2 (10 Gbit/s), so the passive USB-C path
-is rated at 10 Gbit/s unless another plug is used. The model and schematic
+is rated at 10 Gbit/s unless another plug is used. Straight-through USB-C wiring
+is supported by an open-hardware paddle-card design, but high-speed signal
+integrity and E-marked-cable behavior still need tests. The model and schematic
 files are still concept studies, not fabrication data. See
 [`DESIGN_STATUS.md`](DESIGN_STATUS.md) for the concrete checks required before
 fabrication.

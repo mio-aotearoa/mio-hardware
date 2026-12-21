@@ -1573,14 +1573,14 @@
 				(pin passive line
 					(at 0 1.27 180)
 					(length 2.54)
-					(name "DN_IN"
+					(name "DP_OUT"
 						(effects
 							(font
 								(size 1.27 1.27)
 							)
 						)
 					)
-					(number "2"
+					(number "4"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -1591,14 +1591,14 @@
 				(pin passive line
 					(at 0 -1.27 180)
 					(length 2.54)
-					(name "DP_OUT"
+					(name "DN_IN"
 						(effects
 							(font
 								(size 1.27 1.27)
 							)
 						)
 					)
-					(number "3"
+					(number "2"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -1616,7 +1616,7 @@
 							)
 						)
 					)
-					(number "4"
+					(number "3"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -1627,7 +1627,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Connector:ESD_4"
+		(symbol "Connector:USBLC6_2SC6"
 			(pin_numbers
 				(hide yes)
 			)
@@ -1649,7 +1649,7 @@
 					)
 				)
 			)
-			(property "Value" "ESD_4"
+			(property "Value" "USBLC6_2SC6"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1692,10 +1692,10 @@
 					)
 				)
 			)
-			(symbol "ESD_4_0_1"
+			(symbol "USBLC6_2SC6_0_1"
 				(rectangle
-					(start -15.24 -6.35)
-					(end 0 6.35)
+					(start -15.24 -7.62)
+					(end 0 10.16)
 					(stroke
 						(width 0.254)
 						(type default)
@@ -1705,11 +1705,11 @@
 					)
 				)
 			)
-			(symbol "ESD_4_1_1"
+			(symbol "USBLC6_2SC6_1_1"
 				(pin passive line
-					(at 0 3.81 180)
+					(at 0 7.62 180)
 					(length 2.54)
-					(name "VBUS"
+					(name "I/O1"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -1725,9 +1725,9 @@
 					)
 				)
 				(pin passive line
-					(at 0 1.27 180)
+					(at 0 5.08 180)
 					(length 2.54)
-					(name "DP"
+					(name "GND"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -1743,9 +1743,9 @@
 					)
 				)
 				(pin passive line
-					(at 0 -1.27 180)
+					(at 0 2.54 180)
 					(length 2.54)
-					(name "DN"
+					(name "I/O2"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -1761,9 +1761,9 @@
 					)
 				)
 				(pin passive line
-					(at 0 -3.81 180)
+					(at 0 0.0 180)
 					(length 2.54)
-					(name "GND"
+					(name "I/O2"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -1771,6 +1771,42 @@
 						)
 					)
 					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -2.54 180)
+					(length 2.54)
+					(name "VBUS"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -5.08 180)
+					(length 2.54)
+					(name "I/O1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -2520,7 +2556,7 @@
 				)
 			)
 		)
-		(property "Value" "USB2 common-mode choke TBD"
+		(property "Value" "0805USB-901MLC"
 			(at 125.73 149.86 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2566,14 +2602,14 @@
 		(pin "1"
 			(uuid "59b0257b-64d5-5044-bcfb-ecdbbc813d33")
 		)
+		(pin "4"
+			(uuid "3cd760cd-3e68-59ee-bc44-048836c4cbfd")
+		)
 		(pin "2"
 			(uuid "8b685eaf-459d-5710-9467-9b2c8edeb420")
 		)
 		(pin "3"
 			(uuid "1c8f3d82-bfbe-5e18-8a70-3aa3601d34be")
-		)
-		(pin "4"
-			(uuid "3cd760cd-3e68-59ee-bc44-048836c4cbfd")
 		)
 		(instances
 			(project "normal_pcb"
@@ -2585,7 +2621,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Connector:ESD_4")
+		(lib_id "Connector:USBLC6_2SC6")
 		(at 167.64 152.4 0)
 		(unit 1)
 		(body_style 1)
@@ -2605,7 +2641,7 @@
 				)
 			)
 		)
-		(property "Value" "USB2 ESD array TBD"
+		(property "Value" "USBLC6-2SC6"
 			(at 151.13 149.86 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2615,7 +2651,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-6"
 			(at 151.13 149.86 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2660,6 +2696,12 @@
 		(pin "4"
 			(uuid "2255f457-f688-592b-80b4-c04f4954fdcd")
 		)
+		(pin "5"
+			(uuid "4b2b8526-43fd-58ba-bd5e-c060758c7289")
+		)
+		(pin "6"
+			(uuid "99599028-e0a0-5727-8e64-891fe646f162")
+		)
 		(instances
 			(project "normal_pcb"
 				(path "/d6fc19db-9966-59ee-aeab-5dce22d49315"
@@ -2675,10 +2717,10 @@
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "bc042cf9-f927-5946-95aa-00ed2979ca46")
 		(property "Reference" "R1"
 			(at 105.41 185.42000000000002 0)
@@ -2690,7 +2732,7 @@
 				)
 			)
 		)
-		(property "Value" "BOARD_ID resistor TBD"
+		(property "Value" "DNP"
 			(at 105.41 185.42000000000002 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2700,7 +2742,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
 			(at 105.41 185.42000000000002 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2769,7 +2811,7 @@
 				)
 			)
 		)
-		(property "Value" "5V fuse TBD (<=500 mA)"
+		(property "Value" "0805L050WR"
 			(at 135.89000000000001 185.42000000000002 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2779,7 +2821,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Fuse:Fuse_0805_2012Metric"
 			(at 135.89000000000001 185.42000000000002 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3479,43 +3521,63 @@
 	)
 	(wire
 		(pts
-			(xy 167.64 148.59) (xy 171.45 148.59)
+			(xy 167.64 144.78) (xy 171.45 144.78)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "4d58cfb3-3c00-59b5-942b-82bebed4f131")
+		(uuid "2d6d927b-9f1c-526a-afb6-d1bbaf7ca1da")
 	)
 	(wire
 		(pts
-			(xy 167.64 151.13) (xy 171.45 151.13)
+			(xy 167.64 147.32) (xy 171.45 147.32)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "cea6884c-3fe6-572e-b880-eca7d2e6d25d")
+		(uuid "1c3d34fe-72b7-54fe-9839-c7e455206bde")
 	)
 	(wire
 		(pts
-			(xy 167.64 153.67000000000002) (xy 171.45 153.67000000000002)
+			(xy 167.64 149.86) (xy 171.45 149.86)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "9c94bb7f-ee33-5267-873d-b436d4ed8ff1")
+		(uuid "e64b6e02-27d1-57a9-9df1-40d27330145c")
 	)
 	(wire
 		(pts
-			(xy 167.64 156.21) (xy 171.45 156.21)
+			(xy 167.64 152.4) (xy 171.45 152.4)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "68ae9be5-8bc2-5642-8df4-4d461904655a")
+		(uuid "a235a55e-f2af-55ee-9296-11940b828cc7")
+	)
+	(wire
+		(pts
+			(xy 167.64 154.94) (xy 171.45 154.94)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "728f8a22-8f0a-542a-bea6-88d065fefe65")
+	)
+	(wire
+		(pts
+			(xy 167.64 157.48000000000002) (xy 171.45 157.48000000000002)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "52e4ed24-4b28-503f-97b9-aad43dc86eab")
 	)
 	(wire
 		(pts
@@ -4177,7 +4239,7 @@
 		)
 		(uuid "9935fac6-eed9-5ff3-a019-915b6085a8b7")
 	)
-	(label "USB_DN_P"
+	(label "USB_DP_A"
 		(at 146.05 151.13 0)
 		(effects
 			(font
@@ -4185,9 +4247,9 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "05cf8420-b045-5ec9-9a2d-2f3301ceca56")
+		(uuid "1514440b-f88d-5ffb-925d-5d61481bebbe")
 	)
-	(label "USB_DP_A"
+	(label "USB_DN_P"
 		(at 146.05 153.67000000000002 0)
 		(effects
 			(font
@@ -4195,7 +4257,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "b0966ad0-1a87-5731-ae80-9fcb2b6cc371")
+		(uuid "41731040-5448-5985-994c-b66dd96e381a")
 	)
 	(label "USB_DN_A"
 		(at 146.05 156.21 0)
@@ -4207,45 +4269,65 @@
 		)
 		(uuid "0aa3e876-f1de-5cc0-9c0c-a0d22f257897")
 	)
-	(label "VBUS_A"
-		(at 171.45 148.59 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "e332d045-6254-5b11-977f-c8fc29e48480")
-	)
 	(label "USB_DP_A"
-		(at 171.45 151.13 0)
+		(at 171.45 144.78 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left bottom)
 		)
-		(uuid "5a9788d1-bc17-56de-9ebf-79889fbdf264")
-	)
-	(label "USB_DN_A"
-		(at 171.45 153.67000000000002 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "1b8e0a4a-9447-5686-823e-cfe325080772")
+		(uuid "47a2b692-3578-5d8a-a7d6-acdb7dfba025")
 	)
 	(label "GND"
-		(at 171.45 156.21 0)
+		(at 171.45 147.32 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left bottom)
 		)
-		(uuid "35bdef93-4868-5759-8296-d72e02ae66a1")
+		(uuid "be384768-b18f-524a-904c-56a6e1e6a3af")
+	)
+	(label "USB_DN_A"
+		(at 171.45 149.86 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "5d1265c6-c0b6-5582-b70c-02cd6eeac08d")
+	)
+	(label "USB_DN_A"
+		(at 171.45 152.4 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "a0bae574-4c1e-5d44-94fb-da86c826f3af")
+	)
+	(label "VBUS_A"
+		(at 171.45 154.94 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "e6b79234-6b78-527e-a5ed-5591d1a15cfd")
+	)
+	(label "USB_DP_A"
+		(at 171.45 157.48000000000002 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "75f4f729-1e2a-538b-b0ce-0667e74b1f0d")
 	)
 	(label "BOARD_ID"
 		(at 125.73 185.42000000000002 0)
@@ -4306,7 +4388,7 @@
 		)
 		(uuid "77863944-1aed-55da-89bb-7f4d0995de1f")
 	)
-	(text "NOT VERIFIED FOR FABRICATION. No connector footprints, copper, or verified pin mapping."
+	(text "NOT VERIFIED FOR FABRICATION. Connector footprints, copper and placement are not complete."
 		(exclude_from_sim no)
 		(at 30 24 0)
 		(effects
@@ -4350,7 +4432,7 @@
 		)
 		(uuid "feca3c51-fa0f-588f-915f-5acb2b080ae0")
 	)
-	(text "USB-C ESD, CC, VBUS protection and lane assignment are not designed here."
+	(text "Straight-through mapping follows open-hardware GoARKS USB-C-thru; EMCA/PD and SI need test."
 		(exclude_from_sim no)
 		(at 30 44 0)
 		(effects
@@ -4359,9 +4441,9 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "7028b025-3088-5bdd-96da-c1fda54458b7")
+		(uuid "25ab2b1a-9b5d-50ee-b73f-98c6c18535f9")
 	)
-	(text "J4 503480-0800 to J3 USB-A: FPC pin order is an ASSUMPTION using Input Module pogo"
+	(text "J4 503480-0800 to J3 USB-A: FPC pin order follows the Framework Input Module pogo"
 		(exclude_from_sim no)
 		(at 30 120 0)
 		(effects
@@ -4372,7 +4454,7 @@
 		)
 		(uuid "8634fa28-2883-5d25-afcb-834fbfe4d507")
 	)
-	(text "functions (1 GND, 2 +5V, 3 USB_DN, 4 BOARD_ID, 5 USB_DP, 6 SLEEP#, 7 GND, 8 +3V3)."
+	(text "table (1 GND, 2 +5V, 3 USB_DN, 4 BOARD_ID, 5 USB_DP, 6 SLEEP#, 7 GND, 8 +3V3);"
 		(exclude_from_sim no)
 		(at 30 124 0)
 		(effects
@@ -4381,9 +4463,9 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "04d59832-bf9b-53e0-90f3-65c9f61ed1d6")
+		(uuid "61517a85-becc-5852-9aef-99820de680c2")
 	)
-	(text "Verify FPC orientation, connector pin order, and Mid Plate pogo mapping."
+	(text "cscott SpringAdapter and BBBSnowball adapter use the same order. Verify FPC orientation."
 		(exclude_from_sim no)
 		(at 30 128 0)
 		(effects
@@ -4392,9 +4474,9 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "9afc03f4-bf21-53ea-b3c4-5d13ecbfa153")
+		(uuid "64587dcb-46e5-5558-8e33-1f85f2ba9f5e")
 	)
-	(text "L1 choke, D2 ESD array, F1 5 V fuse and R1 BOARD_ID are placeholders with values TBD."
+	(text "Proposed USB-A protection: L1 0805USB-901MLC (500 mA, 90 ohm), D2 USBLC6-2SC6, F1 0805L050WR PTC."
 		(exclude_from_sim no)
 		(at 30 190 0)
 		(effects
@@ -4403,9 +4485,9 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "1d6c86f0-19dd-5779-b1dc-b19bd724bd30")
+		(uuid "771a5628-9df8-5655-9fca-537740f3a249")
 	)
-	(text "Input Module 5 V rail supports 500 mA per module; USB-A load and protection need design."
+	(text "R1 BOARD_ID is DNP (BBBSnowball reference); fuse matches the 500 mA Input Module 5 V limit."
 		(exclude_from_sim no)
 		(at 30 194 0)
 		(effects
@@ -4414,7 +4496,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "c78fe1e5-7747-578b-95c8-7bd4be3a31e9")
+		(uuid "e908f1e1-2715-5cad-bdcd-3a7eee46ad1d")
 	)
 	(sheet_instances
 		(path "/"

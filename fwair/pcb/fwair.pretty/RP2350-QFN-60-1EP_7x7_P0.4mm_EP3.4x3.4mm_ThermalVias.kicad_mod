@@ -16,7 +16,7 @@
 			)
 		)
 	)
-	(property "Value" "RP2350_60QFN"
+	(property "Value" "RP2354A"
 		(at 0 4.82 0)
 		(layer "F.Fab")
 		(uuid "78dea28a-3f58-4614-b5d5-56de232b4e8e")
@@ -52,7 +52,7 @@
 		)
 	)
 	(sheetname "/")
-	(sheetfile "rp2350_gpio_card.kicad_sch")
+	(sheetfile "fwair-21voc-card.kicad_sch")
 	(zone_connect 2)
 	(attr smd)
 	(duplicate_pad_numbers_are_jumpers no)
@@ -845,15 +845,4 @@
 		(uuid "871ba950-cf56-45cc-908d-5e5922899e96")
 	)
 	(embedded_fonts no)
-	(model "${KISYS3DMOD}/Package_DFN_QFN.3dshapes/QFN-56-1EP_7x7mm_P0.4mm_EP5.6x5.6mm.wrl"
-		(offset
-			(xyz 0 0 0)
-		)
-		(scale
-			(xyz 1 1 1)
-		)
-		(rotate
-			(xyz 0 0 0)
-		)
-	)
 )

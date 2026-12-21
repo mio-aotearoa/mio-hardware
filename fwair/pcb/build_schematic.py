@@ -1,0 +1,294 @@
+#!/usr/bin/env python3
+"""Build fwair-21voc-card.kicad_sch from the routed KiCad board.
+
+Run with a Python that can import KiCad 10's pcbnew module:
+
+    PYTHONPATH=/nix/store/.../kicad-base-10.0.9/lib/python3.14/site-packages \
+        python3 fwair/pcb/build_schematic.py
+
+Every board footprint becomes a symbol with one schematic pin per unique pad
+number.  Pins with a board net get a global label with that exact net name;
+pins without a net get a no-connect flag.  The generated schematic therefore
+contains the same components and pin-to-net connections as the routed board.
+"""
+
+from __future__ import annotations
+
+import glob
+import math
+import sys
+import uuid
+from pathlib import Path
+
+try:
+    import pcbnew
+except ModuleNotFoundError:
+    candidates = glob.glob("/nix/store/*kicad-base-10.0.9/lib/python3.14/site-packages")
+    if not candidates:
+        raise
+    sys.path.insert(0, candidates[0])
+    import pcbnew
+
+BOARD = Path(__file__).with_name("fwair-21voc-card.kicad_pcb")
+OUT = Path(__file__).with_name("fwair-21voc-card.kicad_sch")
+LIB_OUT = Path(__file__).with_name("fwair-21voc-card.kicad_sym")
+ROOT_UUID = "a4c1e8d2-7b3f-4c55-9e21-2d6f8a0b1c34"
+
+LCSC = {
+    "U1": "C41378174",
+    "U2": "C23380830",
+    "L1": "C42411119",
+    "Y1": "C20625731",
+    "P1": "C134082",
+    "D1": "C85364",
+    "D2": "C2286",
+}
+for _ref in ("C8", "C9", "C10", "C11", "C12", "C13", "C14", "C15", "C16", "C17", "C18", "C19", "C22"):
+    LCSC[_ref] = "C60474"
+for _ref in ("C5", "C6"):
+    LCSC[_ref] = "C325464"
+for _ref in ("C1", "C2", "C3", "C4"):
+    LCSC[_ref] = "C6119770"
+LCSC["C7"] = "C380331"
+for _ref in ("C20", "C21"):
+    LCSC[_ref] = "C1548"
+for _ref in ("R2", "R3"):
+    LCSC[_ref] = "C25100"
+LCSC["R4"] = "C25105"
+for _ref in ("R1", "R6"):
+    LCSC[_ref] = "C25905"
+for _ref in ("R5", "R7", "R8"):
+    LCSC[_ref] = "C11702"
+LCSC["R9"] = "C17168"
+
+
+def new_uuid() -> str:
+    return str(uuid.uuid4())
+
+
+def fnum(v: float) -> str:
+    return f"{v:.4f}".rstrip("0").rstrip(".")
+
+
+def effect(size: float = 1.27, justify: str = "") -> str:
+    j = f" (justify {justify})" if justify else ""
+    return f"(effects (font (size {size} {size})){j})"
+
+
+def prop_block(name: str, value: str, x: float, y: float, hide: bool = False) -> str:
+    h = " (hide yes)" if hide else ""
+    return (
+        f'(property "{name}" "{value}" (at {fnum(x)} {fnum(y)} 0) (show_name no)'
+        f" (do_not_autoplace no){h} {effect()})"
+    )
+
+
+class SymbolInfo:
+    def __init__(self, ref: str, value: str, footprint: str, pins: list[tuple[str, str]], in_bom: bool):
+        self.ref = ref
+        self.value = value
+        self.footprint = footprint
+        self.pins = pins  # (pin number, net name; empty = unconnected)
+        self.in_bom = in_bom
+        self.lib_id = f"fwair:{ref}"
+        self.half_w = 7.62
+        self.pin_len = 2.54
+        self.rows = max(1, math.ceil(len(pins) / 2))
+        self.y_step = 2.54
+        self.top_y = (self.rows - 1) * self.y_step / 2
+        self.half_h = max(2.54, self.rows * self.y_step / 2 + 1.27)
+        self.pin_pos: dict[str, tuple[float, float, int]] = {}
+        left_count = math.ceil(len(pins) / 2)
+        for idx, (num, _net) in enumerate(pins):
+            if idx < left_count:
+                row = idx
+                y = self.top_y - row * self.y_step
+                self.pin_pos[num] = (-(self.half_w + self.pin_len), y, 0)
+            else:
+                row = idx - left_count
+                y = (left_count - 1) * self.y_step / 2 - row * self.y_step
+                self.pin_pos[num] = ((self.half_w + self.pin_len), y, 180)
+
+    def lib_symbol(self) -> str:
+        lines = [f'\t\t(symbol "{self.lib_id}"']
+        lines.append("\t\t\t(pin_numbers (hide yes))" if len(self.pins) <= 2 else "\t\t\t(pin_numbers)")
+        lines.append("\t\t\t(pin_names (offset 1.016) (hide yes))")
+        lines.append("\t\t\t(exclude_from_sim no)")
+        lines.append(f"\t\t\t(in_bom {'yes' if self.in_bom else 'no'})")
+        lines.append("\t\t\t(on_board yes)")
+        lines.append("\t\t\t(in_pos_files yes)")
+        lines.append("\t\t\t(duplicate_pin_numbers_are_jumpers no)")
+        lines.append(prop_block("Reference", "U" if len(self.pins) > 2 else "R", 0, self.half_h + 1.27))
+        lines.append(prop_block("Value", self.value, 0, -self.half_h - 1.27))
+        lines.append(prop_block("Footprint", self.footprint, 0, 0, hide=True))
+        lines.append(prop_block("Datasheet", "", 0, 0, hide=True))
+        lines.append(prop_block("Description", "", 0, 0, hide=True))
+        lines.append(prop_block("LCSC", LCSC.get(self.ref, ""), 0, 0, hide=True))
+        lines.append(f'\t\t\t(symbol "{self.ref}_0_1"')
+        lines.append(
+            f"\t\t\t\t(rectangle (start {fnum(-self.half_w)} {fnum(-self.half_h)}) "
+            f"(end {fnum(self.half_w)} {fnum(self.half_h)}) "
+            "(stroke (width 0.254) (type default)) (fill (type none)))"
+        )
+        lines.append("\t\t\t)")
+        if self.pins:
+            lines.append(f'\t\t\t(symbol "{self.ref}_1_1"')
+            for num, _net in self.pins:
+                x, y, angle = self.pin_pos[num]
+                lines.append(
+                    f"\t\t\t\t(pin passive line (at {fnum(x)} {fnum(y)} {angle}) "
+                    f"(length {fnum(self.pin_len)}) "
+                    f'(name "~" {effect()}) '
+                    f'(number "{num}" {effect()}))'
+                )
+            lines.append("\t\t\t)")
+        lines.append("\t\t\t(embedded_fonts no)")
+        lines.append("\t\t)")
+        return "\n".join(lines)
+
+
+def main() -> None:
+    board = pcbnew.LoadBoard(str(BOARD))
+    footprints = sorted(board.GetFootprints(), key=lambda fp: fp.GetReference())
+
+    symbols: list[SymbolInfo] = []
+    for fp in footprints:
+        ref = fp.GetReference()
+        value = fp.GetValue()
+        fpid = fp.GetFPID()
+        footprint = f"{fpid.GetLibNickname()}:{fpid.GetLibItemName()}"
+        pin_nets: dict[str, str] = {}
+        for pad in fp.Pads():
+            num = pad.GetNumber()
+            if not num:
+                continue
+            net = pad.GetNetname()
+            if num in pin_nets and pin_nets[num] and net and pin_nets[num] != net:
+                raise SystemExit(f"conflicting nets on {ref} pad {num}")
+            pin_nets.setdefault(num, "")
+            if net:
+                pin_nets[num] = net
+        pins = list(pin_nets.items())
+        in_bom = not (ref.startswith("TP_") or ref in {"J2", "J3", "H1", "H2"})
+        symbols.append(SymbolInfo(ref, value, footprint, pins, in_bom))
+
+    # Place U1 in the left-center area and the other parts in a grid on the right.
+    # All instance positions and symbol pin offsets are on the 1.27 mm grid.
+    u1 = next((s for s in symbols if s.ref == "U1"), None)
+    other = [s for s in symbols if s.ref != "U1"]
+    placements: dict[str, tuple[float, float]] = {}
+    if u1:
+        placements["U1"] = (149.86, 209.55)
+    for i, sym in enumerate(other):
+        col = i // 13
+        row = i % 13
+        placements[sym.ref] = (309.88 + col * 69.85, 25.4 + row * 27.94)
+
+    out = []
+    out.append("(kicad_sch")
+    out.append("\t(version 20260306)")
+    out.append('\t(generator "eeschema")')
+    out.append('\t(generator_version "10.0")')
+    out.append(f'\t(uuid "{ROOT_UUID}")')
+    out.append('\t(paper "A2")')
+    out.append("\t(title_block")
+    out.append('\t\t(title "fwair 21VOC Expansion Card")')
+    out.append('\t\t(date "2026-12-21")')
+    out.append('\t\t(rev "Rev A")')
+    out.append('\t\t(company "fwair")')
+    out.append('\t\t(comment 1 "Schematic netlist mirrors fwair-21voc-card.kicad_pcb")')
+    out.append('\t\t(comment 2 "See placement-plan.md for mounting and fab notes")')
+    out.append("\t)")
+    out.append("\t(lib_symbols")
+    for sym in symbols:
+        out.append(sym.lib_symbol())
+    out.append("\t)")
+
+    # Global labels, wires and no-connect flags.
+    for sym in symbols:
+        ix, iy = placements[sym.ref]
+        for num, net in sym.pins:
+            lx, ly, _angle = sym.pin_pos[num]
+            px = ix + lx
+            py = iy - ly
+            if net:
+                if lx < 0:
+                    wx = px - 2.54
+                    out.append(
+                        f'\t(wire (pts (xy {fnum(px)} {fnum(py)}) (xy {fnum(wx)} {fnum(py)})) '
+                        f'(stroke (width 0) (type default)) (uuid "{new_uuid()}"))'
+                    )
+                    out.append(
+                        f'\t(global_label "{net}" (shape passive) (at {fnum(wx)} {fnum(py)} 180) '
+                        f'(fields_autoplaced yes) {effect(justify="right bottom")} (uuid "{new_uuid()}"))'
+                    )
+                else:
+                    wx = px + 2.54
+                    out.append(
+                        f'\t(wire (pts (xy {fnum(px)} {fnum(py)}) (xy {fnum(wx)} {fnum(py)})) '
+                        f'(stroke (width 0) (type default)) (uuid "{new_uuid()}"))'
+                    )
+                    out.append(
+                        f'\t(global_label "{net}" (shape passive) (at {fnum(wx)} {fnum(py)} 0) '
+                        f'(fields_autoplaced yes) {effect(justify="left bottom")} (uuid "{new_uuid()}"))'
+                    )
+            else:
+                out.append(f'\t(no_connect (at {fnum(px)} {fnum(py)}) (uuid "{new_uuid()}"))')
+
+    # Symbol instances.
+    for sym in symbols:
+        ix, iy = placements[sym.ref]
+        out.append("\t(symbol")
+        out.append(f'\t\t(lib_id "{sym.lib_id}")')
+        out.append(f"\t\t(at {fnum(ix)} {fnum(iy)} 0)")
+        out.append("\t\t(unit 1)")
+        out.append("\t\t(body_style 1)")
+        out.append("\t\t(exclude_from_sim no)")
+        out.append(f"\t\t(in_bom {'yes' if sym.in_bom else 'no'})")
+        out.append("\t\t(on_board yes)")
+        out.append("\t\t(in_pos_files yes)")
+        out.append("\t\t(dnp no)")
+        out.append(f'\t\t(uuid "{new_uuid()}")')
+        out.append("\t\t" + prop_block("Reference", sym.ref, ix, iy - sym.half_h - 2.54))
+        out.append("\t\t" + prop_block("Value", sym.value, ix, iy + sym.half_h + 2.54))
+        out.append("\t\t" + prop_block("Footprint", sym.footprint, ix, iy, hide=True))
+        out.append("\t\t" + prop_block("Datasheet", "", ix, iy, hide=True))
+        out.append("\t\t" + prop_block("Description", "", ix, iy, hide=True))
+        out.append("\t\t" + prop_block("LCSC", LCSC.get(sym.ref, ""), ix, iy, hide=True))
+        for num, _net in sym.pins:
+            out.append(f'\t\t(pin "{num}" (uuid "{new_uuid()}"))')
+        out.append("\t\t(instances")
+        out.append('\t\t\t(project "fwair-21voc-card"')
+        out.append(f'\t\t\t\t(path "/{ROOT_UUID}"')
+        out.append(f'\t\t\t\t\t(reference "{sym.ref}")')
+        out.append("\t\t\t\t\t(unit 1)")
+        out.append("\t\t\t\t)")
+        out.append("\t\t\t)")
+        out.append("\t\t)")
+        out.append("\t)")
+    out.append('\t(sheet_instances (path "/" (page "1")))')
+    out.append("\t(embedded_fonts no)")
+    out.append(")")
+    OUT.write_text("\n".join(out) + "\n")
+
+    # Companion symbol library so KiCad does not report the embedded symbols as
+    # belonging to a missing library.  The definitions are identical to the
+    # embedded copies, without the library prefix in the symbol names.
+    lib_out = []
+    lib_out.append("(kicad_symbol_lib")
+    lib_out.append("\t(version 20251024)")
+    lib_out.append('\t(generator "kicad_symbol_editor")')
+    lib_out.append('\t(generator_version "10.0")')
+    for sym in symbols:
+        block = sym.lib_symbol().replace(f'(symbol "{sym.lib_id}"', f'(symbol "{sym.ref}"', 1)
+        lib_out.append(block)
+    lib_out.append(")")
+    LIB_OUT.write_text("\n".join(lib_out) + "\n")
+    print(
+        f"wrote {OUT} and {LIB_OUT}: {len(symbols)} symbols, "
+        f"{sum(len(s.pins) for s in symbols)} pins"
+    )
+
+
+if __name__ == "__main__":
+    main()

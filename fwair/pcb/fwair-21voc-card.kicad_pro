@@ -581,10 +581,10 @@
     "last_paths": {
       "idf": "",
       "netlist": "",
-      "plot": "gerber/",
+      "plot": "fab/gerbers/",
       "specctra_dsn": "",
-      "step": "pico2-expansion-card.step",
-      "vrml": "../../../framepico2-expansion-card.wrl"
+      "step": "",
+      "vrml": ""
     },
     "page_layout_descr_file": ""
   },
@@ -719,18 +719,6 @@
         },
         {
           "group_by": false,
-          "label": "KLC_S4.2_DVDD",
-          "name": "KLC_S4.2_DVDD",
-          "show": false
-        },
-        {
-          "group_by": false,
-          "label": "KLC_S4.2_VREG_LX",
-          "name": "KLC_S4.2_VREG_LX",
-          "show": false
-        },
-        {
-          "group_by": false,
           "label": "Sim.Pins",
           "name": "Sim.Pins",
           "show": false
@@ -779,18 +767,18 @@
     "subpart_id_separator": 0,
     "top_level_sheets": [
       {
-        "filename": "pico2-expansion-card.kicad_sch",
-        "name": "pico2-expansion-card",
-        "uuid": "298f0c21-f8de-4062-a465-7d71ba12f866"
+        "filename": "fwair-21voc-card.kicad_sch",
+        "name": "fwair-21voc-card",
+        "uuid": "a4c1e8d2-7b3f-4c55-9e21-2d6f8a0b1c34"
       }
     ],
-    "used_designators": "#PWR7,#PWR19,#PWR22,#PWR29,#PWR37-39,J3,R5-6,SW1,TP5-12,U3",
+    "used_designators": "",
     "variants": []
   },
   "sheets": [
     [
-      "298f0c21-f8de-4062-a465-7d71ba12f866",
-      "pico2-expansion-card"
+      "a4c1e8d2-7b3f-4c55-9e21-2d6f8a0b1c34",
+      "fwair-21voc-card"
     ]
   ],
   "text_variables": {},

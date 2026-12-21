@@ -921,7 +921,7 @@
 			)
 		)
 		(sheetname "/")
-		(sheetfile "rp2350_gpio_card.kicad_sch")
+		(sheetfile "fwair-21voc-card.kicad_sch")
 		(zone_connect 2)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
@@ -1681,17 +1681,6 @@
 			(uuid "758e5538-b2ff-4f89-a3b8-5ad0df147118")
 		)
 		(embedded_fonts no)
-		(model "${KISYS3DMOD}/Package_DFN_QFN.3dshapes/QFN-56-1EP_7x7mm_P0.4mm_EP5.6x5.6mm.wrl"
-			(offset
-				(xyz 0 0 0)
-			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
-			)
-		)
 	)
 	(footprint "TestPoint:TestPoint_Pad_1.0x1.0mm"
 		(layer "F.Cu")
@@ -1811,7 +1800,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "MountingHole_2.2mm_M2"
+	(footprint "MountingHole:MountingHole_2.2mm_M2"
 		(layer "F.Cu")
 		(uuid "654b1750-af05-4579-a261-01930de021c9")
 		(at 151.3 146.5)
@@ -2657,7 +2646,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "MountingHole_2.2mm_M2"
+	(footprint "MountingHole:MountingHole_2.2mm_M2"
 		(layer "F.Cu")
 		(uuid "88ec48fd-db0e-4a77-842b-c5504bdbc913")
 		(at 128.699999 146.5)
@@ -4102,6 +4091,7 @@
 			(size 0.7 1.15)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
+			(net "GND")
 			(uuid "d1a20378-b587-4484-b2ea-0a1e419e08e7")
 		)
 		(pad "SH" smd roundrect
@@ -4109,6 +4099,7 @@
 			(size 0.7 1.15)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.25)
+			(net "GND")
 			(uuid "69682357-2696-46e1-8310-f8c56b335428")
 		)
 		(embedded_fonts no)
@@ -6130,17 +6121,6 @@
 			)
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/EASYEDA_MODELS/IND-SMD_L2.0-W1.6_AOTA-B201610S3R3-101-T.step"
-			(offset
-				(xyz -0 -0 0)
-			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz -0 -0 0)
-			)
-		)
 	)
 	(footprint "Resistor_SMD:R_0402_1005Metric"
 		(layer "B.Cu")
@@ -9637,6 +9617,14 @@
 		(uuid "8c5bb032-f1a2-4545-9b9e-718dc6e6cd28")
 	)
 	(segment
+		(start 136.58 129.88)
+		(end 137.25 129.919999)
+		(width 0.15)
+		(layer "F.Cu")
+		(net "GND")
+		(uuid "8d2925d7-49d4-42f7-b0e1-ab3ba2fa6279")
+	)
+	(segment
 		(start 129.025 134.325)
 		(end 129.025 136.775)
 		(width 0.127)
@@ -9939,6 +9927,14 @@
 		(layer "B.Cu")
 		(net "GND")
 		(uuid "0224bc92-3cb7-45dc-887b-e8b16d044b65")
+	)
+	(segment
+		(start 143.42 129.88)
+		(end 142.74 130.07)
+		(width 0.15)
+		(layer "B.Cu")
+		(net "GND")
+		(uuid "04ddf5a5-175d-46a3-a367-1463dd98b9cc")
 	)
 	(segment
 		(start 147.225 135.055)

@@ -17,7 +17,9 @@ show_lid = true;
 show_pcb = true;
 sensor_size = [18, 15, 3];
 sensor_origin = [6, 3];
-sensor_air_offset = [15.2, 10.5];
+// Approximate sensing-can center from the module pin image; the photo is not
+// a dimensioned drawing.
+sensor_air_offset = [14.7, 11.0];
 sensor_slot_clearance = 1.0;
 sensor_slot_clearance_top = 0.5;
 vent_center = [

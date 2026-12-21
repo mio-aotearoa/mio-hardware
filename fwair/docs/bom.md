@@ -67,8 +67,10 @@ same active parts as the bench board except P1 (Molex USB-C plug instead of the
 bench receptacle), J2 (four 2.0 mm wire pads for the left-edge through-hole
 pins), J3 (four 2.54 mm wire pads for the edge pads), and R9 (0 Ω sensor-power
 link). Switches SW1/SW2 and the bench LED resistor are replaced by test pads
-and the direct LED circuit. Gerbers, drill files, a BOM, a placement file, and
-order notes are in `fwair/pcb/fab/`.
+and the direct LED circuit. Run `fwair/pcb/generate_fab.sh` to generate
+Gerbers, drill files, BOM, and placement files under `fwair/pcb/fab/`; those
+generated outputs are ignored by git. Hand-written order notes are in
+`fwair/pcb/fab/README.md`.
 
 | Ref | Function | Part | LCSC | Qty | Notes |
 | --- | --- | --- | --- | ---: | --- |
@@ -86,8 +88,8 @@ order notes are in `fwair/pcb/fab/`.
 | C20–C21 | 15 pF 50 V C0G 0402 | FH 0402CG150J500NT | C1548 | 2 | Crystal load |
 | R2–R3 | 27 Ω ±1% 0402 | UNI-ROYAL 0402WGF270JTCE | C25100 | 2 | USB series |
 | R4 | 33 Ω ±1% 0402 | UNI-ROYAL 0402WGF330JTCE | C25105 | 1 | VREG_AVDD filter |
-| R1, R6 | 5.1 kΩ ±1% 0402 | UNI-ROYAL 0402WGF5101TCE | C25905 | 2 | USB-C CC1/CC2 |
-| R5, R7, R8 | 1 kΩ ±1% 0402 | UNI-ROYAL 0402WGF1001TCE | C11702 | 3 | LED and BOOT |
+| R1, R6 | 5.1 kΩ ±1% 0402 | UNI-ROYAL 0402WGF5101TCE | C25905 | 2 | R1 USB-C CC pull-down; R6 nRST pull-up |
+| R5, R7, R8 | 1 kΩ ±1% 0402 | UNI-ROYAL 0402WGF1001TCE | C11702 | 3 | R5 LED; R7 BOOT; R8 crystal series |
 | R9 | 0 Ω ±1% 0402 link | UNI-ROYAL 0402WGF0000TCE | C17168 | 1 | Basic; sensor power link |
 
 Net-tie and non-part items: J2 is a four-pad PCB wire footprint at 2.0 mm
@@ -99,7 +101,8 @@ wires from the module. TP_* are 1.0 × 1.0 mm test pads; H1/H2 are 2.2 mm
 mounting holes for M2 screws. The case uses M2 self-threading screws in printed
 bosses.
 
-Fabrication notes for the routed card board: the via at U1 pad 54 / C9 pad 1
+Fabrication notes for the routed card board: P1 shield pads (SH) are tied to
+GND. The via at U1 pad 54 / C9 pad 1
 (148.2, 130.2425 mm; 0.35 mm via, 0.2 mm drill) is in-pad on both sides. Specify
 plugged and filled vias (POFV) for it, or accept solder-wicking risk. Several
 other vias use 0.2 mm drills and 0.35–0.4 mm diameters, which may incur a

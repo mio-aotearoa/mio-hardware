@@ -210,7 +210,7 @@ NET_PADS = {
     "P1": {
         "A1": "GND", "A4": "VBUS", "A5": "CC1", "A6": "USB_DP_CONN",
         "A7": "USB_DM_CONN", "A9": "VBUS", "A12": "GND", "B1": "GND",
-        "B4": "VBUS", "B9": "VBUS", "B12": "GND", "S1": "GND",
+        "B4": "VBUS", "B9": "VBUS", "B12": "GND", "SH": "GND",
     },
     "U1": {
         "1": "+3V3", "2": "SENSOR_RX", "3": "SENSOR_TX", "6": "+1V1",
@@ -289,6 +289,7 @@ def main():
         fp = fp_load("MountingHole", "MountingHole_2.2mm_M2")
         fp.SetReference(ref)
         fp.SetValue("M2")
+        fp.SetFPID(pcbnew.LIB_ID("MountingHole", "MountingHole_2.2mm_M2"))
         fp.SetPosition(vec(x, y))
         board.Add(fp)
 

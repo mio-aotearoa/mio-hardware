@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "fwair")(type "KiCad")(uri "${KIPRJMOD}/fwair-21voc-card.kicad_sym")(options "")(descr "fwair card symbols generated from the routed board"))
+)

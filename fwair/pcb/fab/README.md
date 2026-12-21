@@ -1,8 +1,14 @@
 # fwair 21VOC card fabrication package
 
-Generated from `fwair-21voc-card.kicad_pcb` with KiCad 10.0.9.
+Generated from `fwair-21voc-card.kicad_pcb` and `fwair-21voc-card.kicad_sch`
+with KiCad 10.0.9.
 
-## Files
+Run `fwair/pcb/generate_fab.sh` from the repository root to regenerate the
+package. The generated Gerbers, drill files, BOM/placement CSV files, and zip
+archive are local outputs and are ignored by git. Only this order-note file is
+tracked.
+
+## Files produced locally
 
 - `fwair-21voc-card-fabrication.zip`: Gerbers and drill files for PCB
   fabrication.

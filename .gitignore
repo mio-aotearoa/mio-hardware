@@ -9,3 +9,8 @@
 /frame_tastic_reverse/frame_tastic_render*.png
 /frame_tastic_reverse/gerbers_gen/
 /frame_tastic_reverse/gerbers_final/
+# Generated fabrication outputs: keep the hand-written order notes only.
+/fwair/pcb/fab/*
+!/fwair/pcb/fab/README.md
+# Local editor/file history directories.
+.history/

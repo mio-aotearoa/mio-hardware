@@ -8,9 +8,13 @@ The existing bench BOM is not the card PCB BOM: its USB-C receptacle and
 card board.
 
 This is the electrical and placement definition for the first card revision.
-The native KiCad board is `fwair/pcb/fwair-21voc-card.kicad_pcb` (4 layers,
-0.8 mm, 52 footprints). `build_board.py` generates the outline, placement, and
-unrouted board; the saved board is fully routed. Copper clearance, edge
+The native KiCad project has a routed board
+(`fwair/pcb/fwair-21voc-card.kicad_pcb`: 4 layers, 0.8 mm, 52 footprints) and
+a schematic (`fwair/pcb/fwair-21voc-card.kicad_sch`) whose 52 symbols and pin
+nets match the board. The USB-C plug shield pads (SH) are tied to GND.
+`build_board.py` generates the outline, placement, and unrouted board; the
+saved board is fully routed. `build_schematic.py` regenerates the schematic
+and its companion symbol library from the board. Copper clearance, edge
 clearance, hole, hole-to-hole, track-width, and unconnected-item DRC checks pass
 with 0 violations. Silkscreen graphics and reference fields were removed to
 clear overlap/clipping warnings; the footprint mismatch warning is disabled
@@ -28,12 +32,13 @@ The Framework reference envelope is a 26 × 30 × 0.8 mm PCB inside a 30 × 32 �
 6.8 mm card body. The Framework KiCad template spans X=127–153 mm and
 Y=127–157 mm. In the case model, its PCB occupies X=2–28 mm and Y=0–30 mm;
 the native KiCad Y axis is reversed relative to the case model. Thus the case
-relief at X=5–25 mm and Y=2–18.5 mm (0.5 mm top clearance, 1.0 mm bottom) maps
-to KiCad X=130–150 mm and Y=138.5–155 mm.
+relief at X=5–25 mm and Y=2–18.5 mm (1.0 mm X margins and 1.0/0.5 mm Y margins
+around the module) maps to KiCad X=130–150 mm and Y=138.5–155 mm.
 The template's mounting holes at (128.7, 146.5) and (151.3, 146.5) map to case
 boss centers (3.7, 10.5) and (26.3, 10.5).
-Fabrication and assembly files are in `fwair/pcb/fab/` (Gerbers, drill files,
-BOM, placement file, and order notes).
+Run `fwair/pcb/generate_fab.sh` to generate Gerbers, drill files, BOM, and
+placement files under `fwair/pcb/fab/`. Those generated files are ignored by
+git; the hand-written order notes are in `fwair/pcb/fab/README.md`.
 
 ## Mounting orientation
 
@@ -96,9 +101,10 @@ mm. They leave 0.5 mm clearance to the sensor body there and 0.7 mm of PCB
 between each hole edge and the sensor body. The hole edge is 0.2 mm from
 the relief edge. The longer tabs give tracks room to pass the holes.
 The 18 × 15 × 3 mm module sits at X=6–24 mm and Y=3–18 mm on the
-case floor. The relief leaves 0.5 mm above the module and 1.0 mm below it in
-card coordinates. Its top is at z=4.5 mm, leaving 0.8 mm below the lid. The board does
-not support the sensor module; the case floor does.
+case floor from z=1.5 to 4.5 mm, while the PCB occupies z=3.05 to 3.85 mm.
+The module therefore passes through the board relief: its top is 0.65 mm above
+the PCB top and 0.8 mm below the lid underside (z=5.3 mm). The board does not
+support the sensor module; the case floor does.
 
 The fit model is [21voc-fit.scad](../mechanical/21voc-fit.scad). Render the printable parts with `-D print_part="base"` and `-D print_part="lid"`; the checked STLs are [21voc-base.stl](../mechanical/stl/21voc-base.stl) and [21voc-lid.stl](../mechanical/stl/21voc-lid.stl). Set
 `sensor_origin` there to explore placement. It includes the two Framework
@@ -107,8 +113,10 @@ a three-sided floor cradle. The cradle leaves the module's 2.0 mm through-hole
 pin edge open, keeps 0.2 mm clearance at the top and bottom edge-pad rows, and
 locates the 18 × 15 mm body with 0.4 mm clearance at the opposite side. Its
 0.6 mm rails rise 1.2 mm from the case floor, below the module's sensing can.
-The module envelope comes from the manual; the vent center is estimated from
-the module pin image.
+The module envelope comes from the manual; the sensing-can center and vent
+center are estimated from the module pin image, which is a photo rather than a
+dimensioned drawing (14.7 mm from the module left edge, 11.0 mm from its top
+edge in the current model).
 Treat the output as a preliminary fit check until physical pad access,
 sensor orientation, airflow, and print tolerances are confirmed.
 

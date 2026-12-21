@@ -1,13 +1,13 @@
 # Literature review: 21VOC Framework Expansion Card
 
-**Reviewed:** 2026-12-19  
+**Reviewed:** 2026-12-20
 **Scope:** Feasibility of integrating Ai-Thinker’s 21VOC air-quality module into a Framework Laptop Expansion Card, comparing RP2354A and SAMD21 as the card controller.
 
 ## Summary
 
-The 21VOC module is presented as a UART sensor for TVOC, formaldehyde (CH₂O), eCO₂, temperature, and relative humidity. The linked Ai-Thinker Hackaday project connects it at 3.3 V and uses separate UART RX/TX lines. Its example firmware describes a 12-byte record beginning with `0x2C`. This is enough to establish a plausible electrical interface, but not enough to implement a reliable parser: baud rate, remaining framing details, checksum, and update interval need to be confirmed from the module manual or a captured sensor stream.
+The 21VOC module is a UART sensor for VOC, temperature, and relative humidity, with additional outputs described by the seller as equivalent CO₂ and formaldehyde. Its manual specifies a 3.3 V supply, power below 40 mW, and an 18 × 15 × 3 mm module envelope. It has two pin styles: four left-edge through-hole pins at 2.0 mm pitch (VCC, TXD, RXD, GND) and four edge pads on each of the top and bottom edges at 2.54 mm pitch. The manual does not describe the UART protocol. Community examples provide a provisional 12-byte frame beginning with `0x2C`; confirm that framing and checksum against sensor captures.
 
-Framework’s current USB-C Expansion Card listing gives overall dimensions of 38 × 7 × 30 mm. Framework’s reference OpenSCAD model specifies a 30 × 32 × 6.8 mm card body and a typical 26 × 30 × 0.8 mm PCB. The card should therefore appear to the laptop as a USB device, with the sensor and MCU sharing the card’s available power. Mechanical fit, sensor airflow, and thermal influence from the MCU remain feasibility risks; neither source establishes that the 21VOC sensor fits inside the card body.
+Framework’s reference OpenSCAD model specifies a 30 × 32 × 6.8 mm card body and a typical 26 × 30 × 0.8 mm PCB. The current fit model places the nominal 21VOC module on the case floor under a PCB relief, with vents above the sensing can and 0.8 mm nominal lid clearance. This establishes a plausible CAD arrangement, but not physical fit: module orientation, inlet clearance, PCB placement, and print tolerances still need checking.
 
 Both proposed MCUs can read a UART sensor and provide USB full-speed device connectivity. **RP2354A is the stronger first prototype candidate** because it includes 2 MB stacked flash, 520 KB SRAM, two UARTs, and ample headroom for USB CDC and future features. **SAMD21 is a credible lower-complexity comparison** for a small USB CDC bridge, although its memory budget is much tighter. These are separate PCB variants, not drop-in alternatives on one shared footprint.
 
@@ -17,13 +17,13 @@ Both proposed MCUs can read a UART sensor and provide USB full-speed device conn
 
 The linked [Hackaday project, “DIY Smart Air Quality Monitor & Purifier Control”](https://hackaday.io/project/204034-diy-smart-air-quality-monitor-purifier-control) describes a 21VOC 5-in-1 sensor for TVOC, CH₂O, eCO₂, temperature, and humidity. The project lists the sensor’s `GND`, `3V3`, `RX`, and `TX` pins and connects them to an Ai-M61-32S development board. Its sample code identifies a 12-byte UART record starting with `0x2C` and includes a temperature conversion from a signed raw value in tenths of a degree.
 
-The project page links the [21VOC module manual, V01.01 (PDF)](https://bbs.ai-thinker.com/forum.php?aid=MzUwNjF8Njc0NTU0ZWF8MTc1NzkyMDY5N3wwfDA%3D&mod=attachment). The attachment was discoverable but its contents were not readable in this review, so detailed protocol and electrical limits are not treated as verified here. In the example code, bytes 1–10 are parsed as five big-endian values and byte 11 is not checked. A separate [21VOC Arduino example](https://gist.github.com/li-yiyang/80655ec5d49cde09399c33ea709f701f) describes byte 11 as an additive two’s-complement checksum. This corroborates the 12-byte framing but remains community implementation evidence, not the manufacturer’s protocol specification. The examples’ negative-temperature handling is inconsistent at raw `0xFFFF`, so signed-value edge cases should be checked against the manual.
+The local [Ai-Thinker module manual, V01.01](../../references/383542201021VOC_%E7%BB%BF%E6%9D%BF_%E5%A4%9A%E5%90%88%E4%B8%80%E6%B0%94%E5%91%B3+%E6%B8%A9%E6%B9%BF%E5%BA%A6%E4%BC%A0%E6%84%9F%E5%99%A8%E6%A8%A1%E5%9D%97%E8%AF%B4%E6%98%8E%E4%B9%A6_V01_001.pdf) and the [module pin image](../../references/21VOC-pins.png) give electrical limits, dimensions, and pin order. The manual gives two connector styles. The left-edge through-hole pin block has 2.0 mm pitch, ordered VCC, TXD, RXD, GND from top to bottom. The top and bottom edges each have four castellated pads at 2.54 mm pitch; the image marks the top row as TX, VCC, NC, NC and the bottom row as RX, NC, NC, GND from left to right. The line “引脚间距为 2.54mm【上下位 15mm 间距】” gives the 2.54 mm edge-pad pitch and the 15 mm spacing between the top and bottom rows. The manual gives no baud rate, frame structure, field encoding, checksum, or update interval. A [community firmware example](https://gist.github.com/li-yiyang/80655ec5d49cde09399c33ea709f701f) describes byte 11 as an additive two’s-complement checksum; treat that as unconfirmed until checked against captures. Signed-temperature edge cases also need capture-based verification.
 
 ### Framework Expansion Card design material
 
 Framework’s [USB-C Expansion Card product page](https://frame.work/products/usb-c-expansion-card) lists 38 × 7 × 30 mm overall dimensions. The [parametric OpenSCAD reference model](https://github.com/FrameworkComputer/ExpansionCards/blob/main/Mechanical/OpenSCAD/ExpansionCard.scad) specifies a 30 × 32 × 6.8 mm card body and a typical 26 × 30 × 0.8 mm PCB. Framework’s [ExpansionCards reference repository](https://github.com/FrameworkComputer/ExpansionCards) provides electrical and mechanical reference designs under CC BY 4.0 and recommends testing development versions before basing mass production on the CAD.
 
-For this project, the Framework card is the enclosure and USB connection to the laptop. The sensor module should face ventilated openings, while its measurement area should be isolated from MCU and regulator heat as much as the limited enclosure permits. Fit, airflow, inlet obstruction, USB enumeration, and power draw need to be checked on a physical prototype. The product dimensions alone do not prove that the sensor module or a suitable inlet path will fit.
+For this project, the Framework card is the enclosure and USB connection to the laptop. The sensor module faces a ventilated area at the exposed end, while its measurement area stays away from MCU and regulator heat. Check the sensor face and vent alignment on the physical module, then measure airflow, USB enumeration, and power draw in a printed prototype.
 
 ### RP2354A
 
@@ -52,16 +52,16 @@ Both devices can enumerate as a USB peripheral when connected to the Framework h
 
 ## Design implications and unanswered questions
 
-1. **Confirm the sensor protocol first.** Extract the manual’s baud rate, framing, command/stream behavior, byte order, field units/scaling, checksum, and update rate. Capture real frames and check whether `0x2C` can safely be used for resynchronization; verify signed-temperature edge cases.
+1. **Confirm the sensor protocol first.** Capture real frames to verify baud rate, framing, command/stream behavior, byte order, field units/scaling, checksum, and update rate; check whether `0x2C` is safe for resynchronization and verify signed-temperature edge cases.
 2. **Clarify the eCO₂ measurement.** Confirm the manufacturer’s sensing method and whether this output is an estimate or a direct CO₂ measurement before describing it as CO₂ in product materials.
-3. **Confirm electrical limits.** Verify the sensor supply range and peak/startup current, UART I/O levels, USB VBUS availability/current budget in every intended Framework slot, and whether power switching or current limiting is needed.
-4. **Prove mechanical fit.** Obtain the sensor module’s dimensions and keep-out requirements. Compare these with the Framework reference CAD and make a printed enclosure mock-up before laying out a production-intent PCB.
+3. **Confirm electrical limits.** Measure startup and steady current, verify UART I/O levels, and check USB VBUS availability/current budget in the intended Framework slot before deciding whether power switching or limiting is needed.
+4. **Prove mechanical fit.** Check connector pitch and sensor-face orientation against the physical module. Compare the manual's nominal envelope with Framework reference CAD and make a printed enclosure mock-up before ordering a PCB.
 5. **Protect measurement quality.** Provide an unobstructed ambient-air inlet and outlet, and evaluate whether MCU/regulator heat biases the sensor’s temperature/humidity readings or local air sample.
 6. **Prototype both MCU paths at the interface level.** Reuse the same UART parser and USB CDC protocol across RP2354A and SAMD21 firmware, but make separate PCB variants. Measure enumeration reliability, sensor stability, power draw, temperature rise, and enclosure fit.
 
 ## Preliminary conclusion
 
-Start the first hardware prototype with **RP2354A**. Its compact package with built-in flash and generous firmware headroom make iteration straightforward, while its USB device and UART peripherals meet the known interface needs. Build a **SAMD21 comparison** if the goal is to test whether a smaller and simpler firmware target is sufficient. Do not freeze either layout until the inaccessible 21VOC manual details, sensor dimensions/current, and Framework reference mechanical/electrical files have been checked directly.
+Start the first hardware prototype with **RP2354A**. Its compact package with built-in flash and generous firmware headroom make iteration straightforward, while its USB device and UART peripherals meet the known interface needs. Build a **SAMD21 comparison** if the goal is to test whether a smaller and simpler firmware target is sufficient. Do not freeze a layout until the module connector and orientation, startup current, UART protocol, and physical Framework fit have been checked.
 
 ## References
 

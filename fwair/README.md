@@ -8,3 +8,26 @@ source review, MCU comparison, and design questions to resolve before layout.
 The first prototype targets RP2354A. See [prototype 1](docs/prototype-1.md),
 the [BOM with JLCPCB stock](docs/bom.md), and the
 [firmware project](firmware/21voc-rp2354a/README.md).
+
+The Framework card's [PCB placement plan](pcb/placement-plan.md), native
+KiCad board (`pcb/fwair-21voc-card.kicad_pcb`), and
+[parametric fit model](mechanical/21voc-fit.scad) are preliminary. The board is
+a 4-layer, 0.8 mm native KiCad layout. `pcb/build_board.py` generates the
+outline, placement, and unrouted board; the saved board is fully routed. Copper,
+edge, hole, track-width, and hole-clearance DRC checks pass with 0 unconnected
+connections. Silkscreen graphics and reference labels were removed to avoid
+overlap warnings; use the placement plan and assembly drawing for reference
+locations. The 21VOC manual confirms two pin styles: left-edge through-hole
+pins at 2.0 mm pitch (VCC, TXD, RXD, GND) and top/bottom edge pads at 2.54 mm
+pitch. The board has J2 wire pads for the through-hole row and J3 wire pads for
+the edge pads, both tied to the same sensor nets. The remaining electrical and
+fabrication limits are the sensor orientation on the physical module, startup
+current, and the need for a plugged/filled via at the C9/U1 pad-54 connection.
+Re-check JLCPCB stock before ordering. See the placement plan for the exact state.
+
+The fit model uses Framework reference geometry and the 21VOC manual's nominal
+18 × 15 × 3 mm module envelope. It places the module on the case floor under a
+PCB relief and aligns lid vents over the sensing can. Printable STLs are in
+`mechanical/stl/`: `21voc-base.stl` (base with integrated sensor cradle) and
+`21voc-lid.stl` (vented lid). The manual and image confirm the pin orders and the two
+pitches; check pad access and orientation on the physical module before ordering.

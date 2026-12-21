@@ -22,15 +22,17 @@ The bench board parts and current JLCPCB stock are listed in the
 
 | RP2354A | 21VOC | Notes |
 | --- | --- | --- |
-| GPIO1 / UART0 RX | TX | Sensor-to-MCU data |
-| GPIO0 / UART0 TX | RX | MCU-to-sensor; no commands are currently sent |
+| GPIO1 / UART0 RX | TXD | Sensor-to-MCU data |
+| GPIO0 / UART0 TX | RXD | MCU-to-sensor; no commands are currently sent |
 | GND | GND | Common ground |
-| 3.3 V bench supply | 3V3 | Confirm sensor supply range/current before connecting |
+| 3.3 V current-limited bench supply | VCC | Manual specifies 3.3 V and <40 mW |
 
-Start with a current-limited 3.3 V bench supply after checking the sensor label
-and manual. Record startup and steady-state current. Do not power the sensor
-from the Framework card until its consumption and the slot’s available budget
-are known.
+The manual gives an 18 × 15 × 3 mm module envelope and less than 40 mW power,
+but no startup-current profile. Measure startup and steady-state current before
+powering the sensor from the Framework card. The module has two pin styles:
+left-edge through-hole pins at 2.0 mm pitch (VCC, TXD, RXD, GND) and top/bottom
+edge pads at 2.54 mm pitch. Use short wires from either pin style for the first
+prototype.
 
 ## Bring-up sequence
 
@@ -40,12 +42,14 @@ are known.
 4. Capture raw UART bytes independently and compare several frames with the
    parser’s output and the manual.
 5. Confirm checksum behavior, field scaling, signed temperature, update rate,
-   and sensor warm-up behavior before treating readings as valid.
+   and immediate output stability before treating readings as valid. The
+   manual says no preheat is required.
 6. Log sensor current and MCU/sensor temperature while USB remains connected.
 
 ## Design gate for a Framework card
 
-Do not begin a production-intent layout until the sensor module dimensions,
-keep-out, inlet/outlet requirements, power limits, and full UART protocol are
-confirmed. Then fit the sensor and a prototype PCB into Framework’s reference
-card body and evaluate airflow and heat bias.
+The manual establishes the nominal sensor envelope, 3.3 V supply, power
+ceiling, and both pin pitches. A production-intent layout still needs a
+physical check of pad access and sensor-face orientation, measured startup
+current, the full UART protocol, and a printed fit/airflow check in Framework’s
+reference card body.

@@ -36,14 +36,14 @@ async fn usb_task(mut usb: UsbDevice<'static, Driver<'static, USB>>) {
 }
 
 struct LineBuffer {
-    bytes: [u8; 128],
+    bytes: [u8; 256],
     length: usize,
 }
 
 impl LineBuffer {
     const fn new() -> Self {
         Self {
-            bytes: [0; 128],
+            bytes: [0; 256],
             length: 0,
         }
     }
@@ -65,12 +65,24 @@ impl Write for LineBuffer {
     }
 }
 
-fn format_reading(line: &mut LineBuffer, sequence: u32, reading: &Reading) -> fmt::Result {
+fn format_reading(
+    line: &mut LineBuffer,
+    sequence: u32,
+    valid_frames: u32,
+    checksum_errors: u32,
+    uart_errors: u32,
+    usb_write_errors: u32,
+    reading: &Reading,
+) -> fmt::Result {
     line.length = 0;
     write!(
         line,
-        "{{\"sequence\":{},\"tvoc_ug_m3\":{},\"hcho_ug_m3\":{},\"eco2_ppm\":{},\"temperature_c_x10\":{},\"humidity_percent_x10\":{}}}\r\n",
+        "{{\"sequence\":{},\"valid_frames\":{},\"checksum_errors\":{},\"uart_errors\":{},\"usb_write_errors\":{},\"tvoc_ug_m3\":{},\"hcho_ug_m3\":{},\"eco2_ppm\":{},\"temperature_c_x10\":{},\"humidity_percent_x10\":{}}}\r\n",
         sequence,
+        valid_frames,
+        checksum_errors,
+        uart_errors,
+        usb_write_errors,
         reading.tvoc_ug_m3,
         reading.hcho_ug_m3,
         reading.eco2_ppm,
@@ -118,10 +130,13 @@ async fn main(spawner: Spawner) {
     let mut parser = Parser::new();
     let mut line = LineBuffer::new();
     let mut sequence: u32 = 0;
+    let mut uart_errors: u32 = 0;
+    let mut usb_write_errors: u32 = 0;
     let mut byte = [0u8; 1];
 
     loop {
         if sensor_uart.read(&mut byte).await.is_err() {
+            uart_errors = uart_errors.wrapping_add(1);
             continue;
         }
 
@@ -130,13 +145,31 @@ async fn main(spawner: Spawner) {
         };
 
         sequence = sequence.wrapping_add(1);
-        if sender.dtr() && format_reading(&mut line, sequence, &reading).is_ok() {
+        if sender.dtr()
+            && format_reading(
+                &mut line,
+                sequence,
+                parser.valid_frames,
+                parser.invalid_frames,
+                uart_errors,
+                usb_write_errors,
+                &reading,
+            )
+            .is_ok()
+        {
             let packet_size = sender.max_packet_size() as usize;
+            if packet_size == 0 {
+                continue;
+            }
             for chunk in line.as_bytes().chunks(packet_size) {
-                let _ = sender.write_packet(chunk).await;
+                if sender.write_packet(chunk).await.is_err() {
+                    usb_write_errors = usb_write_errors.wrapping_add(1);
+                }
             }
             if line.as_bytes().len() % packet_size == 0 {
-                let _ = sender.write_packet(&[]).await;
+                if sender.write_packet(&[]).await.is_err() {
+                    usb_write_errors = usb_write_errors.wrapping_add(1);
+                }
             }
         }
     }

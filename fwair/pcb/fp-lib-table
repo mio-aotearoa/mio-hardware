@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "fwair")(type "KiCad")(uri "${KIPRJMOD}/fwair.pretty")(options "")(descr "fwair local footprints"))
+)

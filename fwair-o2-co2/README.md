@@ -85,6 +85,9 @@ channels while the card's analog interface is still being evaluated.
 | J2.3 | Pin 1, GP0 / UART0 TX | Yellow, module RX |
 | J2.4 | Pin 2, GP1 / UART0 RX | Green, module TX |
 
+The schematic and PCB nets follow the Pico 2 pins: `O2_TX` is UART0 TX on GP0
+(J2.3, module RX) and `O2_RX` is UART0 RX on GP1 (J2.4, module TX).
+
 Use the breakout's pull-ups for the initial I²C connection and verify address
 `0x64`. The TB200B UART uses 9600 baud, 8 data bits, no parity, and one stop
 bit. It starts in query/response mode. Verify command and frame format on the

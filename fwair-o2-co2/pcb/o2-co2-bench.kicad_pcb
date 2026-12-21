@@ -912,7 +912,7 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(roundrect_rratio 0.125)
-			(net "O2_RXD")
+			(net "O2_TX")
 			(uuid "af46e817-b81c-41f0-9d3c-0eb2f467bcfe")
 		)
 		(pad "2" thru_hole circle
@@ -921,7 +921,7 @@
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net "O2_TXD")
+			(net "O2_RX")
 			(uuid "115ff292-858d-42ce-acde-682bcd011f72")
 		)
 		(pad "3" thru_hole custom
@@ -1891,7 +1891,7 @@
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net "O2_RXD")
+			(net "O2_TX")
 			(uuid "8602805f-bf5a-4637-af4e-7a8049ce530e")
 		)
 		(pad "4" thru_hole circle
@@ -1900,7 +1900,7 @@
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net "O2_TXD")
+			(net "O2_RX")
 			(uuid "fe1fc173-c936-4c44-a08d-0b5a99f09253")
 		)
 		(embedded_fonts no)
@@ -2692,7 +2692,7 @@
 		(end 78 69.08)
 		(width 0.3)
 		(layer "F.Cu")
-		(net "O2_RXD")
+		(net "O2_TX")
 		(uuid "5ddd87fe-6b42-4935-9593-8449a2e2ac53")
 	)
 	(segment
@@ -2700,7 +2700,7 @@
 		(end 84.92 64)
 		(width 0.3)
 		(layer "F.Cu")
-		(net "O2_RXD")
+		(net "O2_TX")
 		(uuid "a5539599-9d2c-4115-af3e-1437e5c02a63")
 	)
 	(segment
@@ -2708,7 +2708,7 @@
 		(end 79.84 69.08)
 		(width 0.3)
 		(layer "F.Cu")
-		(net "O2_RXD")
+		(net "O2_TX")
 		(uuid "e6c4c66a-956c-4b6c-8cd8-5694fff19c75")
 	)
 	(segment
@@ -2716,7 +2716,7 @@
 		(end 78 71.62)
 		(width 0.3)
 		(layer "B.Cu")
-		(net "O2_TXD")
+		(net "O2_RX")
 		(uuid "5853137d-b9e9-4415-819c-d83c1d7ded8d")
 	)
 	(segment
@@ -2724,7 +2724,7 @@
 		(end 80.72 71.62)
 		(width 0.3)
 		(layer "B.Cu")
-		(net "O2_TXD")
+		(net "O2_RX")
 		(uuid "62bb0ac0-9663-4f26-8c96-2d164765b455")
 	)
 	(segment
@@ -2732,7 +2732,7 @@
 		(end 85.8 66.54)
 		(width 0.3)
 		(layer "B.Cu")
-		(net "O2_TXD")
+		(net "O2_RX")
 		(uuid "6b759750-a1e1-4dd7-8ac8-5dd383e7bbe4")
 	)
 	(segment

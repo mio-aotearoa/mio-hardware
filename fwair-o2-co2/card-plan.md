@@ -19,7 +19,7 @@ mounting bosses.
 | Interior (floor to lid underside) | X 1.5–28.5, Y 0–30.5, Z 1.5–5.3 |
 | PCB | X 2–28, Y 0–30, Z 3.05–3.85 |
 | Mounting holes H1, H2 | (3.7, 10.5), (26.3, 10.5), Ø2.2 |
-| USB-C plug P1 | centered X = 15, Y = 28–32 |
+| USB-C plug P1 | center (15.0, 28.0), 8.6 × 4.0 × 2.2 mm |
 
 Y = 0 is the exposed end (outside the laptop when inserted). Y = 32 is the
 USB-C plug end. F.Cu faces the lid (+Z).
@@ -71,8 +71,10 @@ Two 1.0 mm wide thermal-relief slots cut through the PCB at Y = 12.0–13.0
 traces. The sensor island keeps the two mounting holes and the vent.
 
 The lid has a vent grille centered at (15.0, 7.4) (KiCad 140.0, 149.6):
-3 columns × 4 rows of Ø1.4 mm holes at 2.0 mm pitch. The holes cover the
-STCC4 opening (Y = 4.4–6.4 rows) and the SHT40 opening (Y = 8.4–10.4 rows).
+3 columns × 4 rows of Ø1.4 mm holes at 2.0 mm pitch. The hole columns are at
+X = 13, 15, 17 and the rows are at Y = 4.4, 6.4, 8.4, 10.4. The first two rows
+cover the STCC4 opening (center Y = 6.2) and the last two cover the SHT40
+opening (center Y = 9.6).
 Leave the exposed end (Y = 0) open or slotted over X = 11–19 so room air can
 enter through the end face.
 

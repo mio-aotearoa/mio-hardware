@@ -58,7 +58,8 @@ top_parts = [
 ];
 
 // USB-C plug envelope at the insertion end (case frame).
-plug_ctr = [15.0, 30.0];
+// Same position as the P1 footprint on the fwair card (KiCad 140.0, 129.0).
+plug_ctr = [15.0, 28.0];
 plug_size = [8.6, 4.0, 2.2];
 plug_z0 = 1.315;
 
@@ -195,7 +196,7 @@ module o2_cable() {
 }
 
 // ---- Views ------------------------------------------------------------------
-print_part = ""; // [assembly, base, lid, lid_off]
+print_part = ""; // [assembly, base, lid]
 show_shell = true;
 
 module assembly() {

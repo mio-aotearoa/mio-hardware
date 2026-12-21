@@ -15,7 +15,11 @@ Use millimetres. Note the instrument and date.
 - [ ] Receptacle protrusion beyond the board or bracket
 - [ ] Mounting-ear hole diameter and centre spacing (photo estimate ~3.0 mm holes, ~16 mm spacing)
 - [ ] Flex width, thickness, exposed length, and minimum bend radius
-- [ ] Flex or press-connector pin count
+- [ ] Press-connector pin count, pitch, stacked height, orientation and mating connector
+- [ ] Unpowered continuity map from each flex pin to the five magnetic contacts and shield
+- [ ] Before removing the flex, photograph both sides, identify components on the flex and receptacle assembly, and measure the receptacle terminations and attachment geometry
+- [ ] If replacing the flex, compare a modified spare with an intact donor for voltage drop, temperature rise and attach/detach behavior
+- [ ] Resistance in both directions for any contact without direct continuity, with the donor disconnected
 - [ ] Whether the two chassis screws and two set screws are present
 
 ## MagSafe 3 cable plug
@@ -23,6 +27,8 @@ Use millimetres. Note the instrument and date.
 - [ ] Plug face width, height, and depth
 - [ ] Cable-head width behind the magnetic face
 - [ ] Clearance needed to attach and pull free
+- [ ] With a known-working MacBook, record the upstream USB-C PD contract and correlate it with magnetic-side voltage and sense captures on attach and detach
+- [ ] Record which voltages appear with the donor alone and under load, including detach behavior and current limit. Keep the prototype isolated from the Framework laptop during these measurements.
 
 ## Framework card and laptop
 
@@ -45,6 +51,7 @@ Print the Rev 0.3 parts from `design/magsafe_fit_check.scad`, then check:
 - [ ] Neighbouring card or chassis clearance with the cable attached
 - [ ] Dummy PCB 2.2 mm holes line up with the relocated bosses at `y = 17.1 mm`
 - [ ] Dummy PCB corner notches clear the shell latch ribs near the USB-C end
+- [ ] KiCad board profile seats against the Molex connector and the assembled plug reaches the laptop receptacle at full latch engagement
 - [ ] Charging PCB part heights fit the 1.45 mm space above the PCB
 
 If the real donor board is thicker than 3.3 mm, wider than 25.0 mm, or deeper than 12.0 mm, stop and revise the package before laying out a charging PCB. If the receptacle face is wider than 27 mm, it will not fit inside the stock cavity.

@@ -1,41 +1,47 @@
-# Power-path notes
+# MagSafe 3 power-path research
 
-This is a feasibility note, not a schematic. Do not wire the salvaged MagSafe board directly to the Framework USB-C plug.
+The card needs two interfaces. It must obtain power from the Apple cable through the donor assembly, then act as a USB-C Power Delivery (PD) source to the Framework laptop. The [KiCad interface prototype](../pcb/README.md) captures the laptop-side plug. Keep the donor and laptop power paths isolated until the charging circuit has been designed and verified.
 
-## Interfaces
+## Donor board and cable evidence
 
-Apple documents MagSafe 3 as a USB-C power adapter plus a USB-C-to-MagSafe 3 cable. The magnetic end is a different interface from USB-C.
+| Source | Finding | Implication for the card |
+| --- | --- | --- |
+| [Apple orderable parts](https://support.apple.com/en-gb/103935) and [iFixit DC-in board listing](https://www.ifixit.com/products/macbook-pro-14-a2442-a2779-a2918-a2992-and-16-a2485-a2780-a2991-magsafe-3-dc-in-board) | Apple identifies the 14-inch M3 Pro/Max assembly as 923-10116 (space black) or 923-10117 (silver). iFixit lists 821-03504 across several 14-inch and 16-inch models, including A2992. | Record the marking on the actual donor. The listings identify assemblies and compatible models. The flex contacts and mating connector still need to be identified. |
+| [Apple MagSafe 3 board replacement procedure](https://support.apple.com/en-gb/103913) | Apple uses two retaining screws, two set screws, and the unpowered MagSafe plug as an alignment aid. | Support the flange and set the final enclosure opening with the real plug seated. The flex should carry no pull-off load. |
+| [ChargerLAB cable teardown](https://www.chargerlab.com/quick-easy-latest-teardown-of-apple-usb-c-to-magsafe-3-cable-2-m) | The cable contains electronics at both the USB-C and magnetic ends. | Treat the cable as an active assembly and characterize startup and removal with the intended adapter. |
+| [Community continuity observation](https://www.reddit.com/r/apple/comments/qscu93) | A contributor reported that the outer magnetic contacts connect to the shell and contacts 2 and 4 appear paired. They proposed the center contact as sense/data. | Use the suggested contact grouping to guide continuity measurements. The report does not identify a flex pinout or establish that the center contact uses the legacy MagSafe 1-Wire protocol. |
+| [USB Charging analyzer trace](https://usbchargingblog.wordpress.com/2022/04/22/apple-140w-usb-c-pd-3-1-epr-power-adapter-part-1-how-it-charges-a-16-inch-macbook-pro-2021/) | With the A2452 adapter, the cable initially requested 5 V/100 mA on USB-C. With a working 2021 16-inch MacBook attached, requests moved to 20 V and then 28 V in EPR mode. A hard reset occurred on disconnect. | These are **upstream USB-C PD requests**. The magnetic contacts still need voltage, current-limit and timing measurements, including what the donor presents when attached without a MacBook. |
 
-Public reverse-engineering reports describe the MagSafe 3 magnetic connector as five contacts: outer grounds, two power contacts, and a centre sense / 1-Wire contact. Those reports also describe charger identification and LED control on that centre contact. Apple does not publish a pinout for board 821-03504 or its flex, so the salvaged board still needs continuity mapping before any pin is treated as VBUS, GND, or sense.
+## Donor flex options
 
-USB Power Delivery happens on the USB-C end of Apple's cable. A teardown-style PD trace of the 140 W adapter plus MagSafe 3 cable showed the cable acting as an active PD participant, not as a passive MagSafe-to-USB-C adapter.
+For the first prototype, keep one complete 821-03504 donor as a known-good reference. If its flex fits and the mating connector is available, use a breakout on the custom board. This preserves the factory joints and lets us measure the original assembly before changing it.
 
-On the Framework side, the official USB-C Expansion Card is a passive pass-through. The laptop expects a USB-C PD source on that plug. Framework's own card template uses 5.1 kΩ CC pull-downs, which is the sink/UFP pattern used by powered cards such as storage or HDMI. A charging card has to present as a source, not as that sink pattern.
-
-## Required conversion
+For the compact card, keep the original receptacle and mounting flange and replace the Apple flex with a short custom interconnect if that frees enough space or avoids an unavailable mating connector. First map every receptacle termination to the flex, including shield and sense. Inspect both sides for components and trace where they connect. If any circuitry sits on the portion to be removed, determine what it does before specifying a replacement. Confirm the attachment method and test a modified spare against the intact donor for contact resistance, voltage drop, temperature rise and attach/detach behavior. The enclosure and flange should carry plug forces.
 
 ```text
-Apple USB-C adapter
-        │ USB-PD
-Apple MagSafe 3 cable
-        │ MagSafe 3 contacts: power, ground, sense
-821-03504 DC-in board
-        │ flex pinout TBD
-input protection and MagSafe-side power handling
-        │
-USB-C PD source controller, CC as source
-        │
-Framework USB-C plug → laptop
+USB-C adapter → Apple MagSafe 3 cable → donor receptacle
+    → factory flex or verified custom interconnect
+    → input protection and power conversion
+    → USB-C PD source and plug → Framework laptop
 ```
 
-The Framework Laptop 13 can charge from any of its four expansion-card bays. Laptop 16 charging support is bay-dependent; confirm the intended bay on the target machine. Laptop 13 PD input is documented up to 20 V / 5 A. Laptop 16 can accept higher PD voltages through a USB-C card, but this MagSafe path should be designed around the voltage actually available after the Apple cable and the card's source stage, not around the laptop's maximum.
+## Laptop-side power source
 
-## Open electrical work
+The exact Framework model and bay set the target. Framework documents 20 V/5 A input on the four ports of the listed Intel Laptop 13 models and recommends 20 V for best performance. Its own 60 W adapter provides a baseline for a 20 V/3 A study. Check the chosen model's input capabilities before setting an output target. [Framework Laptop 13 USB port matrix](https://knowledgebase.frame.work/usb-port-definition-matrix-framework-laptop-13-HkHVUHaTge) · [Framework adapter guidance](https://knowledgebase.frame.work/what-kind-of-power-adapter-can-i-use-with-my-framework-laptop-HJGYHVqCd)
 
-- Read the actual donor-board revision and map every flex conductor with an unpowered continuity check.
-- Determine, by measurement, what the MagSafe cable presents on power and sense after attach, without assuming a fixed 5 V or 20 V rail.
-- Choose a PD source controller that can negotiate with the Framework laptop from that measured input.
-- Keep magnetic insertion loads on the enclosure, not on the flex or the custom PCB solder joints.
-- Recheck isolation, fusing, and thermal rise once the measured input voltage and current are known.
+The Molex 105444-0001 plug exposes CC on A5 and VCONN on B5. The PD source must handle attach, default 5 V, negotiated voltage changes, current limits, and VBUS discharge on detach. Check the controller's support for a captive plug and the intended CC/VCONN configuration. Keep the upstream MagSafe voltage off the laptop port until the downstream source controls VBUS. [Molex plug drawing](https://www.molex.com/content/dam/molex/molex-dot-com/products/automated/en-us/salesdrawingpdf/105/105444/1054440001_sd.pdf) · [ST source evaluation manual](https://www.st.com/resource/en/user_manual/um2208-getting-started-with-the-stevalisc003v1-stusb4710-evaluation-board-usb-pd-controller-with-onboard-dcdc-stmicroelectronics.pdf)
 
-Until the donor flex is mapped and the cable output is measured, the electrical design stays at this block level.
+| Reference | What to take from it |
+| --- | --- |
+| [ST STEVAL-ISC003V1](https://www.st.com/en/evaluation-tools/steval-isc003v1.html) | A single DC supply feeds a configurable 20 V/3 A USB-C source through a buck regulator. Use its VBUS monitoring, discharge and regulator-control arrangement as a reference. ST lists the evaluation board as not recommended for new designs. |
+| [TI TPS25751 datasheet](https://www.ti.com/lit/ds/symlink/tps25751.pdf) and [PMP41062](https://www.ti.com/tool/PMP41062/) | TI demonstrates a 20 V/5 A output using the TPS25751 and a separate bidirectional buck-boost stage. The design illustrates power-path control and sequencing in a battery application. Review source-mode configuration and converter behavior with the measured DC input before selecting this architecture. |
+
+A buck is viable only if the available loaded input stays high enough above the highest advertised output to cover dropout and input-path losses. A rail that can fall below a required output calls for buck-boost or a lower advertised power profile. At 60 W output, even 95% converter efficiency implies roughly 3.2 W of converter loss. Check thermals, the inductor and other component heights against the 1.45 mm overhead, and the complete power path before committing to 60 W in the current enclosure.
+
+## Required bench evidence
+
+1. Identify the donor revision and mating connector. Build an unpowered continuity map from all five magnetic contacts and shell to the flex.
+2. Correlate upstream PD messages with magnetic-side power and sense waveforms during attach, load and detach on a known-working MacBook. Record the same setup with the donor alone.
+3. Use that data to set the input range and fault ratings, choose a converter and PD controller, and establish a realistic output power target. Validate source attach, voltage transitions and disconnect with a PD sink tester or electronic load before connecting a Framework laptop.
+
+See the [measurement checklist](measurement-checklist.md) for the mechanical checks and measurements to record.

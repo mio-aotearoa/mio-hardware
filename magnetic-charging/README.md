@@ -8,4 +8,4 @@ Research and CAD for a Framework Laptop expansion card that accepts a MagSafe 3 
 - [Rev 0.3 package study from those estimates](research/package-rev-0.3.md)
 - [Power-path feasibility notes](research/power-path.md)
 - [Rev 0.3 fit-check CAD](design/README.md)
-- [PCB Rev 0.1 mechanical starter](pcb/README.md)
+- [KiCad Rev 0.2 schematic and PCB](pcb/README.md)

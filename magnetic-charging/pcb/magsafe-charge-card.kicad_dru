@@ -1,0 +1,8 @@
+(version 1)
+
+# The Molex straddle-mount profile leaves 0.11 mm nominal clearance at
+# the four outer ground lands. Confirm the routed-edge tolerance with the fab.
+(rule "Molex plug ground lands at routed profile"
+    (condition "A.Reference == 'P1' && A.Type == 'Pad' && (A.Pad_Number == 'A1' || A.Pad_Number == 'A12' || A.Pad_Number == 'B1' || A.Pad_Number == 'B12')")
+    (constraint edge_clearance (min 0.10mm))
+)

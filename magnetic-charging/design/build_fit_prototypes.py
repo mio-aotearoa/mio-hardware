@@ -67,8 +67,8 @@ def verify_mesh(mesh, expected_solids):
     return f"{len(vertices) // 3} triangles, {solids} watertight solids"
 
 
-def export_board(name, folder, reports, width, depth, thickness):
-    board = PROJECT / "pcb" / f"{name}.kicad_pcb"
+def export_board(board, folder, reports, width, depth, thickness):
+    name = board.stem
     schematic = board.with_suffix(".kicad_sch")
     stl = folder / f"{name}-fit-gauge.stl"
     run("kicad-cli", "pcb", "export", "stl", "--board-only", "-o", stl, board)
@@ -106,13 +106,14 @@ def build(output):
         verify_mesh(mesh, 1)
         shared_parts.append(mesh)
     checks = []
-    for label, candidate, name, depth in (
-        ("rigid-only", "rigid_tongue", "magsafe-rigid-tongue", "18.1"),
-        ("rigid-plus-flex", "flex_tail", "magsafe-charge-card", "16.4"),
+    for label, candidate, board_dir, name, depth in (
+        ("rigid-only", "rigid_tongue", "pcb-only", "magsafe-rigid-tongue", "18.1"),
+        ("rigid-plus-flex", "flex_tail", "pcb-and-flex", "magsafe-charge-card", "16.4"),
     ):
         folder = output / label
         folder.mkdir()
-        main_board = export_board(name, folder, reports, "26", depth, "0.8")
+        board = PROJECT / "pcb" / board_dir / f"{name}.kicad_pcb"
+        main_board = export_board(board, folder, reports, "26", depth, "0.8")
         plate_parts = [*shared_parts, move(main_board, 0, 20)]
         plate_boxes = []
         for part in plate_parts:
@@ -130,7 +131,8 @@ def build(output):
         )
         run("openscad", "-o", folder / "assembly.csg", folder / "assembly.scad")
     folder = output / "rigid-plus-flex"
-    export_board("magsafe-flex-tail", folder, reports, "14", "9", "0.2")
+    flex_board = PROJECT / "pcb" / "pcb-and-flex" / "magsafe-flex-tail.kicad_pcb"
+    export_board(flex_board, folder, reports, "14", "9", "0.2")
     shutil.copy2(DESIGN / "flex-paper-gauge.svg", folder)
     (reports / "geometry-check.txt").write_text("\n".join(checks) + "\n")
     (output / "README.md").write_text(

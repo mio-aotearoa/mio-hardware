@@ -1,6 +1,6 @@
 # MagSafe charge card PCB · Rev 0.3
 
-Open [magsafe-charge-card.kicad_pro](magsafe-charge-card.kicad_pro) in KiCad 10. The project contains the [editable schematic](magsafe-charge-card.kicad_sch), [two-layer PCB](magsafe-charge-card.kicad_pcb), [project-specific design rules](magsafe-charge-card.kicad_dru), and a [local footprint library](magsafe.pretty/). The schematic uses the standard KiCad Connector, Connector_Generic, and Mechanical symbol libraries.
+Open the project for either candidate in KiCad 10 using the links below. Both folders use the [shared footprint library](magsafe.pretty/) and the standard KiCad Connector, Connector_Generic, and Mechanical symbol libraries.
 
 This revision captures the laptop-side USB-C plug, J1 donor solder lands, and the two mounting holes. It is an unrouted interface prototype. Do not fabricate or energize it. The donor-side termination mapping, input protection, power conversion, and USB-C PD source depend on the [donor measurements](../research/measurement-checklist.md) and [power-path research](../research/power-path.md).
 
@@ -8,8 +8,8 @@ This revision captures the laptop-side USB-C plug, J1 donor solder lands, and th
 
 | Candidate | Editable design | What the board implements |
 | --- | --- | --- |
-| A · direct rigid tongue | [KiCad project](magsafe-rigid-tongue.kicad_pro) · [PCB](magsafe-rigid-tongue.kicad_pcb) · [schematic](magsafe-rigid-tongue.kicad_sch) | One rigid board with a 13.7 mm wide tongue extending 1.7 mm beyond the base board outline. J1 is centred at (13.0, 16.55) mm. It uses a generic six-land row to test access and alignment. The final version must place the lands at the measured donor terminals and clear the receptacle body. |
-| B · rigid board and flex tail | [Main-board project](magsafe-charge-card.kicad_pro) · [Flex project](magsafe-flex-tail.kicad_pro) · [Flex PCB](magsafe-flex-tail.kicad_pcb) · [Flex schematic](magsafe-flex-tail.kicad_sch) | The 14 × 9 mm flex coupon has two rows of six lands, 5 mm apart. Each pad routes one-to-one between rows on the front copper. The donor row is a sequence of solder points for a verified attachment, independent of the Apple termination spacing. |
+| [A · PCB only](pcb-only/) | [KiCad project](pcb-only/magsafe-rigid-tongue.kicad_pro) · [PCB](pcb-only/magsafe-rigid-tongue.kicad_pcb) · [schematic](pcb-only/magsafe-rigid-tongue.kicad_sch) | One rigid board with a 13.7 mm wide tongue extending 1.7 mm beyond the base board outline. J1 is centred at (13.0, 16.55) mm. It uses a generic six-land row to test access and alignment. The final version must place the lands at the measured donor terminals and clear the receptacle body. |
+| [B · PCB and flex](pcb-and-flex/) | [Main-board project](pcb-and-flex/magsafe-charge-card.kicad_pro) · [Flex project](pcb-and-flex/magsafe-flex-tail.kicad_pro) · [Flex PCB](pcb-and-flex/magsafe-flex-tail.kicad_pcb) · [Flex schematic](pcb-and-flex/magsafe-flex-tail.kicad_sch) | The 14 × 9 mm flex coupon has two rows of six lands, 5 mm apart. Each pad routes one-to-one between rows on the front copper. The donor row is a sequence of solder points for a verified attachment, independent of the Apple termination spacing. |
 
 The flex uses a 0.20 mm mechanical stack-up assumption, with no copper on the back layer. Its six routes are separate, including both raw-power and both return paths. Route widths are provisional fit-study values and carry no current rating. Specify copper thickness, coverlay openings, stiffeners if needed, bend limits, and solder access with the flex fabricator before release. Keep pad numbers aligned if doing a face-down lap joint at the main-board J1. The donor end needs a verified hand-solder or lap-joint geometry before it can replace the fixture leads.
 
@@ -51,11 +51,11 @@ The plug pin assignments follow the [Molex customer drawing](https://www.molex.c
 
 ## Verification
 
-From this directory, run with KiCad 10.0.9 and its standard symbol libraries configured.
+From `magnetic-charging/pcb`, run these commands with KiCad 10.0.9 and its standard symbol libraries configured.
 
 ```sh
-kicad-cli sch erc -o /tmp/magsafe-erc.rpt magsafe-charge-card.kicad_sch
-kicad-cli pcb drc --schematic-parity -o /tmp/magsafe-drc.rpt magsafe-charge-card.kicad_pcb
+kicad-cli sch erc -o /tmp/magsafe-erc.rpt pcb-and-flex/magsafe-charge-card.kicad_sch
+kicad-cli pcb drc --schematic-parity -o /tmp/magsafe-drc.rpt pcb-and-flex/magsafe-charge-card.kicad_pcb
 ```
 
 The two main boards report zero ERC errors, seven warnings for the single-ended CC and J1 labels, zero layout or library violations, zero schematic parity mismatches, and eight unrouted USB-C VBUS/GND connections. The flex coupon has zero ERC violations, DRC violations, unrouted connections, and schematic parity mismatches. Physical fit and electrical operation remain unverified. The local KiCad 3D model package could render the board but lacked the Molex plug model.

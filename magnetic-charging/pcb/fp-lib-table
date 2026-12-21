@@ -1,4 +1,0 @@
-(fp_lib_table
-	(version 7)
-	(lib (name "magsafe") (type "KiCad") (uri "${KIPRJMOD}/magsafe.pretty") (options "") (descr ""))
-)

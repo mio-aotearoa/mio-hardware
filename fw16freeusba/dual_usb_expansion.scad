@@ -8,8 +8,8 @@ $fn = 48;
 card_w = 30;
 card_d = 32;
 card_h = 6.8;
-wall = 1.2;
-floor = 0.8;
+wall = 1.5;         // Framework reference side wall
+floor = 1.5;        // Framework reference floor thickness
 face_wall = 0.8;    // outboard face plate at y = 0
 end_wall = 0.8;     // inboard wall at y = card_d
 lid_gap = 0.25;
@@ -36,7 +36,7 @@ usb_c_body_h = usb_c_h - 0.1;
 usb_a_body_x = usb_a_x + 0.3;
 usb_a_body_y = 0.4;
 usb_a_body_w = usb_a_w - 0.6;
-usb_a_body_d = 13.5;
+usb_a_body_d = 13.8; // Heling UB21F-B011-HLRG23-P listed length
 usb_a_body_z = port_center_z - usb_a_h / 2 + 0.05;
 usb_a_body_h = usb_a_h - 0.1;
 connector_clearance = 0.2;
@@ -198,13 +198,21 @@ module shell() {
         // FPC exits the side wall without crossing the rail or latch cuts.
         translate([card_w - wall - 0.1, fpc_exit_y, fpc_z - 0.15])
             cube([wall + 0.2, fpc_w, fpc_t + 0.3]);
+
+        // Floor pocket clears the low USB-A body, which sits below the floor
+        // top. The 0.69 mm bottom skin stays closed.
+        translate([usb_a_body_x - connector_clearance, face_wall,
+                   usb_a_body_z - connector_clearance])
+            cube([usb_a_body_w + 2 * connector_clearance,
+                  usb_a_body_y + usb_a_body_d + connector_clearance - face_wall,
+                  floor + 0.1 - (usb_a_body_z - connector_clearance)]);
     }
     // PCB standoff bosses at placeholder positions that clear the connectors.
     for (bx = [boss_x, card_w - boss_x])
         translate([bx, boss_y, 0])
             difference() {
                 cylinder(r = boss_r, h = pcb_z);
-                translate([0, 0, 0.4])
+                translate([0, 0, floor])
                     cylinder(r = 0.75, h = pcb_z);
             }
 }

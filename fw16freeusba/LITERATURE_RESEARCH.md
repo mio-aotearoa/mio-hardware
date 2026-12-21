@@ -1,6 +1,6 @@
 # Internet research: FW16 dual USB expansion card
 
-Research notes for recreating the concept in [the Framework Community thread](https://community.frame.work/t/type-c-free-type-a-2-0-dual-usb-expansion-card-concept/81437). Links were checked on 2026-12-20. Framework's own CAD and design repositories are the most useful starting points for fit and interface details; the forum post remains the source for this particular dual-port build.
+Research notes for recreating the concept in [the Framework Community thread](https://community.frame.work/t/type-c-free-type-a-2-0-dual-usb-expansion-card-concept/81437). Links were checked on 2026-12-21. Framework's own CAD and design repositories and connector manufacturer drawings are the most useful starting points for fit and interface details; the forum post remains the source for this particular dual-port build.
 
 ## Primary references
 
@@ -25,6 +25,10 @@ Research notes for recreating the concept in [the Framework Community thread](ht
 
 ### Components and electrical reference
 
+- [Amphenol 12402075E512A USB4 Gen3 USB-C receptacle](https://www.amphenol-cs.com/product/12402075e512a.html) and [customer drawing](https://cdn.amphenol-cs.com/media/wysiwyg/files/drawing/c12402075.pdf) — mid-mount receptacle, center height 0.47 mm, 24 pin, shell width 8.94 ± 0.20 mm, 0.8 mm PCB.
+- [GCT USB4155-03-C product page](https://gct.co/connector/usb4155) and [drawing](https://gct.co/files/drawings/usb4155.pdf) — USB 3.2 Gen 2 plug, body 15.50 ± 0.30 mm long, 8.25 ± 0.03 mm wide, 2.90 mm profile, edge mount.
+- [Heling UB21F-B011-HLRG23-P listing](https://www.lcsc.com/product-detail/C17702063.html) — USB 2.0 Type-A receptacle, recessed SMD, 13.8 mm listed length.
+- [Framework InputModules README](https://github.com/FrameworkComputer/InputModules/blob/main/README.md) — pogo pinout, 500 mA 5 V / 100 mA 3.3 V power limits, and BOARD_ID detection resistor table.
 - [Amphenol BergStak 0.50 mm self-alignment connector datasheet](https://cdn.amphenol-cs.com/media/wysiwyg/files/documentation/datasheet/boardwiretoboard/bwb_bergstak_0_50mm_self_alignment_btb.pdf) — Manufacturer datasheet covering the 50-position 10156000-051100LF receptacle and 10156001-051100LF header. Confirm footprint, mating height, orientation, and pin mapping against the specific cable assembly before designing a replacement cable.
 - [Mouser listing: 10156001-051100LF](https://www.mouser.com/ProductDetail/Amphenol-FCI/10156001-051100LF) — Distributor listing with datasheet and ECAD model access.
 - [Framework Expansion Card retrofit schematic template](https://github.com/FrameworkComputer/ExpansionCards/blob/main/Electrical/KiCad_templates/Expansion_Card_Retrofit/Expansion_Card_Retrofit.sch) — Reference KiCad schematic for Expansion Card USB-C retrofit wiring.
@@ -39,10 +43,12 @@ Research notes for recreating the concept in [the Framework Community thread](ht
 
 - The model now uses the official 30 × 32 × 6.8 mm nominal card envelope. Treat this as a starting envelope and compare the complete official OpenSCAD model before printing or machining.
 - The forum build's distinctive feature is the extra USB 2.0 data connection sourced from an unused Input Module interface. The USB-C path is separate, but the listed USB4155-03-C plug's published 10 Gbit/s rating does not substantiate a 40 Gbit/s USB4 path.
-- The supplied `dual_usb_expansion.scad` uses the official envelope and adapts the Framework rail/latch profile under its CC BY 4.0 license. It adds a fitting inset lid, standoff bosses at placeholder positions that clear the connectors, connector placeholders including the inboard host plug, PCB cutouts that clear the connector bodies, and port openings scaled from the side photo. The rail placement and latch-pin clearance, PCB layout, connector bodies, host-plug geometry, and FPC routing still need measurement and fit verification; it is not ready for fabrication.
+- The supplied `dual_usb_expansion.scad` uses the official envelope with 1.5 mm side walls and floor, and adapts the Framework rail/latch profile under its CC BY 4.0 license. It adds a fitting inset lid, standoff bosses at placeholder positions, connector placeholders, PCB cutouts and a floor pocket that clear the connector bodies, and port openings scaled from the side photo. The rail placement and latch-pin clearance, PCB layout, trimmed connector bodies, host-plug geometry, and FPC routing still need measurement and fit verification; it is not ready for fabrication.
+- The forum author says both female receptacles had their outer limbs trimmed with a Dremel, and the enclosure slides over the PCB with no fixtures, held only by the locking pin. The FPC exits through a Mid Plate vent and the Slot 1 locking-pin hole.
+- The external USB-C receptacle is USB4 Gen3 (40 Gbit/s), but the host plug is rated USB 3.2 Gen 2 (10 Gbit/s). The whole passive USB-C path is therefore limited to 10 Gbit/s unless a different host plug is validated.
 - The forum author notes that a custom Mid Plate Cable using the two BergStak connector part numbers is a cleaner path than routing FPC through the vent and locking-pin opening. Pinout, cable stack-up, flex limits, and mechanical clearances still need independent verification.
 - Treat USB-A as USB 2.0 only, as described in the post. Do not infer USB 3.x from the Type-A connector shape.
-- The complete build remains unverified: exact footprints, connector placement, Mid Plate cable mapping, flex construction, and the USB-C speed mismatch need resolution before fabrication.
+- The complete build remains unverified: trimmed connector footprints, connector placement, Mid Plate cable mapping, flex construction, schematic protection parts, and the USB-C speed mismatch need resolution before fabrication. The KiCad schematic is a connector-level concept only.
 
 ## Search terms for further investigation
 

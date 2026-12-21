@@ -10,15 +10,25 @@ fit check.
 | Feature | Value | Evidence |
 | --- | ---: | --- |
 | Expansion card envelope | 30 × 32 × 6.8 mm | [Framework parametric Expansion Card model](https://github.com/FrameworkComputer/ExpansionCards/blob/main/Mechanical/OpenSCAD/ExpansionCard.scad) |
+| Expansion card side wall and floor | 1.5 mm; PCB gap 0.5 mm; rail top 4.25 mm | `side_wall`, `pcb_gap`, and `rail_h` values in the Framework model above |
 | Standard expansion-card PCB envelope | 26 × 30 × 0.8 mm | `pcb` and `pcb_h` values in the Framework model above |
+| USB-C host plug `USB4155-03-C` | GCT USB 3.2 Gen 2 plug; body 15.50 ± 0.30 mm long, 8.25 ± 0.03 mm wide, 2.90 mm profile; edge mount; 0.8–1.0 mm PCB | [GCT USB4155 drawing](https://gct.co/files/drawings/usb4155.pdf) and [product page](https://gct.co/connector/usb4155) |
+| USB-C receptacle `12402075E512A` | Amphenol USB4 Gen3 receptacle; mid-mount, center height 0.47 mm, 24 pin, shell width 8.94 ± 0.20 mm, 0.8 mm PCB | [Amphenol product page](https://www.amphenol-cs.com/product/12402075e512a.html) and [drawing](https://cdn.amphenol-cs.com/media/wysiwyg/files/drawing/c12402075.pdf) |
+| USB-A receptacle `UB21F-B011-HLRG23-P` | Heling USB 2.0 receptacle; recessed SMD; length 13.8 mm | [LCSC C17702063](https://www.lcsc.com/product-detail/C17702063.html) |
 | Input Module pogo pattern | 2 × 4, 2.0 mm pitch; rows 3.5 mm apart; Ø1.5 mm pads | [Framework InputModules KiCad footprint](https://github.com/FrameworkComputer/InputModules/blob/main/Electrical/MicrocontrollerInputModule/InputModule.pretty/PogoPads_2x4_P2.0mm.kicad_mod) |
+| Input Module power | Up to 500 mA on 5 V and 100 mA on 3.3 V per module | [Framework InputModules README](https://github.com/FrameworkComputer/InputModules/blob/main/README.md) |
 | Flex connector | 8 positions, 0.5 mm pitch | Molex part 503480-0800 listed in the [original forum post](https://community.frame.work/t/type-c-free-type-a-2-0-dual-usb-expansion-card-concept/81437); verify exact mating/board footprint against the Molex drawing |
 
-GCT product data lists the forum's `USB4155-03-C` host plug as USB 3.2 Gen 2
-(10 Gbit/s). The forum post describes a 40 Gbit/s connector selection, so the
-part's capability and the post's speed claim do not currently agree. Do not
-claim USB4/40 Gbit/s for this recreation without resolving that mismatch and
-validating the complete path.
+Amphenol lists `12402075E512A` as USB4 Gen3 (40 Gbit/s) and GCT lists
+`USB4155-03-C` as USB 3.2 Gen 2 (10 Gbit/s). The forum author says both USB-C
+connectors were selected for 240 W and 40 Gbit/s ratings, but the published
+plug rating caps the passive USB-C path at 10 Gbit/s unless a different host
+plug is used. Do not claim USB4/40 Gbit/s for this recreation without changing
+and validating the host plug and the complete path.
+
+The forum author also says both female receptacles had their outer limbs
+trimmed with a Dremel to fit the card. The model's connector bodies are
+untrimmed placeholders, so the real trimmed shape and footprint are unknown.
 
 The official Input Module PCB maps the pogo footprint pads as follows: pad 1
 GND, 2 +5V, 3 USB_DN, 4 BOARD_ID, 5 USB_DP, 6 ~SLEEP, 7 GND, and 8 +3V3.
@@ -44,8 +54,10 @@ straight-edged 32 × 38 mm outline, a 9 mm neck, and a broad contact end as a
 shape study only; it has no copper, pads, stiffener definition, or connector
 footprint. These dimensions must not be used to order a flex circuit.
 
-The enclosure model retains Framework's overall 30 × 32 × 6.8 mm envelope and
-adapted rail/latch geometry. In `reference/fw16-fats1-side.jpeg`, the dual-card
+The enclosure model retains Framework's overall 30 × 32 × 6.8 mm envelope,
+1.5 mm side walls, 1.5 mm floor, and adapted rail/latch geometry. The closed
+face plate and inboard wall are 0.8 mm so a full 30 mm long PCB fits inside the
+cavity. In `reference/fw16-fats1-side.jpeg`, the dual-card
 face plate spans about 30 mm from its user-left edge to its right edge. Scaling
 the openings against that span gives a USB-C opening centre about 6.3 mm from the
 left edge (opening about 9.0 × 3.3 mm) and a USB-A opening centre about 20.5 mm
@@ -59,25 +71,38 @@ puts the PCB standoff bosses at x = 3.7 mm and 26.3 mm, y = 10.5 mm, but that
 position sits under the USB-A placeholder body and conflicts with it. The
 model therefore uses placeholder boss positions at x = 3.7 mm and 26.3 mm,
 y = 18 mm. These are not Framework reference positions and must be rechecked
-for the real board. The cavity leaves 0.2 mm end clearance and 0.8 mm side
+for the real board. The cavity leaves 0.2 mm end clearance and 0.5 mm side
 clearance around the 26 × 30 mm PCB placeholder. The placeholder connector
 bodies pass through the PCB plane, so the PCB has front-edge cutouts around the
 USB-C and USB-A bodies (0.2 mm clearance), an inboard notch around the host-plug
-body, and a round clearance hole at the lock-pin position. The illustrative
+body, and a round clearance hole at the lock-pin position. The low USB-A body
+sits in a pocket in the 1.5 mm floor; the pocket keeps a 0.69 mm bottom skin.
+The USB-A body length uses the 13.8 mm Heling listed value. The illustrative
 FPC ribbon starts under the PCB edge at the side-wall slot. With these changes,
 the placeholder shell, lid, PCB, connectors, host plug, and FPC have no volume
 overlap; the bosses and the FPC ribbon touch the PCB underside at z = 3.05 mm.
 The lid is an inset plate sized to the cavity with a 0.25 mm gap. `case.scad`
 provides shell/cover/PCB-only exports of that same case model.
 
+The forum author says the metal enclosure slides over the PCB with no fixtures
+and is locked only by the expansion-card locking pin. The model's two screw
+bosses are therefore extra placeholders, not features of the photographed
+build. The host plug placeholder is also shorter (8.5 mm body inside the card
+plus a 4.2 mm tongue) than the 15.5 mm `USB4155-03-C` body length; its mating
+depth still needs measurement.
+
 ## What the sources do not establish
 
-- The forum post gives no board files or dimensioned drawings.
+- The forum post gives no board, schematic, or CAD files and no trimmed-shell
+  dimensions.
 - The photos do not establish USB-C and USB-A connector center coordinates,
   FPC bend radius, pad orientation, cable copper routing, or the enclosure's
-  internal standoffs and retention details.
+  exact internal clearances.
 - The chosen FPC path needs to be measured on the target FW16 Mid Plate before
   fixing the tail length or connector orientation.
+- The KiCad schematic is a connector-level concept only. Its USB-C 1:1 pass-
+  through nets and its assumed FPC pin order are not verified against any
+  published design. Choke, ESD, fuse, and BOARD_ID values are TBD.
 - These files are not fabrication-ready. Confirm connector manufacturer
-  drawings, USB-C signal routing, board placement, clearances, and flex stackup
-  before ordering parts or boards.
+  drawings and trimmed-shell fit, USB-C signal routing, board placement,
+  clearances, and flex stackup before ordering parts or boards.

@@ -1,8 +1,8 @@
 # O2 and CO2 card: placement and fit plan (rev A)
 
-This is the card design for the Framework expansion card envelope. It
-replaces the bench carrier as the layout target. The card holds the RP2354A
-USB block, the STCC4 CO₂ sensor, the SHT40 compensation sensor, and the O₂
+This is the card design for the Framework expansion card envelope. The card
+holds the RP2354A USB block, the STCC4 CO₂ sensor, the SHT40 compensation
+sensor, and the O₂
 analog front-end. The bare ES1-O2 cell does not fit in the card; it sits in
 an external pod on a 4-wire cable. The numbers below come from
 [card-fit.scad](mechanical/card-fit.scad) and the source datasheets.
@@ -154,8 +154,6 @@ is 950 µA average and 4.2 mA maximum at 3.3 V. SHT40 average current is
   on a small passive carrier PCB. The pod adds no active parts and needs no
   extra supply pin.
 
-The O₂ pod can be replaced by the bench TB200B UART module for bring-up
-only. The card AFE is the product path.
 
 ## O2 cell fit: why the cell is outside the card
 
@@ -184,8 +182,6 @@ Options considered:
    and a 0.8 mm carrier. The 3.5 mm pins must be cut to about 0.7 mm, and the
    lid needs a 13 × 13 mm window. The vendor does not specify a cut-pin
    mount, and the inlet faces the laptop interior when inserted. Not chosen.
-3. **TB200B module.** 40 × 30 × 12 mm. Also does not fit the card. Stays a
-   bench bring-up module.
 
 ## Card BOM change from fwair Rev A
 

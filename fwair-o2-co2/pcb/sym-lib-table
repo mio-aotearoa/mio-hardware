@@ -1,2 +1,0 @@
-(sym_lib_table (version 7)
-(lib (name "O2CO2_Bench")(type "KiCad")(uri "${KIPRJMOD}/o2-co2-bench.kicad_sym")(options "")(descr "")))

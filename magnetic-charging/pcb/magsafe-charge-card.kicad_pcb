@@ -9,9 +9,9 @@
 	(paper "A4")
 	(title_block
 		(title "MagSafe Charge Card - interface prototype")
-		(rev "0.2")
-		(comment 1 "Rev 0.3 shell envelope with Molex USB-C routed edge profile.")
-		(comment 2 "USB-C interface prototype. Do not fabricate or energize.")
+		(rev "0.3")
+		(comment 1 "Matches the default Rev 0.4 extended fit-check shell.")
+		(comment 2 "Donor and USB-C interface prototype. Do not fabricate or energize.")
 	)
 	(layers
 		(0 "F.Cu" signal)
@@ -882,8 +882,8 @@
 		(uuid "7dbf2220-64bc-4bf0-9aaf-923f2a7efb01")
 	)
 	(gr_line
-		(start 2.0 14.6)
-		(end 24.0 14.6)
+		(start 6.4 12.6)
+		(end 19.6 12.6)
 		(stroke
 			(width 0.1)
 			(type dash)
@@ -892,8 +892,8 @@
 		(uuid "d9313cae-30dc-46ef-8e15-e4a5d2091977")
 	)
 	(gr_line
-		(start 24.0 14.6)
-		(end 24.0 16.1)
+		(start 19.6 12.6)
+		(end 19.6 16.1)
 		(stroke
 			(width 0.1)
 			(type dash)
@@ -902,8 +902,8 @@
 		(uuid "e7563297-66ec-4bf6-974c-39bab78b4c12")
 	)
 	(gr_line
-		(start 24.0 16.1)
-		(end 2.0 16.1)
+		(start 19.6 16.1)
+		(end 6.4 16.1)
 		(stroke
 			(width 0.1)
 			(type dash)
@@ -912,8 +912,8 @@
 		(uuid "13884ca3-5fd0-4b42-8f64-b038d743a060")
 	)
 	(gr_line
-		(start 2.0 16.1)
-		(end 2.0 14.6)
+		(start 6.4 16.1)
+		(end 6.4 12.6)
 		(stroke
 			(width 0.1)
 			(type dash)
@@ -1012,8 +1012,8 @@
 			)
 		)
 	)
-	(gr_text "DONOR BAY - KEEP CLEAR"
-		(at 13 15.4 0)
+	(gr_text "CUSTOM INTERCONNECT ENTRY"
+		(at 13 17.65 0)
 		(layer "Dwgs.User")
 		(uuid "8de296c6-32fd-41a1-9f74-c8560f9afc6f")
 		(effects
@@ -1045,8 +1045,8 @@
 			)
 		)
 	)
-	(gr_text "MAGSAFE REV 0.2"
-		(at 13 15.65 0)
+	(gr_text "MAGSAFE REV 0.3"
+		(at 13 4.45 0)
 		(layer "F.SilkS")
 		(uuid "11111111-1111-4111-8111-111111111111")
 		(effects
@@ -1056,8 +1056,8 @@
 			)
 		)
 	)
-	(gr_text "DONOR FLEX TBD"
-		(at 13 11.9 0)
+	(gr_text "CUSTOM DONOR"
+		(at 13 10.9 0)
 		(layer "F.SilkS")
 		(uuid "22222222-2222-4222-8222-222222222222")
 		(effects
@@ -1068,4 +1068,25 @@
 		)
 	)
 	(embedded_fonts no)
+	(footprint "magsafe:Donor_SolderLands_1x06_P2.20mm"
+		(at 13 14.2)
+		(uuid "35597fe0-8473-4682-9ea9-0e94b1b77e79")
+		(layer "F.Cu")
+		(descr "Six direct-solder entry lands for the custom MagSafe donor interconnect")
+		(tags "solder land wire flex MagSafe")
+		(property "Reference" "J1" (at 0 -2.32 0) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.15))) (uuid "c1d59613-f8bf-433a-b524-5abfdeea6865"))
+		(property "Value" "Custom donor interconnect" (at 0 2.1 0) (layer "F.Fab") (effects (font (size 0.8 0.8) (thickness 0.15))) (uuid "3d41bad9-dde8-4ae7-8559-057be7183595"))
+		(path "/f959a7e8-1e81-4fc3-bf03-fb9c15da2ab5")
+		(sheetname "/")
+		(sheetfile "magsafe-charge-card.kicad_sch")
+		(attr smd exclude_from_pos_files exclude_from_bom)
+		(fp_rect (start -6.55 -1.55) (end 6.55 1.55) (stroke (width 0.05) (type default)) (fill no) (layer "F.CrtYd") (uuid "44afeb1e-1c08-46d0-b8a5-ae2a4d158130"))
+		(fp_line (start -6.35 -1.55) (end -4.65 -1.55) (stroke (width 0.12) (type default)) (layer "F.SilkS") (uuid "424bb911-678e-44bf-9679-ffdbbe36d316"))
+		(pad "1" smd roundrect (at -5.5 0) (size 1.5 2.5) (layers "F.Cu" "F.Mask") (roundrect_rratio 0.2) (net "MAG_RETURN_1") (pinfunction "Pin_1") (pintype "passive") (uuid "3e7e433d-d77e-4b9c-b470-a20670a005fa"))
+		(pad "2" smd roundrect (at -3.3 0) (size 1.5 2.5) (layers "F.Cu" "F.Mask") (roundrect_rratio 0.2) (net "MAG_RAW_1") (pinfunction "Pin_2") (pintype "passive") (uuid "470af880-7d92-457e-8fd1-4fc11a01f47b"))
+		(pad "3" smd roundrect (at -1.1 0) (size 1.5 2.5) (layers "F.Cu" "F.Mask") (roundrect_rratio 0.2) (net "MAG_SENSE") (pinfunction "Pin_3") (pintype "passive") (uuid "3e6f1cab-45e5-4d3e-91ce-dafdf4462d0b"))
+		(pad "4" smd roundrect (at 1.1 0) (size 1.5 2.5) (layers "F.Cu" "F.Mask") (roundrect_rratio 0.2) (net "MAG_RAW_2") (pinfunction "Pin_4") (pintype "passive") (uuid "5e4e1a2e-f348-4a01-8f94-92946d32f3e7"))
+		(pad "5" smd roundrect (at 3.3 0) (size 1.5 2.5) (layers "F.Cu" "F.Mask") (roundrect_rratio 0.2) (net "MAG_RETURN_2") (pinfunction "Pin_5") (pintype "passive") (uuid "a2cf70ed-e2ad-41cd-86bb-918227cd778a"))
+		(pad "6" smd roundrect (at 5.5 0) (size 1.5 2.5) (layers "F.Cu" "F.Mask") (roundrect_rratio 0.2) (net "MAG_SHIELD") (pinfunction "Pin_6") (pintype "passive") (uuid "cf5d9c87-0f5b-449e-9cf9-a8bbc090c377"))
+	)
 )

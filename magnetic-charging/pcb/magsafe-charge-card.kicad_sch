@@ -6,8 +6,8 @@
 	(paper "A4")
 	(title_block
 		(title "MagSafe Charge Card - interface prototype")
-		(rev "0.2")
-		(comment 1 "USB-C plug and mechanical fit only. Do not fabricate or energize.")
+		(rev "0.3")
+		(comment 1 "Donor and USB-C interfaces only. Do not fabricate or energize.")
 	)
 	(lib_symbols
 		(symbol "Connector:USB_C_Plug"
@@ -899,6 +899,280 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "Connector_Generic:Conn_01x06"
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "J"
+				(at 0 7.62 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Conn_01x06"
+				(at 0 -10.16 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Generic connector, single row, 01x06, script generated (kicad-library-utils/schlib/autogen/connector/)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "connector"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "Connector*:*_1x??_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Conn_01x06_1_1"
+				(rectangle
+					(start -1.27 6.35)
+					(end 1.27 -8.89)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(rectangle
+					(start -1.27 5.207)
+					(end 0 4.953)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 2.667)
+					(end 0 2.413)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 0.127)
+					(end 0 -0.127)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -2.413)
+					(end 0 -2.667)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -4.953)
+					(end 0 -5.207)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -7.493)
+					(end 0 -7.747)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin passive line
+					(at -5.08 5.08 0)
+					(length 3.81)
+					(name "Pin_1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 2.54 0)
+					(length 3.81)
+					(name "Pin_2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 0 0)
+					(length 3.81)
+					(name "Pin_3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -2.54 0)
+					(length 3.81)
+					(name "Pin_4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -5.08 0)
+					(length 3.81)
+					(name "Pin_5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -7.62 0)
+					(length 3.81)
+					(name "Pin_6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Mechanical:MountingHole"
 			(pin_names
 				(offset 1.016)
@@ -1010,7 +1284,7 @@
 		)
 		(uuid "1d669f91-73f2-46eb-8334-c0b7a48630ad")
 	)
-	(text "Shield pads are assigned to GND for this interface study."
+	(text "J1 uses custom PCB pad numbers. Verify donor mapping."
 		(exclude_from_sim no)
 		(at 175.26 128.27 0)
 		(effects
@@ -1043,7 +1317,18 @@
 		)
 		(uuid "27806a0d-bf19-42b9-820f-9cbcb0eb54fa")
 	)
-	(text "A5 is CC. B5 is VCONN and is left open in this revision."
+	(text "Direct-solder donor interface"
+		(exclude_from_sim no)
+		(at 175.26 140.97 0)
+		(effects
+			(font
+				(size 1.6 1.6)
+			)
+			(justify left)
+		)
+		(uuid "50429370-e69c-44bd-90af-a31dfcff5ae3")
+	)
+	(text "USB-C P1 A5 is CC. B5 is VCONN and remains open."
 		(exclude_from_sim no)
 		(at 175.26 123.19 0)
 		(effects
@@ -1065,7 +1350,7 @@
 		)
 		(uuid "db2a3e01-82d7-4213-8f9a-ba0ca6b730ff")
 	)
-	(text "Map the donor flex and measure the MagSafe cable output."
+	(text "Map receptacle-side terminals and measure cable output."
 		(exclude_from_sim no)
 		(at 175.26 113.03 0)
 		(effects
@@ -1130,6 +1415,26 @@
 	)
 	(wire
 		(pts
+			(xy 196.85 161.29) (xy 217.17 161.29)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "08d0a93a-2f82-4a2a-9494-d26cbd261393")
+	)
+	(wire
+		(pts
+			(xy 196.85 156.21) (xy 217.17 156.21)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4fed5863-8cb9-4bf9-a332-5a131c156c0a")
+	)
+	(wire
+		(pts
 			(xy 102.87 129.54) (xy 102.87 135.89)
 		)
 		(stroke
@@ -1137,6 +1442,16 @@
 			(type default)
 		)
 		(uuid "5894309c-5a2e-4360-a870-822814ac8ddf")
+	)
+	(wire
+		(pts
+			(xy 196.85 151.13) (xy 217.17 151.13)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "647bdb8a-b4af-4096-8e1a-3b1768d87ab5")
 	)
 	(wire
 		(pts
@@ -1160,6 +1475,16 @@
 	)
 	(wire
 		(pts
+			(xy 196.85 153.67) (xy 217.17 153.67)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c8ae9ad1-5f98-42c6-bb8d-5080d2bf24a9")
+	)
+	(wire
+		(pts
 			(xy 110.49 129.54) (xy 110.49 135.89)
 		)
 		(stroke
@@ -1167,6 +1492,26 @@
 			(type default)
 		)
 		(uuid "ca9a304f-7086-477d-9568-09fd6ecf0e6f")
+	)
+	(wire
+		(pts
+			(xy 196.85 148.59) (xy 217.17 148.59)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "cb581646-5405-408f-8aa1-f7ccef1b1207")
+	)
+	(wire
+		(pts
+			(xy 196.85 158.75) (xy 217.17 158.75)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ceb3825f-a607-4ad1-8482-ca5bc4ffb5c9")
 	)
 	(global_label "CC"
 		(shape passive)
@@ -1212,6 +1557,28 @@
 			)
 		)
 	)
+	(global_label "MAG_RETURN_1"
+		(shape passive)
+		(at 196.85 148.59 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "5825ea1a-da70-46ca-abee-b2364830e064")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 196.85 148.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
 	(global_label "GND"
 		(shape passive)
 		(at 110.49 135.89 0)
@@ -1234,6 +1601,28 @@
 			)
 		)
 	)
+	(global_label "MAG_SENSE"
+		(shape passive)
+		(at 196.85 153.67 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "833af616-6343-40bd-a5e8-0ab8a84709bb")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 196.85 153.67 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
 	(global_label "GND"
 		(shape passive)
 		(at 102.87 135.89 0)
@@ -1246,6 +1635,94 @@
 		(uuid "8d4b77ff-126a-4ac0-8971-db8df03e8898")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 102.87 135.89 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "MAG_RAW_1"
+		(shape passive)
+		(at 196.85 151.13 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "9529e413-f7a7-4b60-a1a5-c02ab69dfa6c")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 196.85 151.13 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "MAG_RETURN_2"
+		(shape passive)
+		(at 196.85 158.75 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "ba852d3c-4826-4df6-8edc-a4131c18ee9e")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 196.85 158.75 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "MAG_SHIELD"
+		(shape passive)
+		(at 196.85 161.29 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "c8e1897b-5e2b-4d70-ac7a-f88e3b153a3a")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 196.85 161.29 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "MAG_RAW_2"
+		(shape passive)
+		(at 196.85 156.21 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "d4bebbdb-66e7-4866-8a8d-84da497b4264")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 196.85 156.21 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1536,6 +2013,95 @@
 			(project "magsafe-charge-card"
 				(path "/dc44471e-4167-4b6a-b399-cddd8cf059e3"
 					(reference "H2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Connector_Generic:Conn_01x06")
+		(at 222.25 153.67 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "f959a7e8-1e81-4fc3-bf03-fb9c15da2ab5")
+		(property "Reference" "J1"
+			(at 226.06 153.67 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "Custom donor interconnect"
+			(at 238.76 156.21 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "magsafe:Donor_SolderLands_1x06_P2.20mm"
+			(at 222.25 153.67 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 222.25 153.67 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 222.25 153.67 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "74f064d3-8152-40bf-a972-2ecd4f13226d")
+		)
+		(pin "2"
+			(uuid "8533a8ff-692e-4c77-9733-59e9b8b0d2f3")
+		)
+		(pin "3"
+			(uuid "404eea16-6048-4ceb-b5e0-4ef1cd21fd58")
+		)
+		(pin "4"
+			(uuid "812e4817-8939-4a2b-8b92-ff9c6dc1a527")
+		)
+		(pin "5"
+			(uuid "55cd54f2-7402-46cf-8256-938c414a9d7d")
+		)
+		(pin "6"
+			(uuid "cfe7af59-66ff-4fdf-954f-1fc136c6cfb8")
+		)
+		(instances
+			(project "magsafe-charge-card"
+				(path "/dc44471e-4167-4b6a-b399-cddd8cf059e3"
+					(reference "J1")
 					(unit 1)
 				)
 			)

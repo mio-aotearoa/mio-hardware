@@ -15,10 +15,10 @@ Use millimetres. Note the instrument and date.
 - [ ] Receptacle protrusion beyond the board or bracket
 - [ ] Mounting-ear hole diameter and centre spacing (photo estimate ~3.0 mm holes, ~16 mm spacing)
 - [ ] Flex width, thickness, exposed length, and minimum bend radius
-- [ ] Press-connector pin count, pitch, stacked height, orientation and mating connector
-- [ ] Unpowered continuity map from each flex pin to the five magnetic contacts and shield
+- [ ] Receptacle-side termination count, pitch, exposed solder area, and attachment method after flex removal
+- [ ] Unpowered continuity map before and after flex removal. Record each exposed termination against the five face contacts and shield.
 - [ ] Before removing the flex, photograph both sides, identify components on the flex and receptacle assembly, and measure the receptacle terminations and attachment geometry
-- [ ] If replacing the flex, compare a modified spare with an intact donor for voltage drop, temperature rise and attach/detach behavior
+- [ ] Compare the modified spare with an intact donor for voltage drop, temperature rise and attach/detach behavior
 - [ ] Resistance in both directions for any contact without direct continuity, with the donor disconnected
 - [ ] Whether the two chassis screws and two set screws are present
 
@@ -40,18 +40,19 @@ Use millimetres. Note the instrument and date.
 
 ## Fit-check print
 
-Print the Rev 0.3 parts from `design/magsafe_fit_check.scad`, then check:
+Print the default Rev 0.4 parts from `design/magsafe_fit_check.scad`, then check:
 
-- [ ] Base inserts, latches, and withdraws from the intended slot, also with the 1.0 mm front bezel on (printed card length 33.0 mm)
-- [ ] Dummy or real donor board drops into the 25.0 × 12.0 mm front bay and sits on the 0.25 mm seat
+- [ ] Base inserts, latches, and withdraws from the intended slot, with the 5.0 mm exposed extension and the 1.0 mm bezel (printed length 38.0 mm)
+- [ ] Dummy or real donor board drops into the 25.0 × 17.0 mm front bay and sits on the 0.25 mm seat
 - [ ] MagSafe plug can seat through the 20.0 × 5.2 mm trial opening
-- [ ] Donor-board holes line up with the 16.3 mm study spacing
+- [ ] Donor-board holes line up with the 13.25 mm spacing gauge or the alternate 16.3 mm gauge
 - [ ] Low-profile M2x4 wafer-head screws (head no more than 4.0 mm wide and 1.1 mm tall) fit the lid pockets and hold the donor board
-- [ ] Lid closes without crushing the flex; flex proxy passes 0.5 mm under the lid
+- [ ] Candidate A rigid tongue clears the donor body and reaches the exposed termination plane without bending the donor or PCB.
+- [ ] Candidate B lid closes over the custom tail, J1 solder joints, and strain relief. Check the installed bend radius.
 - [ ] Neighbouring card or chassis clearance with the cable attached
 - [ ] Dummy PCB 2.2 mm holes line up with the relocated bosses at `y = 17.1 mm`
 - [ ] Dummy PCB corner notches clear the shell latch ribs near the USB-C end
 - [ ] KiCad board profile seats against the Molex connector and the assembled plug reaches the laptop receptacle at full latch engagement
 - [ ] Charging PCB part heights fit the 1.45 mm space above the PCB
 
-If the real donor board is thicker than 3.3 mm, wider than 25.0 mm, or deeper than 12.0 mm, stop and revise the package before laying out a charging PCB. If the receptacle face is wider than 27 mm, it will not fit inside the stock cavity.
+If the actual donor exceeds the 25.0 × 17.0 × 3.3 mm study envelope or its flange differs from the gauge, update the model before finalizing the package. If the receptacle face is wider than 27 mm, it will not fit inside the stock cavity.

@@ -39,6 +39,27 @@ Rev 0.3 uses a labeled study envelope derived from these estimates. Calipers are
 | Receptacle face height | face | 48 px | not converted | Same-photo vertical scale is foreshortened. |
 | Pin-slot height | face | 18 px | not converted | Same vertical-scale problem. |
 
+## Direct-solder design remeasurement
+
+I remeasured the original 964 × 1280 images at the outer metal edges of the USB-C plug. The visible shell spans about **96 px in the top photo** and **72 px in the face photo**, giving independent approximate scales of 0.086 and 0.115 mm/px. These scales differ from the earlier annotated crops. The ranges below absorb edge-picking uncertainty and are approximate image projections. The reference and donor sit at different distances from the camera, so the ranges do not bound the true dimensions.
+
+| Feature | Approximate pixel span | Photo estimate |
+| --- | --- | --- |
+| Metal body width, top | 281–288 px | **24–25 mm** |
+| Receptacle face width, face | 222–228 px | **25–26 mm** |
+| Mounting-hole centres, top | 151–156 px | **13–13.5 mm** |
+| Mounting-hole diameter, top | 29–32 px | **2.5–2.8 mm** |
+| Full assembly projected depth, flange to rear metal edge, top | 191–201 px | **16–17 mm projected** |
+| Flex pair at the exit, top | 122–132 px | **10.5–11.5 mm** |
+| Five inner solder-like spots, centre-to-centre span, top | 100–105 px | **8.6–9.0 mm** |
+| Mean pitch of those five visible spots, top | 25–26 px | **about 2.2 mm** |
+| Outer solder-like spots, centre-to-centre span, top | 200–206 px | **17–18 mm** |
+| Magnetic pin-slot width, face | 115–120 px | **13–14 mm** |
+
+The top photo shows five bright spots between two darker features, with a larger bright spot outboard of each dark feature. Their electrical functions and the flex attachment under the housing remain unverified. The visible inner row is useful for planning probe access. It cannot establish a solder footprint or pin mapping. A straight-on photo after exposure of the flex terminations, with a ruler in the same plane, would resolve the attachment geometry.
+
+The newer measurement spans the full flange-to-metal silhouette. The earlier 10.4 mm value covers a shorter image segment. The 13–13.5 mm hole-spacing estimate also disagrees with the earlier 16.3 mm. Rev 0.4 uses the deeper 17 mm envelope and a 13.25 mm spacing gauge for a provisional fit check. Compare the gauge to the actual flange before setting the final bosses. The custom main-board J1 landings use independent pad numbering and spacing.
+
 ## What the photos show about the board
 
 - The receptacle face has five pins in one row.

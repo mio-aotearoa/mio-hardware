@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297">
+  <title>MagSafe Candidate B flex paper gauge</title>
+  <defs>
+    <g id="land-pair">
+      <rect x="-0.75" y="2.75" width="1.5" height="2.5"/>
+      <rect x="-0.75" y="7.75" width="1.5" height="2.5"/>
+    </g>
+  </defs>
+  <g fill="#000" font-family="sans-serif">
+    <text x="20" y="29" font-size="5">MagSafe Candidate B flex paper gauge</text>
+    <text x="20" y="40" font-size="3.25">Print at 100% and verify the scale bar before cutting the outline.</text>
+    <text x="48" y="58.7" font-size="3.25">Main PCB row</text>
+    <text x="48" y="63.7" font-size="3.25">Donor row</text>
+    <text x="30" y="83" font-size="3.25">20 mm scale bar</text>
+  </g>
+  <g fill="none" stroke="#000" stroke-width="0.15">
+    <rect x="30" y="53.5" width="14" height="9"/>
+    <g transform="translate(30 51.5)">
+      <use href="#land-pair" x="1.5"/>
+      <use href="#land-pair" x="3.7"/>
+      <use href="#land-pair" x="5.9"/>
+      <use href="#land-pair" x="8.1"/>
+      <use href="#land-pair" x="10.3"/>
+      <use href="#land-pair" x="12.5"/>
+    </g>
+    <path d="M30 75v4m0-2h20m0-2v4"/>
+  </g>
+</svg>

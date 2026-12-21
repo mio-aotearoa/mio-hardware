@@ -1,4 +1,4 @@
-// MagSafe Expansion Card fit-check, Rev 0.3
+// MagSafe Expansion Card fit-check, Rev 0.4
 // Printable mechanical study using Framework's 2021 OpenSCAD card shell.
 // Donor-board sizes below are photo-estimate study values, not caliper
 // measurements. Replace them after the measurement checklist is filled in.
@@ -20,16 +20,19 @@ use <framework_expansion_card_reference.scad>
 // base_print, lid_print, dummy_pcb_print, dummy_donor_print
 export_part = "assembly";
 explode_lid = 4.0;
+// assembly_candidate: flex_tail, rigid_tongue
+assembly_candidate = "flex_tail";
 
-// Photo-estimate study envelope. Body width ~24.8 mm, body depth >=10.4 mm.
-// 12.0 mm adds about 15% to the foreshortened depth. Thickness is still the
-// unofficial 3.3 mm receptacle figure. Face width ~28 mm would not fit in
-// the 27 mm cavity; that remains a caliper check.
+// Allow the full flange-to-rear photo projection while keeping the
+// laptop-side rails, plug and PCB datums. The exposed end grows forward.
 donor_board_width = 25.0;
-donor_board_depth = 12.0;
+donor_board_depth = 17.0;
 donor_board_thickness = 3.3;
-donor_hole_spacing = 16.3;
-donor_hole_d = 3.0;
+front_extension = 5.0;
+// Midpoints of the remeasured estimates. Use 16.3 for the earlier spacing
+// when printing a comparison gauge. Check the flange before using screws.
+donor_hole_spacing = 13.25;
+donor_hole_d = 2.7;
 // The donor proxy sits on a raised seat, so it stays centred in the cavity
 // and has 0.25 mm to the lid above.
 donor_seat_height = 0.25;
@@ -39,8 +42,13 @@ port_opening_width = 20.0;
 port_opening_height = 5.2;
 front_gap = 0.20;
 pcb_gap_after_donor = 0.40;
-flex_length = 8.0;
-flex_width = 8.0;
+interconnect_width = 14.0;  // Flex coupon outline width.
+interconnect_row_spacing = 5.0;
+interconnect_end_margin = 2.0;
+interconnect_proxy_thickness = 0.20;
+rigid_tongue_width = 13.7;
+rigid_tongue_trial_overlap = 1.3;
+j1_donor_edge_offset = 2.2;
 // Corner notches at the USB-C end clear the shell latch ribs.
 // The ribs reach 0.5 mm inward over about y = 27.0-30.5 mm.
 pcb_notch_depth = 0.8;
@@ -49,19 +57,19 @@ pcb_notch_y = 26.5;
 cavity_floor = side_wall;
 cavity_ceiling = base[2] - side_wall;
 cavity_height = cavity_ceiling - cavity_floor;
-donor_y = side_wall + front_gap;
+front_y = -front_extension;
+donor_y = front_y + side_wall + front_gap;
 pcb_y = donor_y + donor_board_depth + pcb_gap_after_donor;
 pcb_length = (base[1] - side_wall) - pcb_y;
+j1_card_y = pcb_y + j1_donor_edge_offset;
 pcb_x = (base[0] - pcb_width) / 2;
 donor_x = (base[0] - donor_board_width) / 2;
 donor_z = cavity_floor + donor_seat_height;
 // Stock Framework bosses at y=10.5 fall inside this donor bay.
 pcb_boss_y = pcb_y + 3.0;
 donor_hole_y = donor_y + 2.5;
-// Donor-board locating posts at the 16.3 mm study hole spacing. They fit
-// inside the 3.0 mm donor holes, with a pilot hole for a low-profile M2x4
-// wafer-head screw from above. The pilot leaves a 0.65 mm post wall and
-// stops 0.8 mm above the bottom face.
+// Provisional locating posts for the dummy donor. Caliper the flange
+// before settling the post spacing, hole dimensions, and fasteners.
 donor_post_d = donor_hole_d - 0.2;
 donor_pilot_d = 1.5;
 donor_pilot_bottom = 0.8;
@@ -112,10 +120,10 @@ module front_bezel() {
     // Extend slightly into the front wall to avoid a coplanar shared face.
     bd = bezel_depth + 0.1;
     difference() {
-        translate([base[0] / 2 - bw / 2, -bezel_depth,
+        translate([base[0] / 2 - bw / 2, front_y - bezel_depth,
                   base[2] / 2 - bh / 2])
             cube([bw, bd, bh]);
-        translate([base[0] / 2 - port_opening_width / 2, -bezel_depth - 0.1,
+        translate([base[0] / 2 - port_opening_width / 2, front_y - bezel_depth - 0.1,
                   base[2] / 2 - port_opening_height / 2])
             cube([port_opening_width, bd + 0.2, port_opening_height]);
     }
@@ -125,13 +133,18 @@ module fit_check_base() {
     difference() {
         union() {
             difference() {
-                expansion_card_base(open_end=false, make_printable=true, pcb_mount="");
+                union() {
+                    expansion_card_base(open_end=false, make_printable=true, pcb_mount="");
+                    if (front_extension > 0)
+                        translate([0, front_y, 0])
+                            cube([base[0], front_extension + 0.1, base[2]]);
+                }
 
-                translate([
-                    base[0] / 2,
-                    -0.2,
-                    base[2] / 2
-                ])
+                if (front_extension > 0)
+                    translate([side_wall, front_y + side_wall, cavity_floor])
+                        cube([base[0] - 2 * side_wall, front_extension + 0.1, base[2]]);
+
+                translate([base[0] / 2, front_y - 0.2, base[2] / 2])
                     oval_cutout(port_opening_width, port_opening_height, side_wall + 0.6);
             }
 
@@ -153,7 +166,12 @@ module fit_check_base() {
 
 module fit_check_lid() {
     difference() {
-        expansion_card_lid();
+        union() {
+            expansion_card_lid();
+            if (front_extension > 0)
+                translate([side_wall + 0.25, front_y + side_wall + 0.25, lid_underside])
+                    cube([base[0] - 2 * side_wall - 0.5, front_extension + 0.1, side_wall]);
+        }
         // Clearance pockets for the donor retaining screw heads.
         for (x = [base[0] / 2 - donor_hole_spacing / 2,
                   base[0] / 2 + donor_hole_spacing / 2])
@@ -195,9 +213,9 @@ module dummy_donor() {
                 rotate([90, 0, 0])
                     hull() {
                         translate([-(14.2 - 3.3) / 2, 0, 0])
-                            cylinder(d=3.3, h=donor_y + 1.4, $fn=40);
+                            cylinder(d=3.3, h=donor_y - front_y + 1.4, $fn=40);
                         translate([(14.2 - 3.3) / 2, 0, 0])
-                            cylinder(d=3.3, h=donor_y + 1.4, $fn=40);
+                            cylinder(d=3.3, h=donor_y - front_y + 1.4, $fn=40);
                     }
 
         }
@@ -208,21 +226,30 @@ module dummy_donor() {
     }
 }
 
-module flex_proxy() {
+module interconnect_proxy() {
+    // Coupon envelope with one pad row over the donor and the other at J1.
+    donor_row_y = j1_card_y - interconnect_row_spacing;
     hull() {
         translate([
-            base[0] / 2 - flex_width / 2,
-            donor_y + donor_board_depth - 0.3,
-            donor_z + donor_board_thickness - 0.20
+            base[0] / 2 - interconnect_width / 2,
+            donor_row_y - interconnect_end_margin,
+            donor_z + donor_board_thickness
         ])
-            cube([flex_width, 0.4, 0.20]);
+            cube([interconnect_width, interconnect_end_margin, interconnect_proxy_thickness]);
         translate([
-            base[0] / 2 - flex_width / 2,
-            donor_y + donor_board_depth + flex_length - 1.0,
+            base[0] / 2 - interconnect_width / 2,
+            j1_card_y,
             pcb_h + pcb_thickness
         ])
-            cube([flex_width, 1.0, 0.20]);
+            cube([interconnect_width, interconnect_end_margin, interconnect_proxy_thickness]);
     }
+}
+
+module rigid_tongue_proxy() {
+    donor_rear_y = donor_y + donor_board_depth;
+    tongue_y = donor_rear_y - rigid_tongue_trial_overlap;
+    translate([base[0] / 2 - rigid_tongue_width / 2, tongue_y, pcb_h])
+        cube([rigid_tongue_width, pcb_y - tongue_y + 0.1, pcb_thickness]);
 }
 
 module assembly() {
@@ -231,8 +258,18 @@ module assembly() {
         translate([0, 0, explode_lid])
             color([0.72, 0.75, 0.80, 0.80]) fit_check_lid();
         color([0.12, 0.48, 0.30]) dummy_pcb();
-        color([0.79, 0.43, 0.14, 0.85]) dummy_donor();
-        color([0.85, 0.72, 0.20]) flex_proxy();
+        if (assembly_candidate == "rigid_tongue") {
+            color([0.79, 0.43, 0.14, 0.35]) dummy_donor();
+            color([0.12, 0.48, 0.30]) rigid_tongue_proxy();
+            // Red shows the donor volume the rigid PCB needs to clear.
+            color([0.85, 0.15, 0.10]) intersection() {
+                rigid_tongue_proxy();
+                dummy_donor();
+            }
+        } else {
+            color([0.79, 0.43, 0.14, 0.85]) dummy_donor();
+            color([0.85, 0.72, 0.20]) interconnect_proxy();
+        }
     }
 }
 
@@ -241,7 +278,7 @@ module dummy_pcb_print() {
 }
 
 module dummy_donor_print() {
-    translate([-donor_x, 0.40, -donor_z]) dummy_donor();
+    translate([-donor_x, -front_y + 0.40, -donor_z]) dummy_donor();
 }
 
 module lid_print() {
@@ -255,14 +292,18 @@ module print_plate() {
     translate([36, 0, 0])
         lid_print();
 
-    translate([0, 38, 0])
+    translate([0, 38 + front_extension, 0])
         dummy_pcb_print();
 
-    translate([36, 42, 0])
+    translate([36, 42 + front_extension, 0])
         dummy_donor_print();
 }
 
-echo(str("Rev 0.3 donor ", donor_board_width, " x ", donor_board_depth, " x ", donor_board_thickness));
+echo(str("Rev 0.4 donor ", donor_board_width, " x ", donor_board_depth, " x ", donor_board_thickness));
+echo(str("Body length ", base[1] + front_extension,
+          ", with bezel ", base[1] + front_extension + bezel_depth));
+echo(str("J1 card y=", j1_card_y,
+          ", board overhead=", lid_underside - pcb_h - pcb_thickness));
 echo(str("PCB ", pcb_width, " x ", pcb_length, " starting at y=", pcb_y));
 echo(str("relocated bosses y=", pcb_boss_y));
 echo(str("donor posts at y=", donor_hole_y, " spacing=", donor_hole_spacing,
@@ -274,7 +315,8 @@ echo(str("lid screw pockets d=", screw_head_clearance_d,
 echo(str("PCB notches ", pcb_notch_depth, " x ",
           pcb_y + pcb_length - pcb_notch_y, " from y=", pcb_notch_y));
 echo(str("opening ", port_opening_width, " x ", port_opening_height));
-echo(str("bezel ", port_opening_width + bezel_margin * 2, " x ", port_opening_height + bezel_margin * 2));
+echo(str("bezel ", min(port_opening_width + bezel_margin * 2, base[0]), " x ",
+          min(port_opening_height + bezel_margin * 2, base[2])));
 
 if (export_part == "base")
     fit_check_base();

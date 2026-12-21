@@ -8,7 +8,7 @@ Establish the mechanical envelope and evidence needed to design a magnetic charg
 
 The supplied photos match a MacBook MagSafe 3 DC-in board. Earlier notes identified the likely replacement part as iFixit **821-03504**, used on 14-inch and 16-inch MacBook Pro models from 2021 through 2023, including A2992. iFixit's repair guides show the receptacle board detaching from the logic board by a press connector and being held to the chassis with two screws, plus two set screws. That is a useful load-path precedent: the magnetic receptacle needs a rigid enclosure mount, with its flex carrying signals rather than cable-pull loads. The board marking is still not readable, so confirm the revision on the actual part before using a pinout or ordering a replacement.
 
-The first keyboard photo has no reliable scale. Two later photos include a Framework USB-C card box with the card's USB-C plug visible, which gives a usable but imperfect scale. Photo estimates are recorded in [photo measurements](photo-measurements.md). They put board width in the mid-20 mm range and board-body depth at least about 10 mm, with the flex extending further. Those estimates are not caliper measurements. Rev 0.3 uses them only as a labeled study envelope; see [package Rev 0.3](package-rev-0.3.md).
+The first keyboard photo has no reliable scale. Two later photos include a Framework USB-C card box with the card's USB-C plug visible, which gives a usable but imperfect scale. Photo estimates are recorded in [photo measurements](photo-measurements.md). The remeasurement puts the metal body width near 25 mm and the full flange-to-rear projection near 16–17 mm. The [Rev 0.4 fit-check](../design/README.md#rev-04-fit-check) uses these as study dimensions pending calipers.
 
 ![User-provided photo of the suspected A2992 MagSafe 3 DC-in board](assets/a2992-magsafe-board-photo.png)
 
@@ -22,21 +22,21 @@ The Framework reference model gives a 30 × 32 × 6.8 mm shell, 1.5 mm walls, a 
 
 Rev 0.1 kept the reference shell and boss locations, shortened the custom PCB to **26 × 24 × 0.8 mm**, and reserved the first **6 mm** at the exposed end for the MagSafe board and bezel. That layout used an open front. A MagSafe receptacle needs a closed front wall, and Framework's reference shell uses a **1.5 mm** wall. With that wall in place, a 6 mm donor bay and a 24 mm PCB no longer both fit in the remaining internal length.
 
-Rev 0.2 closed the front wall and kept the unmeasured 26 × 6 mm donor proxy. Photo estimates then showed a deeper board, so Rev 0.3 is the current fit-check:
+Rev 0.2 closed the front wall and kept the unmeasured 26 × 6 mm donor proxy. Photo estimates then showed a deeper board, so the Rev 0.3 fit-check used the following study values:
 
 - Front wall: 1.5 mm, with a generous trial opening of **20.0 × 5.2 mm**.
 - Donor-board proxy: photo-estimate study envelope of **25.0 × 12.0 × 3.3 mm**.
 - Custom PCB: **26 × 16.4 × 0.8 mm**, with bosses moved to `y = 17.1 mm` because the stock `y = 10.5 mm` bosses collide with the deeper bay. The USB-C end has two **0.8 × 4.0 mm** corner notches to clear the shell latch ribs.
 - Cavity height under the reference lid: **3.8 mm**. The 3.3 mm donor proxy sits on a **0.25 mm seat** on the cavity floor, so it stays centred with 0.25 mm to the lid above. Only 1.45 mm sits above the PCB for components.
 
-These Rev 0.3 sizes are photo-derived study values, not caliper measurements. See [package Rev 0.3](package-rev-0.3.md). A receptacle face near the 28 mm photo estimate would be wider than the 27 mm cavity. The reference lid module is still marked incomplete in Framework's source.
+These Rev 0.3 sizes are photo-derived study values, not caliper measurements. See [package Rev 0.3](package-rev-0.3.md). A receptacle face near the 28 mm photo estimate would be wider than the 27 mm cavity. Rev 0.4 adds 5 mm at the exposed end to accommodate the full donor projection while preserving the laptop-side geometry and the 16.4 mm main-board depth. The reference lid module is still marked incomplete in Framework's source.
 
 Unofficial connector listings describe a MagSafe 3 receptacle around 14.2 mm wide and 3.3 mm tall, and a cable plug around 13.2 mm wide and 4.5 mm thick. Those figures are not used as controlling dimensions. They do show why height is the tight axis: a 3.3 mm receptacle already consumes most of the 3.8 mm cavity.
 
 ![Rev 0.3 fit-check layout, in millimetres](../design/magsafe_card_layout.svg)
 
 - [Parametric OpenSCAD assembly](../design/magsafe_card_concept.scad)
-- [Rev 0.3 printable fit-check](../design/magsafe_fit_check.scad)
+- [Rev 0.4 printable fit-check](../design/magsafe_fit_check.scad)
 - [Design notes and assumptions](../design/README.md)
 - [Measurement checklist](measurement-checklist.md)
 - [Photo measurements](photo-measurements.md)
@@ -53,8 +53,8 @@ Apple USB-C adapter ── USB-PD ── Apple MagSafe 3 cable
                                       │
                                 MagSafe contacts
                                       │
-                          821-03504 DC-in board
-                                      │ flex: pinout TBD
+                          Apple MagSafe receptacle and flange
+                                      │ custom direct-solder interconnect
                  protection / input conversion / USB-PD source
                                       │
                        Framework USB-C plug → laptop
@@ -71,9 +71,9 @@ Apple USB-C adapter ── USB-PD ── Apple MagSafe 3 cable
  outside   ┌── [MagSafe receptacle] ──┐
            │   rigid capture bracket  │  front face / replaceable bezel
            ├──────────────────────────┤
-           │ original board + flex ──┼──┐
+           │ receptacle + custom flex ┼──┐
            │                          │  │
-           │ custom PCB: input stage, │  │ flex connector
+           │ custom PCB: input stage, │  │ J1 solder lands
            │ protection, USB-C PD     │◄─┘
            └───────────────┬──────────┘
                            └── USB-C plug → Framework laptop port
@@ -89,7 +89,7 @@ Apple USB-C adapter ── USB-PD ── Apple MagSafe 3 cable
                      ↓ close over
    ┌──────────────────────────────────────────────┐
    │ A2992 receptacle board, captured at bezel    │
-   │ short supported flex (no sharp fold)         │
+   │ short supported custom flex                │
    │ custom PCB seated on base standoffs          │
    │ USB-C plug fixed to PCB/base datum           │
    └──────────────────────────────────────────────┘
@@ -101,7 +101,7 @@ Apple USB-C adapter ── USB-PD ── Apple MagSafe 3 cable
 ```text
  exposed end                                             laptop end
  ┌───────────────────────────────────────────────────────────────┐
- │ [MagSafe flex connector] [input/protection] [PD source stage] │
+ │ [J1 donor solder lands] [input/protection] [PD source stage] │
  │  keepout for magnet/steel       thermal area     [USB-C plug] │
  └───────────────────────────────────────────────────────────────┘
           board outline and zones are conceptual, not dimensioned
@@ -165,7 +165,7 @@ For early PCB layout, use the reference-model PCB footprint and placement as sta
 
 ## Design implications for a magnetic charging card
 
-1. Keep the proposed custom PCB within 26 × 16.4 × 0.8 mm for the Rev 0.3 photo-estimate package; the 26 × 30 × 0.8 mm reference PCB uses the same width and thickness but leaves no front-bay allowance for the MagSafe board. Add corner notches at the USB-C end for the shell latch ribs, and use 2.2 mm mounting holes on the relocated bosses. Plan for no more than 1.45 mm of component height above the PCB.
+1. Use the 26 × 16.4 × 0.8 mm main-board envelope in the Rev 0.4 extended shell. Candidate A adds a donor-side tongue to study direct soldering. The stock 26 × 30 × 0.8 mm PCB spans the donor bay. Add corner notches at the USB-C end for the shell latch ribs, and use 2.2 mm mounting holes on the relocated bosses. Plan for no more than 1.45 mm of component height above the PCB.
 2. Reserve mechanical space for the USB-C plug, rails, latch and shell. The nominal PCB rectangle is not the card's usable internal volume.
 3. Treat component-height clearance as unconfirmed. The `pcb_h` value locates the PCB in the model; it does not certify clearance for the charging coil, magnets, shielding, or components.
 4. Validate the final assembly in CAD against the official model, then check insertion, retention, neighboring-card clearance, and removal on the intended laptop generation.
@@ -176,9 +176,9 @@ For early PCB layout, use the reference-model PCB footprint and placement as sta
 - Confirm whether the design targets Framework Laptop 13, 16, 12, or another product. Expansion cards interchange across Laptop 13 and 16, but Framework has stated that neighbouring-slot spacing differs by product, so MagSafe cable-head clearance still has to be checked on the target chassis.
 - Official mechanical files were rechecked on 19 December 2026. `Mechanical/OpenSCAD/ExpansionCard.scad` still matches the local reference copy and was last committed on 17 May 2021. Printable and retrofit 2D drawings are now recorded above.
 - Measure an original card, the donor board, the MagSafe plug, and the target laptop slot with calipers. Use the [measurement checklist](measurement-checklist.md).
-- Print the Rev 0.3 fit-check enclosure before committing to the charging PCB or magnets.
+- Print the [Rev 0.4 candidate fit plates](../design/README.md#build-both-prototypes) before committing to the charging PCB or magnets.
 - Measure the available internal volume and component clearances in the target design; use a component keepout drawing rather than inferring it from the outside envelope.
-- Map the donor-board flex and measure MagSafe cable output before drawing a charging schematic.
+- Map the exposed donor terminals and measure the MagSafe cable output before designing the charging circuit.
 
 ## References
 

@@ -12,8 +12,9 @@ The [firmware project](../firmware/21voc-rp2354a/README.md) is a Rust
 (edition 2024) Embassy firmware that implements a UART receiver at 9600 8N1,
 searches for `0x2C`, validates the 12-byte additive checksum, decodes the five
 16-bit fields, and emits JSON lines over USB CDC. It uses `memory.x` with
-2 MiB flash and the RP2354A image definition for the stacked flash, so no
-external boot loader is needed. Parser unit tests run on the host.
+2 MiB flash; `memory.x` also places the `embassy-rp` image definition after
+the vector table in the first 4 KiB of flash, where the RP2354A boot ROM finds
+it, so no external boot loader is needed. Parser unit tests run on the host.
 
 The bench board parts and current JLCPCB stock are listed in the
 [BOM](bom.md).

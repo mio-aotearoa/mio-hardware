@@ -25,8 +25,9 @@ The build uses `embassy-rp` 0.10 for the RP2350-family peripherals, `embassy-usb
 0.6 for the CDC ACM class, and `cortex-m-rt` for the RP2354A image. The two
 embassy crates must stay version-matched (`embassy-usb` 0.6 uses
 `embassy-usb-driver` 0.2, as required by `embassy-rp` 0.10). `memory.x` gives
-the RP2354A 2 MiB of flash and 512 KiB of RAM; the image definition for the
-RP2354A's stacked flash is emitted by `embassy-rp`, so no external boot loader
+the RP2354A 2 MiB of flash and 512 KiB of RAM, and places the `embassy-rp`
+image definition in `.start_block` right after the vector table in the first
+4 KiB of flash, where the RP2354A boot ROM finds it. No external boot loader
 is needed.
 
 The output is the ELF file:

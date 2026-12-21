@@ -35,7 +35,7 @@ can incur a per-part-type loading fee on economic PCBA assembly.
 | 27 Ω ±1% | 0402 | UNI-ROYAL 0402WGF270JTCE | C25100 | Extended | 336,931 | 0.0012 | USB D+/D− series (×2) |
 | 33 Ω ±1% | 0402 | UNI-ROYAL 0402WGF330JTCE | C25105 | Basic | 148,028 | 0.0009 | VREG_AVDD filter |
 | 5.1 kΩ ±1% | 0402 | UNI-ROYAL 0402WGF5101TCE | C25905 | Basic | 9,091,690 | 0.0008 | USB-C CC1/CC2 pull-downs (×2) |
-| 1 kΩ ±1% | 0402 | UNI-ROYAL 0402WGF1001TCE | C11702 | Basic | 21,303,543 | 0.0010 | BOOTSEL and LED resistors |
+| 1 kΩ ±1% | 0402 | UNI-ROYAL 0402WGF1001TCE | C11702 | Basic | 21,303,543 | 0.0010 | BOOTSEL, LED, and crystal XOUT series resistors (×3) |
 
 ## Notes
 
@@ -45,8 +45,9 @@ can incur a per-part-type loading fee on economic PCBA assembly.
   left-edge through-hole pins at 2.0 mm pitch (VCC, TXD, RXD, GND) and top/bottom
   edge pads at 2.54 mm pitch; J2 is only a bench wiring header, not a mating
   module footprint.
-- Crystal load capacitors follow the RP2350 hardware design guide's 12 MHz
-  crystal circuit (ABM8-272-T3, 10 pF load, 15 pF capacitors).
+- Crystal load capacitors and the 1 kΩ XOUT series resistor follow the RP2350
+  hardware design guide's 12 MHz crystal circuit (ABM8-272-T3, 10 pF load,
+  15 pF capacitors, series resistor on XOUT).
 - U2 is a second-source AP2112K-3.3. The Diodes original (C51118) is out of
   stock at JLCPCB, so the board should be laid out for the common SOT-23-5
   pinout. 600 mA is the LDO limit; verify the RP2354A plus sensor budget before

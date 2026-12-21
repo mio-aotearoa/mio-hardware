@@ -1,0 +1,816 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "96f908b2-5e16-5f05-877b-d6f65a7083ea")
+	(paper "A4")
+	(title_block
+		(title "FW16 Free USB-A Dual Expansion Card - Flex Cable Concept")
+		(date "2026-12-21")
+		(rev "0.1-concept")
+		(comment 1 "NOT VERIFIED FOR FABRICATION - shape study only")
+	)
+	(lib_symbols
+		(symbol "Connector:FPC_Pads_8"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0.254)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "J"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "FPC_Pads_8"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "concept placeholder; footprint TBD"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "FPC_Pads_8_0_1"
+				(rectangle
+					(start -15.24 -11.43)
+					(end 0 11.43)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+			)
+			(symbol "FPC_Pads_8_1_1"
+				(pin passive line
+					(at 0 8.89 180)
+					(length 2.54)
+					(name "POGO_1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 6.35 180)
+					(length 2.54)
+					(name "POGO_2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 3.81 180)
+					(length 2.54)
+					(name "POGO_3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 1.27 180)
+					(length 2.54)
+					(name "POGO_4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -1.27 180)
+					(length 2.54)
+					(name "POGO_5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 180)
+					(length 2.54)
+					(name "POGO_6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -6.35 180)
+					(length 2.54)
+					(name "POGO_7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -8.89 180)
+					(length 2.54)
+					(name "POGO_8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+	)
+	(symbol
+		(lib_id "Connector:FPC_Pads_8")
+		(at 60.96 101.6 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "ae03d68f-0317-58b0-83d7-c588afdf3929")
+		(property "Reference" "J5"
+			(at 44.45 99.05999999999999 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "Mid Plate end (8 pads)"
+			(at 44.45 99.05999999999999 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 44.45 99.05999999999999 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 44.45 99.05999999999999 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "concept placeholder; flex land geometry TBD"
+			(at 44.45 99.05999999999999 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "f99f51c1-2bdc-5d0e-81c0-8bd9434e684d")
+		)
+		(pin "2"
+			(uuid "41887d91-ba02-5c10-8371-b60b111eefcd")
+		)
+		(pin "3"
+			(uuid "fe57f6d4-b68d-590b-bf55-571a754e911f")
+		)
+		(pin "4"
+			(uuid "9127b1ad-ca9e-51c9-b413-d9f8310d70a1")
+		)
+		(pin "5"
+			(uuid "b20eb957-7873-5626-8982-5bfaa0cc62cf")
+		)
+		(pin "6"
+			(uuid "ce011a68-e9e1-5e40-8217-74f0580f015a")
+		)
+		(pin "7"
+			(uuid "fada5a74-3c1b-5ea3-a4b5-a85eff2611e3")
+		)
+		(pin "8"
+			(uuid "8d9fd833-455b-538e-952b-69ad1905081e")
+		)
+		(instances
+			(project "flex_pcb"
+				(path "/96f908b2-5e16-5f05-877b-d6f65a7083ea"
+					(reference "J5")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Connector:FPC_Pads_8")
+		(at 162.56 101.6 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "4a437933-936b-5b2a-99c8-95b39f101761")
+		(property "Reference" "J6"
+			(at 146.05 99.05999999999999 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "Card connector end (8 pads)"
+			(at 146.05 99.05999999999999 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 146.05 99.05999999999999 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 146.05 99.05999999999999 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "concept placeholder; flex land geometry TBD"
+			(at 146.05 99.05999999999999 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "b59408f4-39fa-51aa-b417-cbd79ca96b3f")
+		)
+		(pin "2"
+			(uuid "19cea536-6750-525d-b5b4-f03f8c31f827")
+		)
+		(pin "3"
+			(uuid "a68a1007-1252-5f47-ba14-2e6e210fa84a")
+		)
+		(pin "4"
+			(uuid "46e829d5-9622-50bf-b7be-26831200d9c4")
+		)
+		(pin "5"
+			(uuid "edbd4fed-b1b4-51fc-9289-58140a75c8ea")
+		)
+		(pin "6"
+			(uuid "dcb28922-cbcb-5cff-a7d2-9f25f4104cd8")
+		)
+		(pin "7"
+			(uuid "dd5d8fcd-bbdb-57c8-aa41-ddbd0d24924f")
+		)
+		(pin "8"
+			(uuid "8efd10d4-5d1a-5650-a2fc-50efd5277343")
+		)
+		(instances
+			(project "flex_pcb"
+				(path "/96f908b2-5e16-5f05-877b-d6f65a7083ea"
+					(reference "J6")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 60.96 92.71) (xy 64.77 92.71)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5e016a66-4967-56bc-bc94-2c681146264b")
+	)
+	(wire
+		(pts
+			(xy 162.56 92.71) (xy 166.37 92.71)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fcf5f9b8-9a26-5e84-ba8b-4f2834406936")
+	)
+	(wire
+		(pts
+			(xy 60.96 95.25) (xy 64.77 95.25)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "aade459f-31ff-579c-a24d-359b93d19b79")
+	)
+	(wire
+		(pts
+			(xy 162.56 95.25) (xy 166.37 95.25)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "318bd423-55fd-5bab-9687-67ca9a584433")
+	)
+	(wire
+		(pts
+			(xy 60.96 97.78999999999999) (xy 64.77 97.78999999999999)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2f3c2dd1-d9a5-526e-9562-7d73b46b27eb")
+	)
+	(wire
+		(pts
+			(xy 162.56 97.78999999999999) (xy 166.37 97.78999999999999)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fba76a50-0aef-5b4d-9a45-7ec88737841c")
+	)
+	(wire
+		(pts
+			(xy 60.96 100.33) (xy 64.77 100.33)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "cd45b5b3-e0c5-53cb-aa08-2d7efe28cfca")
+	)
+	(wire
+		(pts
+			(xy 162.56 100.33) (xy 166.37 100.33)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "58e8b3b6-94ce-57df-9e9e-cc83e49a5d78")
+	)
+	(wire
+		(pts
+			(xy 60.96 102.86999999999999) (xy 64.77 102.86999999999999)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5227ff97-3757-5322-ae71-06c00ae4207e")
+	)
+	(wire
+		(pts
+			(xy 162.56 102.86999999999999) (xy 166.37 102.86999999999999)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b704bc09-9764-515b-a7e9-38453f24190d")
+	)
+	(wire
+		(pts
+			(xy 60.96 105.41) (xy 64.77 105.41)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "430175df-7f0e-5641-9a2b-dc97aaf81207")
+	)
+	(wire
+		(pts
+			(xy 162.56 105.41) (xy 166.37 105.41)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f1d41bc1-d996-5b4e-b9ad-e126ff625442")
+	)
+	(wire
+		(pts
+			(xy 60.96 107.94999999999999) (xy 64.77 107.94999999999999)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5bbd3dd0-efe5-5a38-be78-7ae10a915f9d")
+	)
+	(wire
+		(pts
+			(xy 162.56 107.94999999999999) (xy 166.37 107.94999999999999)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "807a9740-59da-552a-943e-dc7c351f1085")
+	)
+	(wire
+		(pts
+			(xy 60.96 110.49) (xy 64.77 110.49)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f63a706b-bac3-5e87-a46a-08846331147b")
+	)
+	(wire
+		(pts
+			(xy 162.56 110.49) (xy 166.37 110.49)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c569b426-49d6-5781-9604-e80bed7b6a84")
+	)
+	(label "FPC_1"
+		(at 64.77 92.71 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "f496fb76-efbd-5c0b-9c9b-c4386ef8e4a7")
+	)
+	(label "FPC_1"
+		(at 166.37 92.71 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "bdb7146a-7228-5ada-a7a5-9ff82edd3b81")
+	)
+	(label "FPC_2"
+		(at 64.77 95.25 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "5f53b7ae-26b6-5ed2-aa2a-9ae1a98cc25d")
+	)
+	(label "FPC_2"
+		(at 166.37 95.25 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "e6a05cf3-8953-59a9-9a47-4d57c28732f1")
+	)
+	(label "FPC_3"
+		(at 64.77 97.78999999999999 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "cda3e109-5a3d-5c52-b5d2-b30bfe114b9f")
+	)
+	(label "FPC_3"
+		(at 166.37 97.78999999999999 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "c11d98de-6fd5-5ead-ad8a-a4f1465fd8dc")
+	)
+	(label "FPC_4"
+		(at 64.77 100.33 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "7792e06c-576f-5346-9938-4dc6e1d77f53")
+	)
+	(label "FPC_4"
+		(at 166.37 100.33 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "57add9f5-f109-57b8-b35b-cdee7a552c44")
+	)
+	(label "FPC_5"
+		(at 64.77 102.86999999999999 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "6c755d12-a319-55b4-80d6-250d9d96456a")
+	)
+	(label "FPC_5"
+		(at 166.37 102.86999999999999 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "7da868f9-b4b8-50b7-8560-a3aa598e3ccc")
+	)
+	(label "FPC_6"
+		(at 64.77 105.41 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "761085dc-ce57-5d76-9ff2-396f3d04afca")
+	)
+	(label "FPC_6"
+		(at 166.37 105.41 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "06e88a32-3142-5a5d-b1b5-cd42b9ed2c04")
+	)
+	(label "FPC_7"
+		(at 64.77 107.94999999999999 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "45cfe507-6621-5e65-94d3-05fd5076b12b")
+	)
+	(label "FPC_7"
+		(at 166.37 107.94999999999999 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "8a4b7a4a-0900-5f3f-8203-571b32f41c09")
+	)
+	(label "FPC_8"
+		(at 64.77 110.49 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "b0ee4d42-a555-57c5-8a41-f235b0b8057a")
+	)
+	(label "FPC_8"
+		(at 166.37 110.49 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "a1e6b334-7aac-55df-b0d3-7271564e8704")
+	)
+	(text "FLEX CABLE CONCEPT - NOT A FLEX CIRCUIT"
+		(exclude_from_sim no)
+		(at 30 18 0)
+		(effects
+			(font
+				(size 2.54 2.54)
+			)
+			(justify left bottom)
+		)
+		(uuid "778aeb8a-eda0-59e9-819d-79a407d80b10")
+	)
+	(text "Shape study only. No copper, stiffener, bend radius, or verified pad geometry."
+		(exclude_from_sim no)
+		(at 30 24 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "cd6e8faa-6e71-5fa4-a1be-179a9fafe7a2")
+	)
+	(text "J5 to J6 is drawn as straight 1:1 nets. Pad orientation and the Mid Plate pogo"
+		(exclude_from_sim no)
+		(at 30 32 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "d00682af-e511-59d5-8d3b-1ab9f0b7d8cb")
+	)
+	(text "mapping are NOT established; verify on a physical Mid Plate before ordering."
+		(exclude_from_sim no)
+		(at 30 36 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "87389a24-72d9-54d1-a5c2-b893f9bdc2cd")
+	)
+	(text "J6 mates with the 503480-0800 connector on the card PCB; footprint TBD."
+		(exclude_from_sim no)
+		(at 30 40 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "5f2304ce-627d-5a3c-a012-36c7acc95069")
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)

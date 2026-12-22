@@ -82,10 +82,10 @@ USB 2.0 path is the honest rating for the USB-C port on this card. KiCad ships
 the matching land pattern as `Connector_USB:USB_C_Plug_Molex_105444`, and
 Framework publishes the same footprint in their template library.
 
-The concept currently names GCT `USB4155-03-C`. That part has no published land
-pattern dimension set (GCT sends it through SnapEDA and Ultra Librarian), needs a
-0.8–1.0 mm board, and its 6.55 mm minimum panel clearance at the plug end is
-not checked against this card. Recommendation: switch the host plug to Molex
+The concept currently names GCT `USB4155-03-C`. That part has no published
+land-pattern dimension set (GCT sends it through SnapEDA and Ultra Librarian),
+needs a 0.8–1.0 mm board, and its plug-end layout carries a 6.55 mm minimum
+clearance that this card never checks. Recommendation: switch the plug to Molex
 `1054440001`. That removes a whole unverified land pattern and gives a known
 plug datum: centred at x = 13 mm, body 2 mm from the inboard board edge.
 
@@ -146,9 +146,9 @@ stops on a board without footprints unless `FORCE=1` is given.
 ## Release gate and tooling
 
 `Makefile` is the release gate. `make check` runs KiCad ERC and DRC on both
-boards (with schematic parity) and exports the OpenSCAD models as STL. `make fab`
-exports Gerbers, drill files and schematic PDFs, but it refuses to run while a
-board has no footprints. Outputs go to `build/`, which is git-ignored.
+boards (with schematic parity) and exports the OpenSCAD models as STL.
+`make fab` exports Gerbers, drill files and schematic PDFs, but it refuses to
+run while a board has no footprints. Outputs go to `build/`, which git ignores.
 
 Last verified run: ERC and DRC report 0 violations on both boards, and the
 SCAD models export as STL. These passes only show that the empty placeholder
@@ -181,12 +181,12 @@ Before a design is called production-ready, all of the following must be true:
    footprint is no longer a blocker if the Molex `1054440001` swap above is
    taken: its land pattern is official and its datum is known. Untrimmed
    receptacle footprints can be sourced from distributor/EDA libraries (EasyEDA
-   or UltraLibrarian for `USB4155-03-C`; EasyEDA for `UB21F-B011-HLRG23-P`), but the Dremel-trimmed
-   shell shape and the resulting pad/keepout changes are not published. The
-   placeholder layout keeps the official hole position and cuts PCB edge openings
-   for both receptacle bodies so the parts do not overlap. A real board still
-   needs trimmed samples, actual footprints, required board cutouts, and final
-   retention layout resolved together.
+   or UltraLibrarian for `USB4155-03-C`; EasyEDA for `UB21F-B011-HLRG23-P`), but
+   the Dremel-trimmed shell shape and the resulting pad and keepout changes are
+   not published. The placeholder layout keeps the official hole position and
+   cuts PCB edge openings for both receptacle bodies so the parts do not
+   overlap. A real board still needs trimmed samples, actual footprints,
+   required board cutouts, and the final retention layout resolved together.
 4. **Electrical layout and validation:** USB2 D+/D− routing through the choke
    and ESD array, CC/VCONN and shield treatment, VBUS distribution, fuse and
    ESD placement, high-speed USB-C routing stack-up, and a plug/receptacle pair

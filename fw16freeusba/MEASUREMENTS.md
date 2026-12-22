@@ -27,9 +27,9 @@ fit check.
 | Official board template | 26 × 30 × 0.8 mm, 0.3 mm corner fillets, two 2.2 mm NPTH M2 holes at x = 1.7 / 24.3 mm and 19.5 mm from the front edge (10.5 mm from the inboard edge) | [Framework Expansion Cards KiCad template board](https://github.com/FrameworkComputer/ExpansionCards/blob/main/Electrical/KiCad_templates/Expansion_Card/Expansion_Card.kicad_pcb) (read from the Edge.Cuts and MountingHole placements) |
 | Official host plug part | Molex `1054440001` (tray) / `1054440011` (tape and reel), 22 circuits loaded, 0.50 mm pitch, 0.80 mm PCB, straddle mount, 8.25 mm body width; plug centre at x = 13 mm, body 2 mm from the inboard board edge | [Molex 1054440001 drawing](https://www.molex.com/content/dam/molex/molex-dot-com/products/automated/en-us/salesdrawingpdf/105/105444/1054440001_sd.pdf) and the Framework template board above |
 | Official host plug land pattern | 22 pads 0.38 × 1.00 mm on 0.50 mm pitch, two rows (A1–A12 on the top layer, B1–B12 minus B6/B7 on the bottom layer), two shell pads 0.70 × 1.15 mm at x = ±3.42 mm; shipped with KiCad as `Connector_USB:USB_C_Plug_Molex_105444` | [Framework footprint file](https://github.com/FrameworkComputer/ExpansionCards/blob/main/Electrical/KiCad_templates/Expansion_Card/Expansion_Card.pretty/USB_C_Plug_Molex_105444.kicad_mod) and the installed KiCad 10 library |
-| Molex 503480-0800 land pattern | Contact pads 0.70 × 0.30 mm at 0.50 mm pitch, metal-mask opening 0.7 × 0.3 mm, nail pads 1.0 × 0.3 mm, board pattern width 0.5(N+1) = 4.5 mm for N = 8 | [Molex SD-503480-001 drawing](https://www.molex.com/content/dam/molex/molex-dot-com/products/automated/en-us/salesdrawingpdf/503/503480/5034800800_sd.pdf) |
+| Molex 503480-0800 land pattern | Contact pads 0.70 × 0.30 mm at 0.50 mm pitch, metal-mask opening 0.7 × 0.3 mm, nail pads 1.0 × 0.3 mm, contact span 0.5(N-1) = 3.5 mm and outer span 0.5(N+1) = 4.5 mm for N = 8 | [Molex SD-503480-001 drawing](https://www.molex.com/content/dam/molex/molex-dot-com/products/automated/en-us/salesdrawingpdf/503/503480/5034800800_sd.pdf) |
 | Molex 503480-0800 flex requirement | FPC 0.30 ± 0.05 mm thick, polyimide stiffener 0.3 mm, base film 25 µm, copper 35 µm, insertion depth 1.0 mm; connector body 5.7 × 3.6 mm, 1.0 mm above the board | [Molex SD-503480-001](https://www.molex.com/content/dam/molex/molex-dot-com/products/automated/en-us/salesdrawingpdf/503/503480/5034800800_sd.pdf) and [product page](https://www.molex.com/en-us/products/part-detail/5034800800) |
-| GCT USB4155-03-C land pattern limits | PCB 0.8–1.0 mm thick; 6.55 mm minimum panel clearance at the plug end; shell stakes 0.90 mm; footprint offered by GCT through SnapEDA and Ultra Librarian, not published as a drawing dimension set | [GCT USB4155 drawing sheet 3](https://gct.co/files/drawings/usb4155.pdf) and [product page](https://gct.co/connector/usb4155) |
+| GCT USB4155-03-C land pattern limits | PCB 0.8–1.0 mm thick; the plug-end layout carries a 6.55 mm minimum clearance dimension; shell stakes 0.90 mm; footprint offered by GCT through SnapEDA and Ultra Librarian, not published as a dimensioned drawing set | [GCT USB4155 drawing sheet 3](https://gct.co/files/drawings/usb4155.pdf) and [product page](https://gct.co/connector/usb4155) |
 
 Amphenol lists `12402075E512A` as USB4 Gen3 (40 Gbit/s) and GCT lists
 `USB4155-03-C` as USB 3.2 Gen 2 (10 Gbit/s). The forum author says both USB-C
@@ -135,17 +135,18 @@ model and `normal_pcb.kicad_pcb` now use the official hole position: x = 3.7 mm
 and 26.3 mm, y = 20.5 mm in card coordinates (19.5 mm from the front edge of the
 board). The FPC side slot moved from y = 22 mm to y = 24 mm so the ribbon clears
 the boss, which ends at y = 22.8 mm. A geometry check shows no overlap between
-the shell and the FPC ribbon. The cavity leaves 0.2 mm end clearance and 0.5 mm side
-clearance around the 26 × 30 mm PCB placeholder. The placeholder connector
-bodies pass through the PCB plane, so the PCB has front-edge cutouts around the
-USB-C and USB-A bodies (0.2 mm clearance), an inboard notch around the host-plug
-body, and a round clearance hole at the lock-pin position. The low USB-A body
-sits in a pocket in the 1.5 mm floor; the pocket keeps a 0.69 mm bottom skin.
+the shell and the FPC ribbon. The cavity leaves 0.2 mm end clearance and
+0.5 mm side clearance around the 26 × 30 mm PCB placeholder. The placeholder
+connector bodies pass through the PCB plane, so the PCB has front-edge cutouts
+around the USB-C and USB-A bodies (0.2 mm clearance), an inboard notch around
+the host-plug body, and a round clearance hole at the lock-pin position. The
+low USB-A body sits in a pocket in the 1.5 mm floor; the pocket keeps a 0.69 mm
+bottom skin.
 The USB-A body length uses the 13.8 mm Heling listed value. The illustrative
 FPC ribbon starts under the PCB edge at the side-wall slot. With these changes,
 the placeholder shell, lid, PCB, connectors, host plug, and FPC have no volume
-overlap; the bosses touch the PCB underside at z = 3.05 mm, and the FPC ribbon
-sits below it.
+overlap; the bosses and the FPC ribbon touch the PCB underside at z = 3.05 mm,
+which is intended and not an overlap.
 The lid is an inset plate sized to the cavity with a 0.25 mm gap. `case.scad`
 provides shell/cover/PCB-only exports of that same case model.
 

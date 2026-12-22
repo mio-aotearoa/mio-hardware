@@ -37,7 +37,7 @@ KiCad frame mapping (same as the [fwair card](../fwair/pcb/placement-plan.md)):
 | SHT40 | 0.5 | 4.35 | 0.95 |
 | RP2354A QFN-60 | 0.9 | 4.75 | 0.55 |
 | SOT-23-5 LDO / ESD | 1.2 | 5.05 | 0.25 |
-| VSSOP-8 O₂ front-end | 0.9 | 4.75 | 0.55 |
+| VSSOP-8 O₂ front-end (OPA2391) | 1.1 | 4.95 | 0.35 |
 | Space below PCB | 1.55 | — | — |
 | Bottom-side 0402 passives | 0.5 | 2.55 (bottom) | 1.05 to floor |
 | U1 core inductor L1 | 1.0 | 2.05 (bottom) | 0.55 to floor |
@@ -60,8 +60,8 @@ Coordinates are case-frame centers. KiCad coordinates are in brackets.
 | D2 | Status LED 0603 | 4.8, 22.7 (129.8, 134.3) | 1.6 × 0.8 × 0.8 | top |
 | U3 | STCC4 CO₂ sensor | 15.0, 6.2 (140.0, 150.8) | 4.0 × 3.0 × 1.2 | top |
 | U4 | SHT40 temperature/RH | 15.0, 9.6 (140.0, 147.4) | 1.5 × 1.5 × 0.5 | top |
-| U5 | O₂ analog front-end | 7.0, 15.0 (132.0, 142.0) | 2.3 × 2.0 × 0.9 | top |
-| J1 | O₂ pod cable pads | X = 3.6, 5.6, 7.6, 9.6; Y = 3.0 (128.6–134.6, 154.0) | 1.2 × 2.5 pads | top |
+| U5 | O₂ analog front-end | 8.5, 15.0 (133.5, 142.0) | 3.0 × 3.0 × 1.1 | top |
+| J1 | O₂ pod cable pads | X = 6.0, 8.0, 10.0, 12.0; Y = 3.0 (131.0–137.0, 154.0) | 1.2 × 2.5 pads | top |
 | L1 | 3.3 µH core inductor | 24.95, 28.55 (149.95, 128.45) | 2.0 × 1.6 × 1.0 | bottom |
 | — | Remaining passives | same as fwair card Rev A | — | both |
 
@@ -118,14 +118,14 @@ USB-C plug P1 ── ESD/logic ── RP2354A U1 ── USB CDC to laptop
 
 | Part pin | Connect to |
 | --- | --- |
-| STCC4 pin 1 SCL | RP2354A GP5 (pin 7), 2.2 kΩ pull-up to 3V3 |
-| STCC4 pin 5 SDA | RP2354A GP4 (pin 6), 2.2 kΩ pull-up to 3V3 |
+| STCC4 pin 1 SCL | RP2354A GP5 (U1 pin 8), 2.2 kΩ pull-up to 3V3 |
+| STCC4 pin 5 SDA | RP2354A GP4 (U1 pin 7), 2.2 kΩ pull-up to 3V3 |
 | STCC4 pin 3 ADDR | GND → address 0x64 |
 | STCC4 pin 2 SDA_C | SHT40 pin 1 SDA |
 | STCC4 pin 8 SCL_C | SHT40 pin 2 SCL |
-| STCC4 pin 6 VDDIO, pin 7 VDD | 3V3, 100 nF to GND |
+| STCC4 pin 6 VDDIO, pin 7 VDD | SENSOR_VCC (3V3 via R9), 100 nF to GND |
 | STCC4 pin 4 VSS | GND |
-| SHT40 pin 3 VDD | 3V3, 100 nF to GND |
+| SHT40 pin 3 VDD | SENSOR_VCC (3V3 via R9), 100 nF to GND |
 | SHT40 pin 4 VSS | GND |
 
 No pull-ups on the SHT40 bus; the STCC4 drives SCL_C. STCC4 supply current
@@ -141,12 +141,17 @@ is 950 µA average and 4.2 mA maximum at 3.3 V. SHT40 average current is
 - U5 reserves one dual low-offset op-amp (VSSOP-8, ≤0.9 mm high) for the
   potentiostat and transimpedance stage. Reserve room around it for the bias
   divider, the 100 Ω load, and the feedback resistor and capacitor. Guard the
-  CELL_R and CELL_W traces with GND copper.
+  CELL_R and CELL_W traces with GND copper. The layout uses OPA2391 (VSSOP-8
+  3.0 × 3.0 mm) as the candidate part: op-amp A is the potentiostat and
+  op-amp B is the transimpedance stage. R12/R13 set VBIAS to 1.65 V, R14/R15
+  set VRE to 1.18 V (about −0.47 V from WE), R16 is the 100 Ω load, R18 is
+  the 30 kΩ TIA feedback resistor with C28 10 nF, and R17/C27 filter the
+  ADC input. Confirm these values with the vendor before ordering.
 - The datasheet gives a −400 to −600 mV bias, a 100 Ω recommended load, and
   a −40 to −55 µA cell current in air. Confirm the vendor's analog circuit
   before choosing U5, the feedback gain, and the bias values. Do not connect
   a bare cell until the polarity is confirmed.
-- ADC: route the transimpedance output to RP2354A ADC0 (GP26, pin 31) through
+- ADC: route the transimpedance output to RP2354A ADC0 (GP26, U1 pin 40) through
   an RC filter. If the noise check needs 16-bit resolution, replace the RC
   filter with a small I²C ADC on GP2/GP3 (or keep the footprint as a DNP
   option) and record cell-specific calibration.
@@ -201,10 +206,14 @@ Confirm STCC4 and SHT40 land patterns from their datasheets before layout.
    in the target laptop.
 4. Confirm the cable notch in the end cover and the strain relief at J1.
 5. Measure STCC4 and SHT40 self-heating next to U1/LDO on the assembled card.
-6. Before layout, generate the card board by adapting
-   [fwair/pcb/build_board.py](../fwair/pcb/build_board.py): replace the
-   sensor relief and J3 with the sensor island, slots, vent-side keep-outs,
-   and the new parts in this plan.
+6. The card KiCad project is in [pcb/](pcb/): `o2-co2-card.kicad_pcb`,
+   `o2-co2-card.kicad_sch`, and `o2-co2-card.kicad_sym`. `build_board.py`
+   starts from the routed [fwair card](../fwair/pcb/fwair-21voc-card.kicad_pcb)
+   block, swaps the 21VOC relief and J3 for the slots, sensors, and O₂
+   front-end, and keeps the new copper in the open sensor area.
+   `build_schematic.py` generates the schematic from the board. The routing
+   is not finished: 6 connections are still open and DRC cleanup is needed
+   before ordering.
 
 ## Generate views and print files
 

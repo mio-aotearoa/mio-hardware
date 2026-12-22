@@ -12,6 +12,12 @@ cable.
 - [Card placement and fit plan](card-plan.md): envelope, placement
   coordinates, height budget, air path, pin map, BOM change, and O₂ cell fit
   study.
+- [KiCad card project](pcb/o2-co2-card.kicad_pro), [schematic](pcb/o2-co2-card.kicad_sch),
+  and [PCB](pcb/o2-co2-card.kicad_pcb). The 4-layer, 0.8 mm board reuses the
+  fwair card Rev A RP2354A and USB-C block. It adds the thermal slots, STCC4
+  U3, SHT40 U4, O2 front-end U5, J1 pod pads, and the sensor passives.
+  `pcb/build_board.py` builds the board; `pcb/build_schematic.py` generates
+  the schematic and symbol library from the board.
 - [OpenSCAD card fit model](mechanical/card-fit.scad). The model uses the
   Framework reference 30 × 32 × 6.8 mm card and a 26 × 30 × 0.8 mm PCB. It
   places the RP2354A block, the STCC4 and SHT40 sensors at the vented exposed
@@ -19,8 +25,9 @@ cable.
 - [Expansion card clearance study](clearance.scad): a section through the
   case and the bare O₂ sensor that shows the height conflict.
 
-The card PCB is not laid out yet. The plan lists the layout gates that come
-before ordering.
+The PCB is placed and partly routed. Routing is not finished: 6 connections
+are still open (U1 pads 7 and 8, and the four SHT40 pads) and DRC cleanup is
+needed before ordering. The plan lists the remaining layout gates.
 
 ## Measurement limits
 
@@ -61,6 +68,21 @@ reference circuit before connecting the bare cell.
 See the [card placement and fit plan](card-plan.md) for the envelope,
 placement coordinates, height budget, air path, pin map, and O₂ cell fit
 study.
+
+## Rebuild the card board and schematic
+
+Run from the repository root with KiCad's pcbnew Python module:
+
+```sh
+python3 fwair-o2-co2/pcb/build_board.py
+python3 fwair-o2-co2/pcb/build_schematic.py
+```
+
+`build_board.py` reads the routed fwair card board and writes
+`o2-co2-card.kicad_pcb`. To re-route, export Specctra DSN from the board, run
+FreeRouting (`-de board.dsn -do board.ses`), and import the SES back into the
+board. Check the result with DRC after every route: FreeRouting does not see
+the slot cutouts, hole clearance, or the sensor copper keepouts.
 
 ## Generate views and print files
 

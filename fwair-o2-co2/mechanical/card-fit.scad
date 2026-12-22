@@ -54,7 +54,7 @@ top_parts = [
     ["U2 LDO", [6.2, 25.6], [2.9, 2.8, 1.2]],
     ["D1 ESD", [11.9, 24.1], [2.9, 2.8, 1.2]],
     ["D2 LED", [4.8, 22.7], [1.6, 0.8, 0.8]],
-    ["U5 O2 AFE", [7.0, 15.0], [2.3, 2.0, 0.9]],
+    ["U5 O2 AFE", [8.5, 15.0], [3.0, 3.0, 1.1]],
 ];
 
 // USB-C plug envelope at the insertion end (case frame).
@@ -64,7 +64,7 @@ plug_size = [8.6, 4.0, 2.2];
 plug_z0 = 1.315;
 
 // J1: four solder pads for the O2 pod cable at the exposed end.
-o2_pads_x = [3.6, 5.6, 7.6, 9.6];
+o2_pads_x = [6.0, 8.0, 10.0, 12.0];
 o2_pad_y = 3.0;
 o2_pad_size = [1.2, 2.5];
 

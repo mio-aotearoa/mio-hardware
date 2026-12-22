@@ -109,7 +109,31 @@ the pictured connectors fit the current CAD model.
 - `MEASUREMENTS.md` separates sourced dimensions from photo estimates.
 
 No connectivity or successful USB operation is represented by these schematic
-or PCB files. They are planning documents only.
+or PCB files. They are planning documents only. `make fab` enforces this: it
+stops on a board without footprints unless `FORCE=1` is given.
+
+## Release gate and tooling
+
+`Makefile` is the release gate. `make check` runs KiCad ERC and DRC on both
+boards (with schematic parity) and exports the OpenSCAD models as STL. `make fab`
+exports Gerbers, drill files and schematic PDFs, but it refuses to run while a
+board has no footprints. Outputs go to `build/`, which is git-ignored.
+
+Last verified run: ERC and DRC report 0 violations on both boards, and the
+SCAD models export as STL. These passes only show that the empty placeholder
+outlines are legal geometry. They do not show that any board works, because the
+boards have no footprints, copper, or routing.
+
+Before a design is called production-ready, all of the following must be true:
+
+1. Every connector and passive has a sourced, verified footprint placed on the
+   board, and the board outline matches the trimmed shells.
+2. The netlist is complete and routed, and `make check` passes with the parts
+   placed.
+3. The schematic and PCB have a release revision and date, not `concept`.
+4. A physical fit mock-up matches the model, and the flex cable is measured on
+   the target laptop.
+5. `make fab` runs on real boards and the outputs pass a fab-house DFM review.
 
 ## Unknowns blocking a working build
 

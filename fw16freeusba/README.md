@@ -78,6 +78,22 @@ files are still concept studies, not fabrication data. See
 [`DESIGN_STATUS.md`](DESIGN_STATUS.md) for the concrete checks required before
 fabrication.
 
+## Build checks and outputs
+
+`Makefile` holds the checks and the export commands. Run `make check` before
+sharing a change. Generated files go to `build/`, which git ignores.
+
+```sh
+make check     # KiCad ERC + DRC on both boards, OpenSCAD STL export
+make fab       # Gerbers, drill files and schematic PDF into build/fab
+make stl       # Shell, cover and PCB placeholder STL into build/stl
+make clean
+```
+
+`make fab` stops on a board with no footprints, because that board cannot be
+made. Add `FORCE=1` only to test the export path. Regenerate fabrication
+outputs with `make fab`; do not commit them.
+
 ## Reference images
 
 - `reference/fw16-fats1-model.jpeg`

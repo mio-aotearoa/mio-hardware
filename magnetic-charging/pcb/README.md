@@ -17,9 +17,9 @@ The PCB outlines sit near the center of their A4 drawing sheets. Coordinates bel
 
 ## Donor symbol and 3D model
 
-Both candidate projects load [`magsafe-donor:MagSafe_3_Donor_No_Flex`](magsafe-donor.kicad_sym). It represents the salvaged receptacle after removal of the Apple flex. View the mating face with the mounting flange down. `FACE_1` through `FACE_5` run left to right, and `SH` is the metal shell. This is the project's observation convention. Match the rear terminals to the face contacts with a continuity test before wiring them to J1. The symbol represents an external part and has no PCB footprint assignment.
+Both candidate projects load [`magsafe-donor:MagSafe_3_Donor_No_Flex`](magsafe-donor.kicad_sym). It represents the salvaged 821-03504 / 821-03838 assembly after removal of the Apple flex and press connector. View the mating face with the mounting ears down. `FACE_1` through `FACE_5` run left to right, and `SH` is the metal shell. This is the project's observation convention. Match the rear terminals to the face contacts with a continuity test before wiring them to J1. The symbol represents an external part and has no PCB footprint assignment.
 
-The [parametric donor model](../design/magsafe_donor_no_flex.scad) shares that orientation. Its X origin is the contact-row center, the face is at Y = 0, the body extends in +Y, and the flange underside is Z = 0. The fit build exports a millimetre STL, a KiCad VRML mesh, and an SVG preview of the symbol. The body, flange, and face opening use photo-derived approximations. There is no Apple flex, proprietary socket, or assumed rear solder-pad geometry in the model.
+The [parametric donor model](../design/magsafe_donor_no_flex.scad) shares that orientation. Its X origin is the contact-row center, the mating face is at Y = 0, the assembly extends in +Y, and the carrier-PCB / mounting-ear underside is Z = 0. The fit build exports a millimetre STL, a KiCad VRML mesh, and an SVG preview of the symbol. The carrier PCB, two front mounting ears and holes, raised receptacle shell, recessed face opening, and rear tail use photo-derived approximations. There is no Apple flex, proprietary socket, or assumed rear solder-pad geometry in the model.
 
 ## Mechanical layout
 

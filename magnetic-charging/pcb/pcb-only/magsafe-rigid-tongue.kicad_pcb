@@ -9,7 +9,7 @@
 	(paper "A4")
 	(title_block
 		(title "MagSafe charge card - rigid tongue fit prototype")
-		(rev "0.3")
+		(rev "0.4")
 		(comment 1 "Trial tongue projects into the donor envelope. Confirm mechanical fit.")
 		(comment 2 "Donor and USB-C interface prototype. Do not fabricate or energize.")
 	)
@@ -34,6 +34,46 @@
 		(33 "B.Fab" user)
 	)
 	(setup
+		(stackup
+			(layer "F.SilkS"
+				(type "Top Silk Screen")
+			)
+			(layer "F.Paste"
+				(type "Top Solder Paste")
+			)
+			(layer "F.Mask"
+				(type "Top Solder Mask")
+				(thickness 0.01)
+			)
+			(layer "F.Cu"
+				(type "copper")
+				(thickness 0.0175)
+			)
+			# Nominal 0.80 mm overall board body for KiCad STEP export.
+			(layer "dielectric 1"
+				(type "core")
+				(thickness 0.8)
+				(material "FR4")
+				(epsilon_r 4.5)
+				(loss_tangent 0.02)
+			)
+			(layer "B.Cu"
+				(type "copper")
+				(thickness 0.0175)
+			)
+			(layer "B.Mask"
+				(type "Bottom Solder Mask")
+				(thickness 0.01)
+			)
+			(layer "B.Paste"
+				(type "Bottom Solder Paste")
+			)
+			(layer "B.SilkS"
+				(type "Bottom Silk Screen")
+			)
+			(copper_finish "None")
+			(dielectric_constraints no)
+		)
 		(pad_to_mask_clearance 0)
 		(aux_axis_origin 135.5 96.5)
 		(grid_origin 135.5 96.5)
@@ -1042,7 +1082,7 @@
 			)
 		)
 	)
-	(gr_text "MAGSAFE REV 0.3"
+	(gr_text "MAGSAFE REV 0.4"
 		(at 148.5 100.95 0)
 		(layer "F.SilkS")
 		(uuid "11111111-1111-4111-8111-111111111111")

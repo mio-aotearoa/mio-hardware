@@ -50,7 +50,7 @@ Print the default Rev 0.4 parts from `design/magsafe_fit_check.scad`, then check
 - [ ] Candidate A rigid tongue clears the donor body and reaches the exposed termination plane without bending the donor or PCB.
 - [ ] Candidate B lid closes over the custom tail, J1 solder joints, and strain relief. Check the installed bend radius.
 - [ ] Neighbouring card or chassis clearance with the cable attached
-- [ ] Dummy PCB 2.2 mm holes line up with the relocated bosses at `y = 17.1 mm`
+- [ ] Dummy PCB 2.2 mm holes line up with the relocated Rev 0.4 bosses at card `y = 17.1 mm` (board `y = 13.4 mm` from the laptop end)
 - [ ] Dummy PCB corner notches clear the shell latch ribs near the USB-C end
 - [ ] KiCad board profile seats against the Molex connector and the assembled plug reaches the laptop receptacle at full latch engagement
 - [ ] Charging PCB part heights fit the 1.45 mm space above the PCB

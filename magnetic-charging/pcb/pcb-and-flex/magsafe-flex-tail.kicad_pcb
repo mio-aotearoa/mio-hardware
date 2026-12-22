@@ -22,7 +22,18 @@
 		(35 "F.Fab" user)
 		(33 "B.Fab" user)
 	)
-(setup (pad_to_mask_clearance 0) (allow_soldermask_bridges_in_footprints no) (aux_axis_origin 141.5 100.5) (grid_origin 141.5 100.5))
+(setup
+(stackup
+(layer "F.Mask" (type "Top Solder Mask") (thickness 0.02))
+(layer "F.Cu" (type "copper") (thickness 0.0175))
+# Nominal 0.20 mm overall flex body for KiCad STEP export.
+(layer "dielectric 1" (type "core") (thickness 0.2) (material "Polyimide") (epsilon_r 3.5) (loss_tangent 0.02))
+(layer "B.Cu" (type "copper") (thickness 0.0175))
+(layer "B.Mask" (type "Bottom Solder Mask") (thickness 0.02))
+(copper_finish "None")
+(dielectric_constraints no)
+)
+(pad_to_mask_clearance 0) (allow_soldermask_bridges_in_footprints no) (aux_axis_origin 141.5 100.5) (grid_origin 141.5 100.5))
 (gr_rect (start 141.5 100.5) (end 155.5 109.5) (stroke (width 0.05) (type solid)) (fill no) (layer "Edge.Cuts") (uuid "d5416e40-0957-49e9-ad26-080527ceb752"))
 (segment (start 143.0 102.5) (end 143.0 107.5) (width 0.8) (layer "F.Cu") (net "MAG_RETURN_1") (uuid "ec631bd6-abaa-4edf-a571-ca083e5aea7b"))
 (segment (start 145.2 102.5) (end 145.2 107.5) (width 0.8) (layer "F.Cu") (net "MAG_RAW_1") (uuid "ee93f44c-3a6e-432c-9518-923d81ff681a"))

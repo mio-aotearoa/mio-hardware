@@ -13,6 +13,9 @@ import zipfile
 DESIGN = Path(__file__).resolve().parent
 PROJECT = DESIGN.parent
 VERTEX = re.compile(r"(^\s*vertex\s+)(\S+)\s+(\S+)\s+(\S+)", re.M)
+STEP_POINT = re.compile(
+    r"CARTESIAN_POINT\('',\(([-+0-9.Ee]+),([-+0-9.Ee]+),([-+0-9.Ee]+)\)\)"
+)
 
 
 def run(*args):
@@ -25,6 +28,13 @@ def run(*args):
 def bounds(mesh):
     vertices = [tuple(map(Decimal, match.groups()[1:])) for match in VERTEX.finditer(mesh)]
     return [(min(axis), max(axis)) for axis in zip(*vertices)]
+
+
+def step_bounds(path):
+    points = [tuple(map(Decimal, match.groups())) for match in STEP_POINT.finditer(path.read_text())]
+    if not points:
+        raise ValueError(f"No STEP points in {path}")
+    return [(min(axis), max(axis)) for axis in zip(*points)]
 
 
 def move(mesh, dx, dy, thickness=None):
@@ -100,6 +110,9 @@ Shape {{
 def export_board(board, folder, reports, width, depth, thickness):
     name = board.stem
     schematic = board.with_suffix(".kicad_sch")
+    declared = re.search(r"\(thickness ([0-9.]+)\)", board.read_text())
+    if not declared or Decimal(declared.group(1)) != Decimal(thickness):
+        raise ValueError(f"{name} board thickness does not match {thickness} mm")
     stl = folder / f"{name}-fit-gauge.stl"
     run("kicad-cli", "pcb", "export", "stl", "--board-only", "--drill-origin", "-o", stl, board)
     mesh = move(stl.read_text(), 0, 0, Decimal(thickness))
@@ -109,15 +122,39 @@ def export_board(board, folder, reports, width, depth, thickness):
         raise ValueError(f"{name} dimensions differ from the fit envelope: {actual}")
     verify_mesh(mesh, 1)
     stl.write_text(mesh)
-    run("kicad-cli", "pcb", "export", "step", "--board-only", "--drill-origin", "-o", folder / f"{name}.step", board)
+    step = folder / f"{name}.step"
+    run("kicad-cli", "pcb", "export", "step", "--board-only", "--drill-origin", "-o", step, board)
+    step_sizes = [hi - lo for lo, hi in step_bounds(step)]
+    if any(abs(size - Decimal(wanted)) > Decimal("0.002")
+           for size, wanted in zip(step_sizes[:2], (width, depth))):
+        raise ValueError(f"{name} STEP plan dimensions differ from the fit envelope: {step_sizes}")
+    # KiCad's STEP exporter builds the body from the dielectric layer and adds
+    # pad/mask protrusions; allow that small positive overhang but reject a
+    # thinner-than-nominal body.
+    if not Decimal(thickness) <= step_sizes[2] <= Decimal(thickness) + Decimal("0.05"):
+        raise ValueError(f"{name} STEP thickness is outside the expected envelope: {step_sizes[2]}")
     run("kicad-cli", "pcb", "export", "svg", "--mode-single", "--fit-page-to-board",
         "--exclude-drawing-sheet", "--layers", "Edge.Cuts,F.Cu,F.Silkscreen",
         "-o", folder / f"{name}.svg", board)
     run("kicad-cli", "sch", "export", "pdf", "-o", folder / f"{name}-schematic.pdf", schematic)
     strict = ["--exit-code-violations"] if name == "magsafe-flex-tail" else []
-    run("kicad-cli", "pcb", "drc", "--schematic-parity", *strict,
-        "-o", reports / f"{name}-drc.rpt", board)
-    run("kicad-cli", "sch", "erc", *strict, "-o", reports / f"{name}-erc.rpt", schematic)
+    drc = reports / f"{name}-drc.rpt"
+    erc = reports / f"{name}-erc.rpt"
+    run("kicad-cli", "pcb", "drc", "--schematic-parity", *strict, "-o", drc, board)
+    run("kicad-cli", "sch", "erc", *strict, "-o", erc, schematic)
+    # The two main boards intentionally leave the eight P1 power pads open for
+    # the future conversion stage. Still reject real DRC/ERC errors and any
+    # unexpected unconnected or parity count.
+    if name == "magsafe-flex-tail":
+        if "Found 0 DRC violations" not in drc.read_text() or "Found 0 unconnected pads" not in drc.read_text():
+            raise ValueError(f"{name} DRC is not clean")
+        if "Errors 0  Warnings 0" not in erc.read_text():
+            raise ValueError(f"{name} ERC is not clean")
+    else:
+        if "Found 0 DRC violations" not in drc.read_text() or "Found 8 unconnected pads" not in drc.read_text():
+            raise ValueError(f"{name} DRC changed from the fit-prototype baseline")
+        if "Errors 0  Warnings 7" not in erc.read_text():
+            raise ValueError(f"{name} ERC changed from the fit-prototype baseline")
     return mesh
 
 
@@ -180,8 +217,9 @@ def build(output):
         "donor proxy and the exact PCB outline at nominal board thickness. "
         "Candidate B includes a separate flex paper gauge with a 20 mm scale bar. "
         "The shared folder includes the donor symbol library, its preview, and the STL and VRML models. "
-        "CAD assemblies use estimated donor dimensions. Verify the donor terminals, fit "
-        "and power-path design before fabrication or powered testing.\n"
+        "CAD assemblies use estimated donor dimensions. These are unpowered fit-check files, "
+        "not fabrication data: verify the donor terminals, mechanical fit, and power-path design "
+        "before fabrication or powered testing.\n"
     )
     for check in checks:
         print(check)

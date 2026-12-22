@@ -150,11 +150,11 @@ Prioritize Framework's published product specifications and the official `Framew
 | Typical PCB, OpenSCAD | 26 × 30 × 0.8 mm | Same OpenSCAD model (`pcb = [26.0, 30.0, 0.8]`). |
 | Printable PCB drawing | 26.05 ± 0.20 × 29.70 ± 0.20 × 0.80 ± 0.08 mm | Framework `ExpansionCard_Printable_M2.pdf`. Hole diameter 2.20 mm, hole spacing 22.60 mm, hole inset about 1.73 mm from the long edge, USB-C plug Molex 105444-0011. |
 | Retrofit PCB drawing | 24.00 ± 0.20 mm wide, 26.90 ± 0.20 mm long, 0.90 ± 0.10 mm thick | Framework `ExpansionCard_Retrofit.pdf`. This outline is for reuse inside existing Framework card shells, not for the printable OpenSCAD enclosure. |
-| KiCad printable template | 26.0 × 30.0 mm outline, 2.2 mm holes | Framework `Expansion_Card.kicad_pcb`. Hole centres are 1.7 mm from the side edges and 10.5 mm from the exposed-end edge, matching OpenSCAD `boss_x` / `boss_y`. |
+| KiCad printable template | 26.0 × 30.0 mm outline, 2.2 mm holes | Framework `Expansion_Card.kicad_pcb`. Hole centres are 1.7 mm from the side edges and 10.5 mm from the exposed-end edge (19.5 mm from the inboard USB-C-plug end), matching OpenSCAD `boss_x` / `boss_y`. The stock position falls inside the MagSafe donor bay, so this card relocates its bosses. |
 | PCB vertical placement | `pcb_h = 3.05 mm` | Same model; a model parameter for PCB placement, not a guaranteed component-height allowance. |
 | Side wall | 1.5 mm | Same model's default shell side-wall parameter. |
 | Rail height | 4.25 mm | Same model, measured to the top of the rail. |
-| Boss coordinates | `boss_x = 3.7 mm`, `boss_y = 10.5 mm` | Same model; coordinates are relative to its OpenSCAD axes. Preserve the model's coordinate system when using them. |
+| Boss coordinates | `boss_x = 3.7 mm`, `boss_y = 10.5 mm` | Same model; coordinates are relative to its OpenSCAD axes and place the bosses 10.5 mm from the exposed end, matching the KiCad template. That location sits inside this card's deeper donor bay, so the MagSafe layout relocates the bosses. |
 | USB-C plug geometry | `usb_c_r = 1.315 mm`; `usb_c_h = 2.2 mm`; width is calculated in the model | Same model. Connector clearance and insertion geometry are part of fit, not just the PCB outline. |
 
 ### Reconciling the two overall dimensions
@@ -165,7 +165,7 @@ For early PCB layout, use the reference-model PCB footprint and placement as sta
 
 ## Design implications for a magnetic charging card
 
-1. Use the 26 × 16.4 × 0.8 mm main-board envelope in the Rev 0.4 extended shell. Candidate A adds a donor-side tongue to study direct soldering. The stock 26 × 30 × 0.8 mm PCB spans the donor bay. Add corner notches at the USB-C end for the shell latch ribs, and use 2.2 mm mounting holes on the relocated bosses. Plan for no more than 1.45 mm of component height above the PCB.
+1. Use the 26 × 16.4 × 0.8 mm main-board envelope in the Rev 0.4 extended shell. Candidate A adds a donor-side tongue to study direct soldering. The stock 26 × 30 × 0.8 mm PCB spans the donor bay. Add corner notches at the USB-C end for the shell latch ribs, and use 2.2 mm mounting holes on relocated bosses at board Y = 13.4 mm (card Y = 17.1 mm). Plan for no more than 1.45 mm of component height above the PCB.
 2. Reserve mechanical space for the USB-C plug, rails, latch and shell. The nominal PCB rectangle is not the card's usable internal volume.
 3. Treat component-height clearance as unconfirmed. The `pcb_h` value locates the PCB in the model; it does not certify clearance for the charging coil, magnets, shielding, or components.
 4. Validate the final assembly in CAD against the official model, then check insertion, retention, neighboring-card clearance, and removal on the intended laptop generation.

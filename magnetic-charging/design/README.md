@@ -9,7 +9,7 @@ Open [magsafe_fit_check.scad](magsafe_fit_check.scad) in OpenSCAD. The default c
 | Rev 0.4 extended front, default | 37 mm | 38 mm | 26 × 16.4 mm |
 | Stock-length comparison, `front_extension=0` | 32 mm | 33 mm | 26 × 11.4 mm |
 
-The extension adds 5 mm at the exposed MagSafe end. The laptop-side rails, latch geometry, USB-C location, and PCB bosses retain their reference coordinates. In the default configuration the PCB begins at card Y = 14.1 mm, its bosses are at Y = 17.1 mm, and J1 is at Y = 16.3 mm. The stock-length comparison has its own dummy PCB and boss positions. The 20 × 5.2 mm opening remains a generous fit gauge for the magnetic plug.
+The extension adds 5 mm at the exposed MagSafe end. The laptop-side rails, latch geometry, USB-C location, and PCB envelope retain their reference coordinates. In the default configuration the PCB begins at card Y = 14.1 mm, its relocated bosses are at card Y = 17.1 mm (board Y = 13.4 mm), and J1 is at card Y = 16.3 mm. The stock-length comparison has its own dummy PCB and boss positions. The 20 × 5.2 mm opening remains a generous fit gauge for the magnetic plug.
 
 ### Two candidates
 
@@ -24,17 +24,18 @@ Develop B first because its tail accommodates the likely height change and prese
 
 ## Donor without Apple flex
 
-The [standalone OpenSCAD donor](magsafe_donor_no_flex.scad) models the remaining receptacle body, mounting flange, holes, recessed mating opening, and five contacts. Both assembly candidates use this same model. The nominal body envelope is 25 × 17 × 3.3 mm, with a 25.5 mm face and provisional 13.25 mm hole spacing. At the default seat, the model's mating face is 2.7 mm behind the bezel front. Verify that the real plug reaches the contact face and seats fully. The donor's rear connection geometry stays open for measurement. See the [paired KiCad symbol and orientation notes](../pcb/README.md#donor-symbol-and-3d-model).
+The [standalone OpenSCAD donor](magsafe_donor_no_flex.scad) models the remaining receptacle body, mounting flange, holes, recessed mating opening, and five contacts. Both assembly candidates use this same model. The nominal body envelope is 25 × 17 × 3.3 mm, with a 25.5 mm face and provisional 13.25 mm hole spacing. At the default seat, the model's mating face is 2.7 mm behind the bezel front. Verify that the real plug reaches the contact face and seats fully. The donor's rear connection geometry stays open for measurement. The stock Framework bosses at card Y = 10.5 mm sit inside the donor bay, so the Rev 0.4 shell and both KiCad candidates relocate the PCB bosses to card Y = 17.1 mm (board Y = 13.4 mm). Verify that relocation and the donor flange against the real shell. See the [paired KiCad symbol and orientation notes](../pcb/README.md#donor-symbol-and-3d-model).
 
 ## Build both prototypes
 
-With Python 3, OpenSCAD and KiCad 10 on PATH, run from the repository root.
+With Python 3, OpenSCAD and KiCad 10 on PATH, run from the repository root or from `magnetic-charging/`:
 
 ```sh
-python3 magnetic-charging/design/build_fit_prototypes.py
+make -C magnetic-charging check
+make -C magnetic-charging prototypes
 ```
 
-The script writes `magnetic-charging/build/magsafe-fit-prototypes.zip` with both candidate print plates, exact PCB-outline gauges, the flex paper gauge, CAD models, and KiCad reports. It regenerates shared shell meshes from the current OpenSCAD source. The [tracked STLs](stl/) are the historical Rev 0.3 exports.
+`make check` runs KiCad ERC and DRC on all three board files (with schematic parity), verifies the known prototype baseline, and renders the OpenSCAD fit-check plate. `make prototypes` writes `magnetic-charging/build/magsafe-fit-prototypes.zip` with both candidate print plates, exact PCB-outline gauges, the flex paper gauge, CAD models, and KiCad reports. The script verifies watertight meshes, exact STL/STEP plan dimensions, nominal board thickness (with a small STEP allowance for pad/mask protrusions), and the expected KiCad status baseline. It regenerates shared shell meshes from the current OpenSCAD source. Generated STLs are ignored by git; the old `design/stl/` files were historical Rev 0.3 exports and are no longer tracked.
 
 To export a shared Rev 0.4 part manually, set `export_part` to `print_plate`, `base_print`, `lid_print`, `dummy_pcb_print`, or `dummy_donor_print`. Check the real donor, the magnetic plug, and adjacent-card clearance with the exposed extension fitted. The shell and fasteners are fit-check parts. The lid still lacks finished retention.
 
@@ -43,7 +44,7 @@ To export a shared Rev 0.4 part manually, set `export_part` to `print_plate`, `b
 ### What Rev 0.3 changes
 
 - Uses a photo-estimate donor proxy of **25.0 × 12.0 × 3.3 mm**. Width follows the ~24.8 mm body estimate. Depth adds about 15% to the foreshortened ~10.4 mm body estimate. Thickness is still the unofficial 3.3 mm placeholder.
-- Removes the stock Framework bosses at `y = 10.5 mm`, because that location falls inside the deeper donor bay. PCB bosses move to `y = 17.1 mm`.
+- Removes the stock Framework bosses at `y = 10.5 mm`, because that location falls inside the deeper donor bay. PCB bosses move to card `y = 17.1 mm` (board `y = 13.4 mm`), which remains the Rev 0.4 position.
 - Shortens the dummy PCB to **26.0 × 16.4 × 0.8 mm**. It has two **0.8 × 4.0 mm** corner notches at the USB-C end, from `y = 26.5 mm`, to clear the shell latch ribs.
 - Keeps a generous **20.0 × 5.2 mm** trial opening. The photo pin-slot is about 14.3 mm, but plug size and face height are still unmeasured.
 - The donor proxy sits on a **0.25 mm seat** on the cavity floor. This keeps it centred, with 0.25 mm to the lid above.
@@ -63,6 +64,6 @@ Rev 0.2 closed the front wall and used an unmeasured 26 × 6 × 3.3 mm donor pro
 
 `magsafe_card_concept.scad` remains as the earlier open-front packaging study. It still uses a 26 × 24 mm PCB and an 18 × 4.4 mm opening proxy. Open it with OpenSCAD. Adjust `explode_lid` to `0` for a closed assembly, or set `show_shell` to `false` for a parts view. That model is a packaging concept, not a print-ready shell.
 
-The companion [packaging sketch](magsafe_card_layout.svg) is updated to the Rev 0.3 layout.
+The companion [packaging sketch](magsafe_card_layout.svg) remains a Rev 0.3 historical study; use the Rev 0.4 SCAD and generated fit-build outputs for current work.
 
 `framework_expansion_card_reference.scad` is Framework Computer's 2021 parametric Expansion Card model, retained with its original CC BY 4.0 attribution header. Both local models call its shell and lid modules through OpenSCAD's `use` statement.

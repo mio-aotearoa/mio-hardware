@@ -1,8 +1,8 @@
-# MagSafe charge card PCB · Rev 0.3
+# MagSafe charge card PCB · Rev 0.4
 
 Open the project for either candidate in KiCad 10 using the links below. Both folders use the [shared footprint library](magsafe.pretty/) and the standard KiCad Connector, Connector_Generic, and Mechanical symbol libraries.
 
-This revision captures the laptop-side USB-C plug, J1 donor solder lands, and the two mounting holes. It is an unrouted interface prototype. Do not fabricate or energize it. The donor-side termination mapping, input protection, power conversion, and USB-C PD source depend on the [donor measurements](../research/measurement-checklist.md) and [power-path research](../research/power-path.md).
+This revision captures the laptop-side USB-C plug, J1 donor solder lands, and the two mounting holes. It is an unrouted interface prototype. Do not fabricate or energize it. The KiCad board stackup declares the nominal 0.80 mm rigid and 0.20 mm flex thicknesses; the fit-build exporter verifies the STEP plan envelopes and checks the Z extent stays within the nominal thickness plus a small pad/mask allowance. The donor-side termination mapping, input protection, power conversion, and USB-C PD source depend on the [donor measurements](../research/measurement-checklist.md) and [power-path research](../research/power-path.md).
 
 ## Candidate KiCad files
 
@@ -13,7 +13,7 @@ This revision captures the laptop-side USB-C plug, J1 donor solder lands, and th
 
 The flex uses a 0.20 mm mechanical stack-up assumption, with no copper on the back layer. Its six routes are separate, including both raw-power and both return paths. Route widths are provisional fit-study values and carry no current rating. Specify copper thickness, coverlay openings, stiffeners if needed, bend limits, and solder access with the flex fabricator before release. Keep pad numbers aligned if doing a face-down lap joint at the main-board J1. The donor end needs a verified hand-solder or lap-joint geometry before it can replace the fixture leads.
 
-The PCB outlines sit near the center of their A4 drawing sheets. Coordinates below are relative to the grid and drill origin, at (135.5, 96.5) mm on the sheet for the rigid boards and (141.5, 100.5) mm for the flex. The fit-build STEP exports use the drill origin.
+The PCB outlines sit near the center of their A4 drawing sheets. Coordinates below are relative to the grid and drill origin, at (135.5, 96.5) mm on the sheet for the rigid boards and (141.5, 100.5) mm for the flex. The fit-build STEP exports use the drill origin. The rigid boards declare a 0.80 mm FR4 stackup and the flex declares a 0.20 mm polyimide stackup. The dielectric thickness carries the nominal overall board thickness because KiCad's STEP exporter uses the dielectric as the board body and adds pad/mask protrusions on top; this keeps the fit-gauge exports consistent with the KiCad board thickness. Treat the stackup as a fit-check simplification, not a fabrication stackup.
 
 ## Donor symbol and 3D model
 
@@ -25,7 +25,7 @@ The [parametric donor model](../design/magsafe_donor_no_flex.scad) shares that o
 
 - The overall PCB envelope is 26.0 × 16.4 mm with a nominal thickness of 0.80 mm and 0.8 × 4.0 mm corner notches for the latch ribs.
 - Board coordinates map to the default Rev 0.4 extended shell as `board X = card X − 2.0 mm` and `board Y = 30.5 mm − card Y`. The laptop end is at board Y = 0 and the donor end is at Y = 16.4 mm.
-- H1 and H2 are 2.2 mm non-plated holes at (1.7, 13.4) mm and (24.3, 13.4) mm. They align with the relocated bosses in the default Rev 0.4 shell.
+- H1 and H2 are 2.2 mm non-plated holes at (1.7, 13.4) mm and (24.3, 13.4) mm, measured from the laptop/inboard edge of the board. They align with the relocated bosses in the default Rev 0.4 shell at card Y = 17.1 mm; the stock Framework bosses at card Y = 10.5 mm fall inside the donor bay.
 - P1 is the Molex 105444-0001 straddle-mount plug at (13.0, 0.96) mm and 0°. Its mating end faces negative Y. The routed edge follows the library footprint's fabrication profile, with the tip of the PCB tongue at Y = 0. The recommended PCB thickness is 0.80 ± 0.03 mm. Confirm the insertion depth and shell fit with the real plug. [Molex customer drawing](https://www.molex.com/content/dam/molex/molex-dot-com/products/automated/en-us/salesdrawingpdf/105/105444/1054440001_sd.pdf)
 - The routed profile leaves 0.11 mm minimum nominal clearance at the outer ground pads. The custom rule allows 0.10 mm at those four P1 pads. The rest of the board uses the project-wide 0.254 mm edge-clearance rule. Confirm the fabricator's capability for the profile and thickness before finalizing the layout.
 - The custom interconnect entry and PD/protection area are drawing-layer guides. The printed dummy PCB checks the package envelope and bosses. Use the KiCad profile for a plug-specific fit check. The stock-length comparison in OpenSCAD leaves 11.4 mm of PCB depth and uses a shorter dummy board.
@@ -59,11 +59,11 @@ The plug pin assignments follow the [Molex customer drawing](https://www.molex.c
 
 ## Verification
 
-From `magnetic-charging/pcb`, run these commands with KiCad 10.0.9 and its standard symbol libraries configured.
+From `magnetic-charging/`, run the release gate with KiCad 10.0.9 and its standard symbol libraries configured:
 
 ```sh
-kicad-cli sch erc -o /tmp/magsafe-erc.rpt pcb-and-flex/magsafe-charge-card.kicad_sch
-kicad-cli pcb drc --schematic-parity -o /tmp/magsafe-drc.rpt pcb-and-flex/magsafe-charge-card.kicad_pcb
+make check
+make prototypes
 ```
 
-The two main boards report zero ERC errors, seven warnings for the single-ended CC and J1 labels, zero layout or library violations, zero schematic parity mismatches, and eight unrouted USB-C VBUS/GND connections. The flex coupon has zero ERC violations, DRC violations, unrouted connections, and schematic parity mismatches. Physical fit and electrical operation remain unverified. The local KiCad 3D model package could render the board but lacked the Molex plug model.
+`make check` runs ERC and DRC on the main rigid board, the flex coupon, and the rigid-tongue candidate, then verifies the expected prototype baseline: the two main boards have zero errors, seven single-ended-label warnings, zero layout or library violations, zero schematic parity mismatches, and eight intentional unrouted USB-C VBUS/GND connections; the flex coupon is clean. `make prototypes` additionally checks the generated STL and STEP envelopes and board thicknesses. Physical fit and electrical operation remain unverified. The local KiCad 3D model package could render the board but lacked the Molex plug model.

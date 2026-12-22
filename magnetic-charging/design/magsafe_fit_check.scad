@@ -66,7 +66,8 @@ j1_card_y = pcb_y + j1_donor_edge_offset;
 pcb_x = (base[0] - pcb_width) / 2;
 donor_x = (base[0] - donor_board_width) / 2;
 donor_z = cavity_floor + donor_seat_height;
-// Stock Framework bosses at y=10.5 fall inside this donor bay.
+// Stock Framework bosses at y=10.5 mm sit inside this donor bay.
+// Relocate the PCB bosses 3.0 mm behind the donor bay edge.
 pcb_boss_y = pcb_y + 3.0;
 donor_hole_y = donor_y + 2.5;
 // Provisional locating posts for the dummy donor. Caliper the flange

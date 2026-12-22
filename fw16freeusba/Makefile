@@ -6,7 +6,7 @@ FAB   := $(BUILD)/fab
 STL   := $(BUILD)/stl
 BOARDS := normal_pcb flex_pcb
 
-.PHONY: check erc drc render fab stl preflight clean
+.PHONY: check erc drc render bom fab stl preflight clean
 
 check: erc drc render
 
@@ -32,15 +32,29 @@ render:
 	openscad -o $(BUILD)/case-shell.stl -D 'part="shell"' case.scad
 	openscad -o $(BUILD)/assembly.stl dual_usb_expansion.scad
 
-# A board with no footprints cannot be fabricated. Override with FORCE=1
-# to exercise the export path on a placeholder board.
+bom:
+	@mkdir -p $(BUILD)
+	@for b in $(BOARDS); do \
+		echo "BOM $$b"; \
+		kicad-cli sch export bom --exclude-dnp -o $(BUILD)/$$b-bom.csv $$b.kicad_sch || exit 1; \
+	done
+
+# A board without placed footprints and routed copper cannot be fabricated.
+# Override with FORCE=1 only to exercise the export path on a placeholder board.
 preflight:
 	@for b in $(BOARDS); do \
-		if ! grep -q '(footprint ' $$b.kicad_pcb && [ "$(FORCE)" != "1" ]; then \
-			echo "STOP: $$b.kicad_pcb has no footprints, no copper and no routing."; \
-			echo "It is a planning outline, not a release candidate."; \
-			echo "Run 'make fab FORCE=1' only to test the export path."; \
-			exit 1; \
+		if [ "$(FORCE)" != "1" ]; then \
+			if ! grep -q '(footprint' $$b.kicad_pcb; then \
+				echo "STOP: $$b.kicad_pcb has no footprints."; \
+				echo "It is a planning outline, not a fabrication release."; \
+				echo "Run 'make fab FORCE=1' only to test the export path."; \
+				exit 1; \
+			fi; \
+			if ! grep -q '(segment' $$b.kicad_pcb; then \
+				echo "STOP: $$b.kicad_pcb has no routed copper."; \
+				echo "Place and route all parts and pass 'make check' first."; \
+				exit 1; \
+			fi; \
 		fi; \
 	done
 

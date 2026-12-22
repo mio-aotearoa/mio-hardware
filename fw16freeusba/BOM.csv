@@ -1,0 +1,10 @@
+Reference,Quantity,Value,Manufacturer Part Number,Footprint,Rating / Notes,Source
+J1,1,USB-C plug,1054440001 (or 1054440011 tape/reel),fw16freeusba:USB_C_Plug_Molex_105444,"22 circuits loaded (B6/B7 not loaded), USB 3.2 Gen 2 10 Gbit/s series, straddle mount 0.80 mm PCB; official Framework Expansion Card host plug",Molex 1054440001 drawing + Framework ExpansionCards template
+J2,1,USB-C receptacle,Amphenol 12402075E512A,fw16freeusba:USB_C_Receptacle_Amphenol_12402075E512A,"USB4 Gen3, 24-pin mid-mount, 0.47 mm centre height, 5 A VBUS; TRIMMED land pattern - outer shield slot rows removed, fit on sample not checked",Amphenol customer drawing c12402075.pdf
+J3,1,USB-A receptacle,Heling UB21F-B011-HLRG23-P,fw16freeusba:USB_A_Receptacle_Heling_UB21F-B011-HLRG23-P,"USB 2.0 recessed through-hole; TRIMMED land pattern - all shield slots removed, fit on sample not checked",Heling UB21F family drawing + LCSC C17702063
+J4,1,8-pin FPC connector,Molex 503480-0800,fw16freeusba:FPC_Molex_503480-0800,"0.50 mm pitch, 8 positions, SMT; mates 0.30 mm FPC with 0.30 mm polyimide stiffener",Molex SD-503480-001
+L1,1,Common-mode choke,Coilcraft 0805USB-901MLC,fw16freeusba:CMC_Coilcraft_0805USB,"90 ohm at 100 MHz, 500 mA per winding, 0.17 ohm max DCR",Coilcraft 0805USB datasheet (Doc 306-1 land pattern)
+D2,1,USB2 ESD array,ST USBLC6-2SC6,Package_TO_SOT_SMD:SOT-23-6,"Low-capacitance USB2 ESD protection, SOT-23-6; pins 1/6 D+, 3/4 D-, 2 GND, 5 VBUS",ST USBLC6-2SC6 datasheet
+F1,1,PTC resettable fuse,Littelfuse 0805L050WR,Fuse:Fuse_0805_2012Metric,"500 mA hold, 1 A trip, 6 V max; matches 500 mA Input Module 5 V limit",Littelfuse 0805L datasheet
+R1,1,BOARD_ID pulldown resistor,DNP (do not populate),Resistor_SMD:R_0402_1005Metric,DNP per BBBSnowball adapter2 and cscott SpringAdapter practice,Framework InputModules pinout + reference adapters
+FLEX1,1,Flex PCB (8 nets),custom,flex_pcb.kicad_pcb,"Custom flex: J6 8 contact fingers 0.30 x 1.80 mm at 0.50 mm pitch, J5 2x4 pogo pads; 0.30 mm stiffener, bend path, stack-up and orientation NOT verified",project design

@@ -18,7 +18,7 @@ fit check.
 | Input Module pogo pattern | 2 × 4, 2.0 mm pitch; rows 3.5 mm apart; Ø1.5 mm pads | [Framework InputModules KiCad footprint](https://github.com/FrameworkComputer/InputModules/blob/main/Electrical/MicrocontrollerInputModule/InputModule.pretty/PogoPads_2x4_P2.0mm.kicad_mod) |
 | Input Module power | Up to 500 mA on 5 V and 100 mA on 3.3 V per module | [Framework InputModules README](https://github.com/FrameworkComputer/InputModules/blob/main/README.md) |
 | Flex connector | 8 positions, 0.5 mm pitch | Molex part 503480-0800 listed in the [original forum post](https://community.frame.work/t/type-c-free-type-a-2-0-dual-usb-expansion-card-concept/81437); verify exact mating/board footprint against the Molex drawing |
-| Molex 503480 flex end | 0.3 mm stiffener and 4.5 mm FPC width at the card end, per the Molex drawing | Molex 503480 drawing; proposed for the flex concept only; not yet designed |
+| Molex 503480 flex end | 0.3 mm stiffener and 4.5 mm FPC width at the card end, per the Molex drawing | Molex 503480 drawing; J6 finger footprint is defined, but the stiffener and cable fit are not verified |
 | Pogo pin functions | 1 GND, 2 +5V, 3 USB_DN, 4 BOARD_ID, 5 USB_DP, 6 ~SLEEP, 7 GND, 8 +3V3 | [Framework InputModules README](https://github.com/FrameworkComputer/InputModules/blob/main/README.md); the [cscott SpringAdapter](https://github.com/cscott/ExternalEnclosureFW16) and [BBBSnowball adapter](https://github.com/BBBSnowball/fw16/tree/main/electrical/adapter2) use the same order and leave BOARD_ID unconnected or DNP |
 | Proposed USB-A ESD array | ST USBLC6-2SC6, SOT-23-6; pin 1/6 I/O1, pin 2 GND, pin 3/4 I/O2, pin 5 VBUS | [ST USBLC6-2SC6 datasheet](https://www.st.com/resource/en/datasheet/usblc6-2.pdf) |
 | Proposed USB2 common-mode choke | Coilcraft 0805USB-901MLC, 0805 4-pin; 90 Ω at 100 MHz, 500 mA per winding, 0.17 Ω max DCR | [Coilcraft 0805USB datasheet](https://www.coilcraft.com/getmedia/ce4aa2f5-bab8-483b-8648-08c605ae7422/0805usb.pdf) |
@@ -29,18 +29,23 @@ fit check.
 | Official host plug land pattern | 22 pads 0.38 × 1.00 mm on 0.50 mm pitch, two rows (A1–A12 on the top layer, B1–B12 minus B6/B7 on the bottom layer), two shell pads 0.70 × 1.15 mm at x = ±3.42 mm; shipped with KiCad as `Connector_USB:USB_C_Plug_Molex_105444` | [Framework footprint file](https://github.com/FrameworkComputer/ExpansionCards/blob/main/Electrical/KiCad_templates/Expansion_Card/Expansion_Card.pretty/USB_C_Plug_Molex_105444.kicad_mod) and the installed KiCad 10 library |
 | Molex 503480-0800 land pattern | Contact pads 0.70 × 0.30 mm at 0.50 mm pitch, metal-mask opening 0.7 × 0.3 mm, nail pads 1.0 × 0.3 mm, contact span 0.5(N-1) = 3.5 mm and outer span 0.5(N+1) = 4.5 mm for N = 8 | [Molex SD-503480-001 drawing](https://www.molex.com/content/dam/molex/molex-dot-com/products/automated/en-us/salesdrawingpdf/503/503480/5034800800_sd.pdf) |
 | Molex 503480-0800 flex requirement | FPC 0.30 ± 0.05 mm thick, polyimide stiffener 0.3 mm, base film 25 µm, copper 35 µm, insertion depth 1.0 mm; connector body 5.7 × 3.6 mm, 1.0 mm above the board | [Molex SD-503480-001](https://www.molex.com/content/dam/molex/molex-dot-com/products/automated/en-us/salesdrawingpdf/503/503480/5034800800_sd.pdf) and [product page](https://www.molex.com/en-us/products/part-detail/5034800800) |
+| Amphenol 12402075E512A land pattern | 24 SMT pads 0.27 wide: A row 0.90 long on the top layer at 0.70 mm from the datum, B row 0.80 long on the bottom layer at 0.90 mm; 0.50 mm pitch; rows staggered 0.25 mm. Four plated shell slots: upper outer 0.60 x 1.80 hole / 1.30 x 2.40 pad at x = +/-6.42, y = 0; upper inner 0.70 x 1.90 hole / 1.30 x 2.50 pad at x = +/-4.32, y = 0; lower outer 0.70 x 1.80 hole / 1.30 x 2.40 pad at x = +/-7.35, y = 5.15 toward the front; lower inner 0.70 x 1.50 hole / 1.30 x 2.10 pad at x = +/-5.85, y = 5.30. Board notch 9.40 wide (x = +/-4.70), 5.25 deep from the PCB front edge, R0.50 inner corners; PCB front edge 6.85 mm from the connector datum | [Amphenol c12402075.pdf](https://cdn.amphenol-cs.com/media/wysiwyg/files/drawing/c12402075.pdf) (Recommended PCB Layout, read 2026-12-22) |
+| Heling UB21F-B011-HLRG23-P land pattern | 4 pins 0.70 hole / 1.10 pad at 2.50 / 2.00 / 2.50 mm pitch (pin 1 at -3.5 mm); 4 plated shield slots 0.70 hole / 1.70 pad width at x = +/-7.85 (rear pair y = +0.30, hole 1.60 long; front pair y = -7.00, hole 1.70 long); board notch 13.80 wide, 8.87 deep, R1.0 inner corners; PCB front edge 9.68 mm from the pin row. Slot pad outer span 17.40 mm | [Heling UB21F-XX11-HLRX21P-X drawing](https://datasheet.lcsc.com/datasheet/pdf/af2d7bb330f60d244d8accebd908d4d4.pdf?productCode=C19943797) (family drawing; check against UB21F-B011-HLRG23-P sample) |
+| Untrimmed receptacle fit conflict | Amphenol slot pads span 16.00 mm, Heling span 17.40 mm; combined with margins they need about 33.4 mm of board width, but the PCB is 26 mm and the cavity 27 mm. Photo-estimated centres (6.3 and 20.5 mm from the card left edge) are 14.2 mm apart, below the 16.7 mm minimum for side-by-side untrimmed parts | The two land patterns above compared with the 26 x 30 mm template and photo-scaled centres |
 | GCT USB4155-03-C land pattern limits | PCB 0.8–1.0 mm thick; the plug-end layout carries a 6.55 mm minimum clearance dimension; shell stakes 0.90 mm; footprint offered by GCT through SnapEDA and Ultra Librarian, not published as a dimensioned drawing set | [GCT USB4155 drawing sheet 3](https://gct.co/files/drawings/usb4155.pdf) and [product page](https://gct.co/connector/usb4155) |
 
-Amphenol lists `12402075E512A` as USB4 Gen3 (40 Gbit/s) and GCT lists
-`USB4155-03-C` as USB 3.2 Gen 2 (10 Gbit/s). The forum author says both USB-C
-connectors were selected for 240 W and 40 Gbit/s ratings, but the published
-plug rating caps the passive USB-C path at 10 Gbit/s unless a different host
-plug is used. Do not claim USB4/40 Gbit/s for this recreation without changing
-and validating the host plug and the complete path.
+Amphenol lists `12402075E512A` as USB4 Gen3 (40 Gbit/s). The forum author
+selected GCT `USB4155-03-C` (USB 3.2 Gen 2, 10 Gbit/s), but rev 1.0 uses
+the official Framework host plug Molex `1054440001`, also rated USB 3.2
+Gen 2 (10 Gbit/s). The published plug rating caps the passive USB-C path at
+10 Gbit/s unless a different host plug is used. Do not claim USB4/40 Gbit/s
+for this recreation without changing and validating the host plug and the
+complete path.
 
 The forum author also says both female receptacles had their outer limbs
-trimmed with a Dremel to fit the card. The model's connector bodies are
-untrimmed placeholders, so the real trimmed shape and footprint are unknown.
+trimmed with a Dremel to fit the card. The SCAD connector bodies are
+untrimmed placeholders, and the rev 1.0 PCB footprints use proposed trims
+that were not measured on samples.
 
 The official Input Module PCB maps the pogo footprint pads as follows: pad 1
 GND, 2 +5V, 3 USB_DN, 4 BOARD_ID, 5 USB_DP, 6 ~SLEEP, 7 GND, and 8 +3V3.
@@ -91,16 +96,17 @@ Plate cable and the spare hub port it uses still need a physical check.
 
 UNE `USB402` is recorded as a candidate 24-pin board-mount USB-C plug rated
 for 5 A VBUS. Its drawing and footprint are not verified, so it is not yet a
-selected part. The current concept still uses GCT `USB4155-03-C`, which is
-rated at 10 Gbit/s.
+selected part. The rev 1.0 board uses Molex `1054440001`, which is rated at
+10 Gbit/s.
 
 ## Inferred from the photographs
 
 The underside image gives a near-normal view of the combo card. Its PCB appears
 to stay inside the standard 26 × 30 mm expansion-card board envelope. The photo
 does not expose the board edge consistently enough to infer component
-coordinates. The `normal_pcb.kicad_pcb` file records the standard envelope as
-a reference only; it is not a routed or component-complete PCB.
+coordinates. The `normal_pcb.kicad_pcb` file is a placed and routed rev 1.0 board on the
+standard 26 x 30 mm envelope; the photo does not verify its component
+coordinates.
 
 The ribbon image shows a narrow neck, a diagonal shoulder, and a wide rounded
 contact end. In the 1.8× crop of the reference photo, the end is about 550 px
@@ -108,9 +114,10 @@ wide and the nearby 2 mm pogo pitch is about 34 px, giving an estimated width
 of 32 mm (550 / 34 × 2). The photographed length scales to roughly 38 mm by the
 same local comparison. Perspective and the partly obscured perimeter make
 these low-confidence estimates (about ±3 mm). The KiCad flex board uses a
-straight-edged 32 × 38 mm outline, a 9 mm neck, and a broad contact end as a
-shape study only; it has no copper, pads, stiffener definition, or connector
-footprint. These dimensions must not be used to order a flex circuit.
+32 × 38 mm outline, a 9 mm neck, and a broad contact end, with J5 pogo pads and
+J6 contact fingers routed on one copper layer. The outline is still a
+low-confidence shape estimate; these dimensions must not be used to order a
+flex circuit.
 
 The enclosure model retains Framework's overall 30 × 32 × 6.8 mm envelope,
 1.5 mm side walls, 1.5 mm floor, and adapted rail/latch geometry. The closed
@@ -138,10 +145,10 @@ the boss, which ends at y = 22.8 mm. A geometry check shows no overlap between
 the shell and the FPC ribbon. The cavity leaves 0.2 mm end clearance and
 0.5 mm side clearance around the 26 × 30 mm PCB placeholder. The placeholder
 connector bodies pass through the PCB plane, so the PCB has front-edge cutouts
-around the USB-C and USB-A bodies (0.2 mm clearance), an inboard notch around
-the host-plug body, and a round clearance hole at the lock-pin position. The
-low USB-A body sits in a pocket in the 1.5 mm floor; the pocket keeps a 0.69 mm
-bottom skin.
+around the USB-C and USB-A bodies (0.2 mm clearance), and an inboard notch
+around the host-plug body. The PCB model has no lock-pin hole. The low USB-A
+body sits in a pocket in the 1.5 mm floor; the pocket keeps a 0.69 mm bottom
+skin.
 The USB-A body length uses the 13.8 mm Heling listed value. The illustrative
 FPC ribbon starts under the PCB edge at the side-wall slot. With these changes,
 the placeholder shell, lid, PCB, connectors, host plug, and FPC have no volume
@@ -154,8 +161,19 @@ The forum author says the metal enclosure slides over the PCB with no fixtures
 and is locked only by the expansion-card locking pin. The model's two screw
 bosses are therefore extra placeholders, not features of the photographed
 build. The host plug placeholder is also shorter (8.5 mm body inside the card
-plus a 4.2 mm tongue) than the 15.5 mm `USB4155-03-C` body length; its mating
-depth still needs measurement.
+plus a 4.2 mm tongue) than the selected Molex `1054440001` plug body; its
+mating depth still needs measurement.
+
+## Rev 1.0 trimmed footprints and remaining fit blocker
+
+The manufacturer drawings were downloaded and read on 2026-12-22. The
+resulting footprints are in `fw16freeusba.pretty/` and are attached to the
+`normal_pcb` schematic symbols. The untrimmed versions do not fit: they need
+about 33.4 mm of width, while the PCB is 26 mm and the cavity is 27 mm. The
+rev 1.0 footprints trim J2 to its two upper-inner shield slots and remove all
+four J3 shield slots. This is an unverified design decision; no trimmed sample
+or drawing was measured. The 6.3 and 20.5 mm port centres above remain photo
+estimates, not dimensioned positions.
 
 ## What the sources do not establish
 
@@ -166,13 +184,13 @@ depth still needs measurement.
   exact internal clearances.
 - The chosen FPC path needs to be measured on the target FW16 Mid Plate before
   fixing the tail length or connector orientation.
-- The KiCad schematic is a connector-level concept only. Its USB-C 1:1 pass-
+- The KiCad schematic is a connector-level design. Its USB-C 1:1 pass-
   through follows the open-hardware GoARKS USB-C-thru design, but high-speed
   routing and E-marked-cable behavior are not validated. Its FPC function order
-  matches two published reference adapters, but the physical orientation and
-  connector footprint are not verified. The ESD, choke, and fuse are proposed
-  parts, not the forum author's BOM; BOARD_ID is DNP per the BBBSnowball
-  reference.
-- These files are not fabrication-ready. Confirm connector manufacturer
-  drawings and trimmed-shell fit, USB-C signal routing, board placement,
-  clearances, and flex stackup before ordering parts or boards.
+  matches two published reference adapters; the physical orientation is not
+  verified. The ESD, choke, and fuse are proposed parts, not the forum
+  author's BOM; BOARD_ID is DNP per the BBBSnowball reference.
+- These files are routed but not verified on hardware. Confirm trimmed-shell
+  fit on samples, the flex orientation and stack-up, USB-C signal integrity,
+  and case clearances before ordering boards or parts. See
+  `DESIGN_STATUS.md` for the full check list.

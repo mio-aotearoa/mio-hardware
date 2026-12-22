@@ -5,10 +5,10 @@
 	(uuid "d6fc19db-9966-59ee-aeab-5dce22d49315")
 	(paper "A4")
 	(title_block
-		(title "FW16 Free USB-A Dual Expansion Card - Concept")
-		(date "2026-12-21")
-		(rev "0.1-concept")
-		(comment 1 "NOT VERIFIED FOR FABRICATION - connector-level concept only")
+		(title "FW16 Free USB-A Dual Expansion Card - REV 1.0")
+		(date "2026-12-22")
+		(rev "1.0")
+		(comment 1 "ROUTED DESIGN - trimmed receptacle sample fit and flex mapping NOT verified on hardware")
 	)
 	(lib_symbols
 		(symbol "Connector:USB_C_Plug"
@@ -389,42 +389,6 @@
 						)
 					)
 					(number "B5"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 0 -12.7 180)
-					(length 2.54)
-					(name "Dp2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "B6"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 0 -15.24 180)
-					(length 2.54)
-					(name "Dn2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "B7"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -1219,24 +1183,6 @@
 						)
 					)
 					(number "4"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 0 -5.08 180)
-					(length 2.54)
-					(name "SHIELD"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "SH"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -2075,7 +2021,7 @@
 				)
 			)
 		)
-		(property "Value" "USB4155-03-C plug (host)"
+		(property "Value" "Molex 1054440001 USB-C plug (host)"
 			(at 29.209999999999997 73.66 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2085,7 +2031,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "fw16freeusba:USB_C_Plug_Molex_105444"
 			(at 29.209999999999997 73.66 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2107,7 +2053,7 @@
 				)
 			)
 		)
-		(property "Description" "concept placeholder; verify before fabrication"
+		(property "Description" "framework-host plug; 22 circuits loaded (B6/B7 not loaded), USB 2.0 pair on A6/A7"
 			(at 29.209999999999997 73.66 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2169,12 +2115,6 @@
 		(pin "B5"
 			(uuid "e7afcd4d-f78f-5bd7-bb46-2579e6ce9aff")
 		)
-		(pin "B6"
-			(uuid "837e32c2-baf3-548d-9b47-079b44eeaa89")
-		)
-		(pin "B7"
-			(uuid "ddaf0f35-0fb6-5265-bbf5-e64905f52028")
-		)
 		(pin "B8"
 			(uuid "31cd3167-4738-538a-bb7a-b0c551374c4e")
 		)
@@ -2223,7 +2163,7 @@
 				)
 			)
 		)
-		(property "Value" "12402075E512A USB-C receptacle (trimmed)"
+		(property "Value" "Amphenol 12402075E512A USB-C receptacle"
 			(at 146.05 73.66 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2233,7 +2173,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "fw16freeusba:USB_C_Receptacle_Amphenol_12402075E512A"
 			(at 146.05 73.66 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2255,7 +2195,7 @@
 				)
 			)
 		)
-		(property "Description" "concept placeholder; verify before fabrication"
+		(property "Description" "trimmed land pattern from Amphenol c12402075.pdf; outer shield slot rows removed"
 			(at 146.05 73.66 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2371,7 +2311,7 @@
 				)
 			)
 		)
-		(property "Value" "UB21F-B011-HLRG23-P USB-A receptacle (trimmed)"
+		(property "Value" "Heling UB21F-B011-HLRG23-P USB-A receptacle"
 			(at 29.209999999999997 149.86 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2381,7 +2321,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "fw16freeusba:USB_A_Receptacle_Heling_UB21F-B011-HLRG23-P"
 			(at 29.209999999999997 149.86 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2403,7 +2343,7 @@
 				)
 			)
 		)
-		(property "Description" "concept placeholder; verify before fabrication"
+		(property "Description" "trimmed land pattern from Heling UB21F drawing; shield slots removed"
 			(at 29.209999999999997 149.86 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2425,9 +2365,6 @@
 		)
 		(pin "4"
 			(uuid "04c3361e-042e-5d0b-86ee-b375624717fa")
-		)
-		(pin "SH"
-			(uuid "66181429-2ea5-5d19-9491-d800291c634f")
 		)
 		(instances
 			(project "normal_pcb"
@@ -2469,7 +2406,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "fw16freeusba:FPC_Molex_503480-0800"
 			(at 80.00999999999999 149.86 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2491,7 +2428,7 @@
 				)
 			)
 		)
-		(property "Description" "concept placeholder; verify before fabrication"
+		(property "Description" "Molex 503480-0800, 8-pin 0.5 mm FPC; pad orientation to flex needs fit check"
 			(at 80.00999999999999 149.86 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2588,7 +2525,7 @@
 				)
 			)
 		)
-		(property "Description" "concept placeholder; verify before fabrication"
+		(property "Description" "Coilcraft 0805USB-901MLC common-mode choke, 90 ohm at 100 MHz, 500 mA"
 			(at 125.73 149.86 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2673,7 +2610,7 @@
 				)
 			)
 		)
-		(property "Description" "concept placeholder; verify before fabrication"
+		(property "Description" "ST USBLC6-2SC6 USB2 ESD array, SOT-23-6"
 			(at 151.13 149.86 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2764,7 +2701,7 @@
 				)
 			)
 		)
-		(property "Description" "concept placeholder; verify before fabrication"
+		(property "Description" "BOARD_ID pulldown DNP per reference adapters"
 			(at 105.41 185.42000000000002 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2843,7 +2780,7 @@
 				)
 			)
 		)
-		(property "Description" "concept placeholder; verify before fabrication"
+		(property "Description" "Littelfuse 0805L050WR PTC fuse, 500 mA hold, 1 A trip, 6 V max"
 			(at 135.89000000000001 185.42000000000002 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3038,26 +2975,6 @@
 			(type default)
 		)
 		(uuid "0b37d125-e196-5e06-a23d-e17f1e053099")
-	)
-	(wire
-		(pts
-			(xy 45.72 88.9) (xy 49.53 88.9)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "67e63f02-c15e-52ab-940e-6a44688a907e")
-	)
-	(wire
-		(pts
-			(xy 45.72 91.44) (xy 49.53 91.44)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "953f5740-0310-5f0e-945f-01445dde52df")
 	)
 	(wire
 		(pts
@@ -3789,26 +3706,6 @@
 		)
 		(uuid "adc4bb36-8f71-523c-8f90-9634fa31dd24")
 	)
-	(label "Dp2"
-		(at 49.53 88.9 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "2bfc2b10-e83d-59c2-b779-aab563b2d379")
-	)
-	(label "Dn2"
-		(at 49.53 91.44 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "93b551a0-7192-53d1-9b21-7acc8a997652")
-	)
 	(label "SBU2"
 		(at 49.53 93.98 0)
 		(effects
@@ -4039,7 +3936,7 @@
 		)
 		(uuid "c35c8ba3-0148-5017-b78e-6536b4d4a456")
 	)
-	(label "Dp2"
+	(label "Dp1"
 		(at 166.37 88.9 0)
 		(effects
 			(font
@@ -4049,7 +3946,7 @@
 		)
 		(uuid "bfdc0aa9-df71-581c-9137-e27f76d0d25d")
 	)
-	(label "Dn2"
+	(label "Dn1"
 		(at 166.37 91.44 0)
 		(effects
 			(font
@@ -4377,7 +4274,7 @@
 		(at 96.52 161.29000000000002)
 		(uuid "4e955373-902c-5587-a1aa-4ad1514522a2")
 	)
-	(text "FW16 FREE USB-A DUAL EXPANSION CARD - CONCEPT CONNECTOR SCHEMATIC"
+	(text "FW16 FREE USB-A DUAL EXPANSION CARD - REV 1.0 SCHEMATIC"
 		(exclude_from_sim no)
 		(at 30 18 0)
 		(effects
@@ -4388,7 +4285,7 @@
 		)
 		(uuid "77863944-1aed-55da-89bb-7f4d0995de1f")
 	)
-	(text "NOT VERIFIED FOR FABRICATION. Connector footprints, copper and placement are not complete."
+	(text "REV 1.0. Both boards are placed and routed; trimmed receptacle sample fit and flex mapping are not verified on hardware."
 		(exclude_from_sim no)
 		(at 30 24 0)
 		(effects
@@ -4399,7 +4296,7 @@
 		)
 		(uuid "df6b93e2-a5ed-5622-9e8a-edd783cb5a6c")
 	)
-	(text "J1 USB-C plug (GCT USB4155-03-C) to J2 USB-C receptacle (Amphenol 12402075E512A):"
+	(text "J1 Molex 1054440001 USB-C plug (framework part, 10 Gbit/s) to J2 Amphenol 12402075E512A USB-C receptacle:"
 		(exclude_from_sim no)
 		(at 30 32 0)
 		(effects
@@ -4410,7 +4307,7 @@
 		)
 		(uuid "19375c6b-48b3-5aec-a73c-daa1209ee87a")
 	)
-	(text "drawn as 1:1 pass-through. Author notes both USB-C shells were trimmed with a Dremel."
+	(text "drawn as 1:1 pass-through. Plug B6/B7 are not loaded; receptacle A and B USB2 pairs are tied to plug A6/A7."
 		(exclude_from_sim no)
 		(at 30 36 0)
 		(effects
@@ -4421,7 +4318,7 @@
 		)
 		(uuid "b2fbe96c-9a06-5468-8eee-e3f42a710718")
 	)
-	(text "The forum author selected 240 W / 40 Gbit/s parts; GCT rates USB4155-03-C at 10 Gbit/s."
+	(text "Molex rates the 105444 series 10 Gbit/s (USB 3.2 Gen 2); USB4/40 Gbit/s is not supported by this plug."
 		(exclude_from_sim no)
 		(at 30 40 0)
 		(effects
@@ -4432,7 +4329,7 @@
 		)
 		(uuid "feca3c51-fa0f-588f-915f-5acb2b080ae0")
 	)
-	(text "Candidate 40 Gbit/s replacement plug: UNE USB402 (24-pin board-mount, 5 A VBUS); footprint not verified."
+	(text "J2 and J3 footprints are TRIMMED: J2 keeps two inner shield slots; J3 has no shield slots. Check fit on measured samples."
 		(exclude_from_sim no)
 		(at 30 44 0)
 		(effects
@@ -4443,7 +4340,7 @@
 		)
 		(uuid "7bfe8052-881f-5918-8edf-6064c6e87612")
 	)
-	(text "Straight-through mapping follows open-hardware GoARKS USB-C-thru; EMCA/PD and SI need test."
+	(text "Straight-through mapping follows open-hardware GoARKS USB-C-thru; SI and E-marked-cable behavior need test."
 		(exclude_from_sim no)
 		(at 30 48 0)
 		(effects
@@ -4520,7 +4417,7 @@
 		)
 		(uuid "2a490d88-c491-5113-b9ad-48c974e29c4b")
 	)
-	(text "D2, F1 and R1 use standard KiCad footprints. J1-J4 need trimmed-shell drawings and verified land patterns."
+	(text "D2, F1 and R1 use standard KiCad footprints. J1-J4 land patterns come from manufacturer drawings; trimmed fit needs check."
 		(exclude_from_sim no)
 		(at 30 202 0)
 		(effects

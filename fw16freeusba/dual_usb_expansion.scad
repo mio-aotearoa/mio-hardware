@@ -77,7 +77,7 @@ fpc_w = 5.0;
 fpc_t = 0.18;
 // The exit slot moved from 22 mm to 24 mm so the ribbon clears the boss that
 // now sits at the official hole position (y = 20.5, radius 2.3, so it ends at
-// 22.8 mm). The slot stays clear of the lock-pin hole at (25.7, 29.2).
+// 22.8 mm). The slot stays clear of the shell latch-pin cutout at (25.7, 29.2).
 fpc_exit_y = 24;
 fpc_z = pcb_z - fpc_t;
 
@@ -227,8 +227,8 @@ module shell() {
 
 module pcb() {
     // Mounting holes match the shell bosses. The edge cutouts clear the
-    // connector bodies, the inboard notch clears the host-plug body, and the
-    // round hole clears the lock pin.
+    // connector bodies, and the inboard notch clears the host-plug body.
+    // The PCB has no lock-pin hole; the latch pin clears the shell only.
     color("#16853b")
         difference() {
             translate([pcb_x, pcb_y, pcb_z]) cube([pcb_w, pcb_d, pcb_t]);
@@ -248,8 +248,6 @@ module pcb() {
                        pcb_z - 0.1])
                 cube([host_plug_w + 2 * connector_clearance,
                       host_plug_body + connector_clearance + 0.1, pcb_t + 0.2]);
-            translate([pin_x, pin_y, pcb_z - 0.1])
-                cylinder(d = pin_d + 0.4, h = pcb_t + 0.2);
         }
 }
 

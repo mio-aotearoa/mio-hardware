@@ -10,12 +10,13 @@
         "silk_line_width": 0.1
       },
       "rules": {
-        "min_clearance": 0.15,
-        "min_copper_edge_clearance": 0.2,
+        "min_clearance": 0.12,
+        "min_copper_edge_clearance": 0.1,
         "min_track_width": 0.15,
-        "min_via_diameter": 0.6,
-        "min_via_annular_width": 0.15,
-        "min_through_hole_diameter": 0.3
+        "min_via_diameter": 0.4,
+        "min_via_annular_width": 0.1,
+        "min_through_hole_diameter": 0.2,
+        "min_hole_clearance": 0.2
       }
     }
   },
@@ -27,10 +28,10 @@
     "classes": [
       {
         "name": "Default",
-        "clearance": 0.15,
-        "track_width": 0.2,
-        "via_diameter": 0.6,
-        "via_drill": 0.3,
+        "clearance": 0.12,
+        "track_width": 0.15,
+        "via_diameter": 0.4,
+        "via_drill": 0.2,
         "wire_width": 6,
         "bus_width": 12,
         "line_style": 0,

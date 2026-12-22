@@ -211,9 +211,14 @@ Confirm STCC4 and SHT40 land patterns from their datasheets before layout.
    starts from the routed [fwair card](../fwair/pcb/fwair-21voc-card.kicad_pcb)
    block, swaps the 21VOC relief and J3 for the slots, sensors, and O₂
    front-end, and keeps the new copper in the open sensor area.
-   `build_schematic.py` generates the schematic from the board. The routing
-   is not finished: 6 connections are still open and DRC cleanup is needed
-   before ordering.
+   `build_schematic.py` generates the schematic from the board.
+   `make check` runs ERC, DRC with schematic parity, and the BOM; `make fab`
+   writes gerbers, drill data, and the assembly files to `pcb/build/fab/`.
+7. Close the CO₂ I²C pair (U1 pads 7 and 8). DRC is clean apart from these two
+   unconnected pads. The single QFN escape channel at x ≈ 144.2–144.7 mm takes
+   one track and is closed by the +3V3 via, the crystal tracks, and the
+   bottom-side decoupling caps. Move C19 or re-spin U1 to free a second
+   channel, then route and re-run `make check`.
 
 ## Generate views and print files
 

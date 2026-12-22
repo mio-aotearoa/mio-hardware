@@ -57,9 +57,11 @@
 	(constraint silk_clearance (min 0.15mm))
 )
 
+# JLCPCB capability page, read 2026-12-23: copper clearance from routed
+# board edges >= 0.2 mm.
 (rule "Edge (routed) to track clearance"
 	(condition "A.Type == 'track'")
-	(constraint edge_clearance (min 0.3mm))
+	(constraint edge_clearance (min 0.2mm))
 )
 
 #(rule "Edge (v-cut) to track clearance"
@@ -96,9 +98,23 @@
 	(constraint annular_width (min 0.075mm))
 )
 
-(rule "Clearance: hole to hole (perimeter), different nets"
+# Hole to hole, different nets. JLCPCB capability page, read 2026-12-23:
+# via to via 0.2 mm, via to pad hole 0.45 mm, pad hole to pad hole 0.5 mm.
+(rule "Clearance: hole to hole (perimeter), via to via"
 	(layer outer)
-	(condition "A.Net != B.Net")
+	(condition "A.Type == 'via' && B.Type == 'via' && A.Net != B.Net")
+	(constraint hole_to_hole (min 0.2mm))
+)
+
+(rule "Clearance: hole to hole (perimeter), via to pad hole"
+	(layer outer)
+	(condition "A.Type != B.Type && A.Net != B.Net")
+	(constraint hole_to_hole (min 0.45mm))
+)
+
+(rule "Clearance: hole to hole (perimeter), pad to pad"
+	(layer outer)
+	(condition "A.Type == 'pad' && B.Type == 'pad' && A.Net != B.Net")
 	(constraint hole_to_hole (min 0.5mm))
 )
 
@@ -108,15 +124,22 @@
 	(constraint hole_to_hole (min 0.254mm))
 )
 
+# JLCPCB capability page, read 2026-12-23: NPTH to track 0.2 mm.
 (rule "Clearance: track to NPTH hole (perimeter)"
-#	(condition "A.Pad_Type == 'NPTH, mechanical' && B.Type == 'track' && A.Net != B.Net")
 	(condition "!A.isPlated() && B.Type == 'track' && A.Net != B.Net")
-	(constraint hole_clearance (min 0.254mm))
+	(constraint hole_clearance (min 0.2mm))
 )
 
-(rule "Clearance: track to PTH hole perimeter"
-	(condition "A.isPlated() && B.Type == 'track' && A.Net != B.Net")
-	(constraint hole_clearance (min 0.33mm))
+# Via hole to track 0.2 mm and PTH pad hole to track 0.28 mm.
+# JLCPCB capability page, read 2026-12-23 (0.35 mm recommended for PTH).
+(rule "Clearance: via hole to track"
+	(condition "A.Type == 'via' && B.Type == 'track' && A.Net != B.Net")
+	(constraint hole_clearance (min 0.2mm))
+)
+
+(rule "Clearance: track to PTH pad hole perimeter"
+	(condition "A.Type == 'pad' && A.isPlated() && B.Type == 'track' && A.Net != B.Net")
+	(constraint hole_clearance (min 0.28mm))
 )
 
 # TODO: try combining with rule "Clearance: PTH to track, different nets"

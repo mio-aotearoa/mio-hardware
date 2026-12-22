@@ -19,3 +19,4 @@
 
 # Generated fabrication outputs: regenerate with `make fab`.
 /fw16freeusba/build/
+/fwair-o2-co2/pcb/build/

@@ -1,0 +1,68 @@
+# Checks and generated fabrication outputs for the O2/CO2 card.
+# Generated files go to build/ and are not committed (see ../../.gitignore).
+# The release flow is: make check, then make fab.
+
+BUILD := build
+FAB   := $(BUILD)/fab
+BOARD := o2-co2-card
+LAYERS := F.Cu,In1.Cu,In2.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts
+
+.PHONY: check erc drc bom fab preflight clean
+
+check: erc drc bom
+	@echo "check passed"
+
+erc:
+	@mkdir -p $(BUILD)
+	kicad-cli sch erc --severity-error -o $(BUILD)/$(BOARD)-erc.rpt $(BOARD).kicad_sch
+	@! grep -q '^\[' $(BUILD)/$(BOARD)-erc.rpt || (echo "ERC errors found"; exit 1)
+
+# DRC also fails on unconnected pads, so this gate covers "fully routed".
+drc:
+	@mkdir -p $(BUILD)
+	kicad-cli pcb drc --severity-error --schematic-parity -o $(BUILD)/$(BOARD)-drc.rpt $(BOARD).kicad_pcb
+	@! grep -q '^\[' $(BUILD)/$(BOARD)-drc.rpt || (echo "DRC errors found"; exit 1)
+
+bom:
+	@mkdir -p $(BUILD)
+	kicad-cli sch export bom \
+		--fields "Reference,Value,Footprint,LCSC" \
+		--labels "Designator,Comment,Footprint,LCSC Part #" \
+		--group-by "Value,Footprint,LCSC" \
+		--sort-field Reference \
+		--ref-range-delimiter "" \
+		--exclude-dnp \
+		-o $(BUILD)/$(BOARD)-bom.csv $(BOARD).kicad_sch
+
+# A board must be routed and pass DRC before it can be ordered.
+preflight: drc
+	@if ! grep -q '(segment\|(arc' $(BOARD).kicad_pcb; then \
+		echo "STOP: $(BOARD).kicad_pcb has no routed copper."; \
+		exit 1; \
+	fi
+
+# The fabrication files are gated on the routing check. Set ALLOW_UNROUTED=1 to
+# build them anyway for a review order; they must not be used to order boards.
+fab: $(if $(filter 1,$(ALLOW_UNROUTED)),,preflight)
+	@mkdir -p $(FAB)/gerbers $(FAB)/drill $(FAB)/assembly
+	kicad-cli pcb export gerbers --layers "$(LAYERS)" -o $(FAB)/gerbers $(BOARD).kicad_pcb
+	kicad-cli pcb export drill \
+		--format excellon --excellon-separate-th \
+		--generate-map --map-format gerberx2 \
+		--generate-report --report-path $(FAB)/drill/drill-report.txt \
+		-o $(FAB)/drill $(BOARD).kicad_pcb
+	kicad-cli sch export pdf -o $(FAB)/assembly/$(BOARD)-schematic.pdf $(BOARD).kicad_sch
+	kicad-cli sch export bom \
+		--fields "Reference,Value,Footprint,LCSC" \
+		--labels "Designator,Comment,Footprint,LCSC Part #" \
+		--group-by "Value,Footprint,LCSC" \
+		--sort-field Reference \
+		--exclude-dnp \
+		-o $(FAB)/assembly/$(BOARD)-bom.csv $(BOARD).kicad_sch
+	kicad-cli pcb export pos --side both --format csv --units mm --smd-only \
+		--exclude-dnp -o $(FAB)/assembly/$(BOARD)-pos.csv $(BOARD).kicad_pcb
+	(cd $(FAB) && zip -qr $(BOARD)-fabrication.zip gerbers drill)
+	@echo "wrote fabrication files under $(FAB)/"
+
+clean:
+	rm -rf $(BUILD)

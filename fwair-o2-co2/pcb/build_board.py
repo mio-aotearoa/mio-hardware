@@ -98,11 +98,11 @@ NEW_COMPONENTS = {
     "C28": ("Capacitor_SMD", "C_0402_1005Metric", "10nF", 148.2, 142.7, 0, "F"),
 }
 
-# Reuse the two removed UART test pad positions for the I2C lines.
+# Bench test pads. They sit at the exposed end, left of the O2 pod pads, so
+# the 1.0 mm pads and their 2.1 mm courtyards do not overlap other parts.
 NEW_TESTPADS = {
-    "TP_CO2_SDA": ("CO2_SDA", 151.5, 139.8),
+    "TP_CO2_SDA": ("CO2_SDA", 151.7, 139.8),
     "TP_CO2_SCL": ("CO2_SCL", 151.5, 141.9),
-    "TP_O2_ADC": ("O2_ADC", 151.5, 143.2),
 }
 
 NET_PADS = {

@@ -17,7 +17,8 @@ cable.
   fwair card Rev A RP2354A and USB-C block. It adds the thermal slots, STCC4
   U3, SHT40 U4, O2 front-end U5, J1 pod pads, and the sensor passives.
   `pcb/build_board.py` builds the board; `pcb/build_schematic.py` generates
-  the schematic and symbol library from the board.
+  the schematic and symbol library from the board. `pcb/Makefile` holds the
+  check and fabrication targets.
 - [OpenSCAD card fit model](mechanical/card-fit.scad). The model uses the
   Framework reference 30 × 32 × 6.8 mm card and a 26 × 30 × 0.8 mm PCB. It
   places the RP2354A block, the STCC4 and SHT40 sensors at the vented exposed
@@ -25,9 +26,26 @@ cable.
 - [Expansion card clearance study](clearance.scad): a section through the
   case and the bare O₂ sensor that shows the height conflict.
 
-The PCB is placed and partly routed. Routing is not finished: 6 connections
-are still open (U1 pads 7 and 8, and the four SHT40 pads) and DRC cleanup is
-needed before ordering. The plan lists the remaining layout gates.
+The PCB is routed except for two connections: the CO₂ I²C pair from U1 pads 7
+and 8. DRC reports no clearance, hole, edge, or parity violations under the
+JLCPCB rule set in `pcb/o2-co2-card.kicad_dru`, and it reports exactly those two
+unconnected pads. The QFN-60 0.4 mm escape at x ≈ 144.2–144.7 mm is the only
+channel out of that pad corner. It fits one track and is closed by the +3V3
+via, the XIN/XOUT crystal tracks, and the bottom-side decoupling caps, so the
+second net has no path in this placement. Close it by moving C19 or by
+re-spinning U1; see the layout gates in the plan.
+
+Checks and fabrication outputs:
+
+```sh
+cd pcb
+make check   # ERC, DRC with schematic parity, BOM; fails on the two open pads
+make fab     # gerbers, drill, schematic PDF, BOM, placement, zip -> build/fab/
+```
+
+`build/fab/` is not committed. Run `make fab` to regenerate it. Add
+`ALLOW_UNROUTED=1` to produce review files before the two open pads are closed;
+those files must not be used to order boards.
 
 ## Measurement limits
 

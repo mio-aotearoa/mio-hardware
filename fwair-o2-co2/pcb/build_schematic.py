@@ -64,8 +64,14 @@ for _ref in ("R5", "R7", "R8"):
 LCSC["R9"] = "C17168"
 
 
-def new_uuid() -> str:
-    return str(uuid.uuid4())
+# Deterministic UUIDs: the schematic is generated from the board, so every
+# object gets a name-based UUID. A rerun without a layout change then leaves
+# the file unchanged instead of reshuffling every UUID.
+UUID_NS = uuid.UUID("1c7b5e42-9f60-4d3a-8e17-5a2c4d9b6f02")
+
+
+def new_uuid(key: str) -> str:
+    return str(uuid.uuid5(UUID_NS, key))
 
 
 def fnum(v: float) -> str:
@@ -229,14 +235,14 @@ def main() -> None:
                 wx, wy = px + dx, py + dy
                 out.append(
                     f'\t(wire (pts (xy {fnum(px)} {fnum(py)}) (xy {fnum(wx)} {fnum(wy)})) '
-                    f'(stroke (width 0) (type default)) (uuid "{new_uuid()}"))'
+                    f'(stroke (width 0) (type default)) (uuid "{new_uuid(f"wire:{sym.ref}:{num}")}"))'
                 )
                 out.append(
                     f'\t(global_label "{net}" (shape passive) (at {fnum(wx)} {fnum(wy)} {rotation}) '
-                    f'(fields_autoplaced yes) {effect(justify=justify)} (uuid "{new_uuid()}"))'
+                    f'(fields_autoplaced yes) {effect(justify=justify)} (uuid "{new_uuid(f"label:{sym.ref}:{num}")}"))'
                 )
             else:
-                out.append(f'\t(no_connect (at {fnum(px)} {fnum(py)}) (uuid "{new_uuid()}"))')
+                out.append(f'\t(no_connect (at {fnum(px)} {fnum(py)}) (uuid "{new_uuid(f"nc:{sym.ref}:{num}")}"))')
 
     # Symbol instances.
     for sym in symbols:
@@ -251,7 +257,7 @@ def main() -> None:
         out.append(f"\t\t(on_board {'yes' if sym.on_board else 'no'})")
         out.append(f"\t\t(in_pos_files {'yes' if sym.in_pos_files else 'no'})")
         out.append("\t\t(dnp no)")
-        out.append(f'\t\t(uuid "{new_uuid()}")')
+        out.append(f'\t\t(uuid "{new_uuid(f"sym:{sym.ref}")}")')
         out.append("\t\t" + prop_block("Reference", sym.ref, ix, iy - sym.half_h - 2.54))
         out.append("\t\t" + prop_block("Value", sym.value, ix, iy + sym.half_h + 2.54))
         out.append("\t\t" + prop_block("Footprint", sym.footprint, ix, iy, hide=True))
@@ -259,7 +265,7 @@ def main() -> None:
         out.append("\t\t" + prop_block("Description", sym.description, ix, iy, hide=True))
         out.append("\t\t" + prop_block("LCSC", LCSC.get(sym.ref, ""), ix, iy, hide=True))
         for num, _net in sym.pins:
-            out.append(f'\t\t(pin "{num}" (uuid "{new_uuid()}"))')
+            out.append(f'\t\t(pin "{num}" (uuid "{new_uuid(f"pin:{sym.ref}:{num}")}"))')
         out.append("\t\t(instances")
         out.append('\t\t\t(project "o2-co2-card"')
         out.append(f'\t\t\t\t(path "/{ROOT_UUID}"')

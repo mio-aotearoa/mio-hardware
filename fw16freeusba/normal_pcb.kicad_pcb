@@ -66,10 +66,10 @@
   (gr_line (start 8.95 8.5) (end 8.95 0)
     (stroke (width 0.05) (type default)) (layer "Edge.Cuts")
     (uuid "1eaeb53f-3b23-5c1c-96b0-0fac837a881d"))
-  (gr_circle (center 1.7 17) (end 2.9 17)
+  (gr_circle (center 1.7 19.5) (end 2.9 19.5)
     (stroke (width 0.05) (type default)) (fill none) (layer "Edge.Cuts")
     (uuid "5695a9aa-7b8d-5fbe-88a9-ddee5cce0b5d"))
-  (gr_circle (center 24.3 17) (end 25.5 17)
+  (gr_circle (center 24.3 19.5) (end 25.5 19.5)
     (stroke (width 0.05) (type default)) (fill none) (layer "Edge.Cuts")
     (uuid "3e9fa89c-d321-5bbe-b194-404be3e78ad4"))
   (gr_circle (center 23.7 28.2) (end 24.9 28.2)
@@ -83,7 +83,7 @@
     (at 13 18 90) (layer "Cmts.User")
     (effects (font (size 0.8 0.8) (thickness 0.12)) (justify left))
     (uuid "d973b283-43af-5518-8968-f4358766769e"))
-  (gr_text "Boss holes at (1.7,17) and (24.3,17) use placeholder y = 18 mm; verify final boss layout"
+  (gr_text "Boss holes at (1.7,19.5) and (24.3,19.5) match Framework's official Expansion Card template: M2, 2.2 mm, 10.5 mm from the inboard edge"
     (at 13 19.5 90) (layer "Cmts.User")
     (effects (font (size 0.8 0.8) (thickness 0.12)) (justify left))
     (uuid "d0c563e9-7b22-55da-b8b9-6f3bb564e9d4"))

@@ -61,8 +61,13 @@ pcb_t = 0.8;
 pcb_x = (card_w - pcb_w) / 2;
 pcb_y = 1;
 pcb_z = 3.05;
-boss_x = 3.7;       // placeholder boss positions, moved from Framework y = 10.5
-boss_y = 18;        // to clear the connector bodies; recheck for the real board
+// M2 board and boss holes. Framework's official Expansion Card template puts
+// the two 2.2 mm holes 10.5 mm from the inboard edge (y = 19.5 mm from the
+// front edge) at x = 1.7 mm and 24.3 mm from the left edge. That is the same
+// y = 10.5 value the reference SCAD calls boss_y. It clears the USB-A body
+// (which ends at y = 14.2 mm), so the earlier move to y = 18 mm is reverted.
+boss_x = 3.7;       // 1.7 mm board hole + 2.0 mm offset from the board edge
+boss_y = 20.5;      // 10.5 mm from the board inboard edge = 19.5 mm on the board
 boss_r = 2.3;
 
 // The FPC leaves the PCB underside, exits the right side wall, and routes
@@ -70,7 +75,10 @@ boss_r = 2.3;
 show_fpc = true;
 fpc_w = 5.0;
 fpc_t = 0.18;
-fpc_exit_y = 22;
+// The exit slot moved from 22 mm to 24 mm so the ribbon clears the boss that
+// now sits at the official hole position (y = 20.5, radius 2.3, so it ends at
+// 22.8 mm). The slot stays clear of the lock-pin hole at (25.7, 29.2).
+fpc_exit_y = 24;
 fpc_z = pcb_z - fpc_t;
 
 // Render the loose parts spaced out for inspection. Set false for installed view.

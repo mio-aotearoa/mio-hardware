@@ -72,23 +72,53 @@ These facts describe the cited reference designs and forum build. They do not
 prove that a custom cable can mate safely at a particular orientation or that
 the pictured connectors fit the current CAD model.
 
+## Host plug: use the official Framework part
+
+Framework's own Expansion Card template uses Molex `1054440001` as the host
+plug, on a 0.8 mm, 26 × 30 mm board. The part is 22 circuits, 0.50 mm pitch,
+straddle mount, 0.80 mm PCB, and Molex rates the series for USB 3.2 Gen 2
+(10 Gbit/s). The plug carries one USB 2.0 pair (B6 and B7 are not loaded), so a
+USB 2.0 path is the honest rating for the USB-C port on this card. KiCad ships
+the matching land pattern as `Connector_USB:USB_C_Plug_Molex_105444`, and
+Framework publishes the same footprint in their template library.
+
+The concept currently names GCT `USB4155-03-C`. That part has no published land
+pattern dimension set (GCT sends it through SnapEDA and Ultra Librarian), needs a
+0.8–1.0 mm board, and its 6.55 mm minimum panel clearance at the plug end is
+not checked against this card. Recommendation: switch the host plug to Molex
+`1054440001`. That removes a whole unverified land pattern and gives a known
+plug datum: centred at x = 13 mm, body 2 mm from the inboard board edge.
+
+The official template also fixes the board datums used here: 0.3 mm corner
+fillets, and two 2.2 mm M2 holes at x = 1.7 mm and 24.3 mm, 19.5 mm from the
+front edge. `normal_pcb.kicad_pcb` and `dual_usb_expansion.scad` now use those
+hole positions.
+
+One outline item is still open: the USB-A body cutout ends 0.6 mm short of the
+right board edge, which leaves a 0.6 mm bridge of PCB beside the connector. A
+real board must either widen that cutout to the edge or move the connector so
+the bridge is at least 1.5 mm.
+
 ## Current files
 
 - `dual_usb_expansion.scad` and `case.scad` are visual/mechanical studies.
   They include the adapted Framework rail/latch profile, an inset lid with
-  0.25 mm cavity clearance, standoff bosses at placeholder positions,
+  0.25 mm cavity clearance, standoff bosses at the official hole positions,
   connector and inboard host-plug placeholders, and port openings scaled from
   the side photo. The PCB placeholder clears the cavity walls, the
   USB-C and USB-A bodies (front-edge cutouts), the host-plug body (inboard
   notch), and the lock-pin hole; the FPC placeholder starts under the PCB edge.
   The model uses Framework's 1.5 mm side walls and floor, plus a floor pocket
-  under the low USB-A body. The standoff bosses use placeholder positions at
-  x = 3.7 mm and 26.3 mm, y = 18 mm instead of Framework's reference y = 10.5 mm,
-  which sits under the USB-A placeholder body. The photographed prototype has
-  no PCB fixtures, so the bosses are extra placeholders. In the placeholder
-  layout the parts have no volume overlap; bosses and the FPC ribbon touch the
-  PCB underside. Port positions, connector bodies, board placement, boss
-  positions, plug geometry, and flex path are still estimates.
+  under the low USB-A body. The standoff bosses use Framework's official hole
+  position: x = 3.7 mm and 26.3 mm, 10.5 mm from the inboard edge (y = 20.5 mm
+  in card coordinates). Framework's reference y = 10.5 mm is measured from the
+  inboard edge, so it matches the 19.5 mm hole offset in their template board.
+  The FPC side slot moved to y = 24 mm so the ribbon clears the boss; a
+  geometry check shows no shell/ribbon overlap. The photographed prototype has
+  no PCB fixtures, so the bosses are extra, and must be kept or removed as a
+  design decision. In the placeholder layout the parts have no volume overlap;
+  the bosses touch the PCB underside. Port positions, connector bodies, board
+  placement, boss positions, plug geometry, and flex path are still estimates.
 - `normal_pcb.kicad_pcb` follows the SCAD PCB placeholder outline (front
   cutouts, inboard notch, boss holes, lock-pin hole) with 0 DRC violations, but
   it has no connector footprints, copper, or routing. `normal_pcb.kicad_pro` and
@@ -105,7 +135,8 @@ the pictured connectors fit the current CAD model.
 - `fp-lib-table` and `fw16freeusba.pretty/` add a project footprint library.
   It contains a local Coilcraft 0805USB land pattern and a copy of the
   Framework `PogoPads_2x4_P2.0mm` footprint. L1 and flex J5 reference them.
-  J1–J4 and J6 still need trimmed-shell drawings and verified land patterns.
+  J1 can use the stock `Connector_USB:USB_C_Plug_Molex_105444` footprint.
+  J2–J4 and J6 still need trimmed-shell drawings and verified land patterns.
 - `MEASUREMENTS.md` separates sourced dimensions from photo estimates.
 
 No connectivity or successful USB operation is represented by these schematic
@@ -145,13 +176,14 @@ Before a design is called production-ready, all of the following must be true:
    around the actual Mid Plate and latch. The 32 × 38 mm estimate in
    `MEASUREMENTS.md` is from a perspective photo and is not a production size.
 3. **Rigid-board placement:** exact trimmed-shell dimensions and footprints
-   for the USB-C receptacle and USB-A receptacle, exact USB-C host plug
-   footprint and insertion depth, plus X/Y/Z position and orientation of the
-   connectors relative to the card datum. Untrimmed footprints can be sourced
-   from distributor/EDA libraries (EasyEDA or UltraLibrarian for
-   `USB4155-03-C`; EasyEDA for `UB21F-B011-HLRG23-P`), but the Dremel-trimmed
+   for the USB-C receptacle and USB-A receptacle, plus the position and
+   orientation of the connectors relative to the card datum. The host plug
+   footprint is no longer a blocker if the Molex `1054440001` swap above is
+   taken: its land pattern is official and its datum is known. Untrimmed
+   receptacle footprints can be sourced from distributor/EDA libraries (EasyEDA
+   or UltraLibrarian for `USB4155-03-C`; EasyEDA for `UB21F-B011-HLRG23-P`), but the Dremel-trimmed
    shell shape and the resulting pad/keepout changes are not published. The
-   placeholder layout moves the bosses to y = 18 mm and cuts PCB edge openings
+   placeholder layout keeps the official hole position and cuts PCB edge openings
    for both receptacle bodies so the parts do not overlap. A real board still
    needs trimmed samples, actual footprints, required board cutouts, and final
    retention layout resolved together.

@@ -13,12 +13,14 @@ O2/CO2 sensor block from fwair-o2-co2/card-plan.md:
 - Two 1.0 mm thermal-relief slots at case Y = 12.0..13.0.
 - STCC4 U3, SHT40 U4, O2 front-end U5, and the J1 pod cable pads.
 - STCC4 pull-ups and decoupling, the O2 bias network, TIA, and ADC filter.
-- U1 pin 7 (GPIO4) = CO2_SDA, pin 8 (GPIO5) = CO2_SCL, pin 40
-  (GPIO26/ADC0) = O2_ADC.
+- U1 pin 27 (GPIO16) = CO2_SDA, pin 28 (GPIO17) = CO2_SCL, pin 40
+  (GPIO26/ADC0) = O2_ADC. The CO2 pair is on I2C0; GPIO4/GPIO5 on the left
+  column have no second escape channel.
 
 Tracks that cross the new slots and the removed sensor nets are deleted so
-the router can reconnect them. The script writes o2-co2-card.kicad_pcb.
-Route with Specctra: export DSN, run FreeRouting, import the SES.
+the router can reconnect them. The script writes o2-co2-card.kicad_pcb as an
+unrouted placement: it reads the fwair base board, not the routed card, so
+running it discards the hand routing. Route in the GUI, then run make check.
 """
 
 from __future__ import annotations

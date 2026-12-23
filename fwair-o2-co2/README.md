@@ -16,8 +16,9 @@ cable.
   and [PCB](pcb/o2-co2-card.kicad_pcb). The 4-layer, 0.8 mm board reuses the
   fwair card Rev A RP2354A and USB-C block. It adds the thermal slots, STCC4
   U3, SHT40 U4, O2 front-end U5, J1 pod pads, and the sensor passives.
-  `pcb/build_board.py` builds the board; `pcb/build_schematic.py` generates
-  the schematic and symbol library from the board. `pcb/Makefile` holds the
+  `pcb/build_board.py` builds the unrouted placement (the routing is
+  done by hand in the GUI); `pcb/build_schematic.py` generates the
+  schematic and symbol library from the board. `pcb/Makefile` holds the
   check and fabrication targets.
 - [OpenSCAD card fit model](mechanical/card-fit.scad). The model uses the
   Framework reference 30 × 32 × 6.8 mm card and a 26 × 30 × 0.8 mm PCB. It

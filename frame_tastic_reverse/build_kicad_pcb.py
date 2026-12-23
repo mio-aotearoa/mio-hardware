@@ -9,10 +9,12 @@ Source data used:
 - Pad geometry, pad layers, and net names: FlyingProbeTesting.json pins
 - Via and non-plated holes: Drill_PTH_Through_Via.DRL, Drill_NPTH_Through.DRL
 - Via pad sizes: circular pad flashes in the top copper Gerber
-- Tracks: stroked D01 segments outside G36/G37 regions on GTL/G1/G2/GBL
+- Tracks and copper-region outlines: D01 strokes on GTL/G1/G2/GBL (arcs flattened)
+- Filled copper regions: G36/G37 regions on GTL/GBL, emitted as KiCad zones
 
-Filled copper regions (G36/G37) are not reconstructed yet. Pins, vias, and
-tracks get a net only when their geometric cluster has one known pin net.
+Pins, vias, and tracks get a net when their geometric cluster has one known
+pin net. Fill regions get a net from the pins inside them, then pass that net
+to connected tracks and vias, iterating for islands that link through vias.
 
 Origin: KiCad (0,0) = bottom-left of board outline.
 """
@@ -278,7 +280,12 @@ gtl_data = parse_gerber_file(os.path.join(GER, "Gerber_TopLayer.GTL"))
 gtl_tracks = gtl_data["tracks"]
 g1_tracks = parse_gerber_file(os.path.join(GER, "Gerber_InnerLayer1.G1"))["tracks"]
 g2_tracks = parse_gerber_file(os.path.join(GER, "Gerber_InnerLayer2.G2"))["tracks"]
-gbl_tracks = parse_gerber_file(os.path.join(GER, "Gerber_BottomLayer.GBL"))["tracks"]
+gbl_data = parse_gerber_file(os.path.join(GER, "Gerber_BottomLayer.GBL"))
+gbl_tracks = gbl_data["tracks"]
+region_layers = {
+    "F.Cu": ("T", gtl_data["regions"]),
+    "B.Cu": ("B", gbl_data["regions"]),
+}
 
 # Map each via position to the circular pad flash aperture at that position.
 via_pad_diameters = {}
@@ -333,6 +340,26 @@ for index, _ in enumerate(via_holes):
 for layer_name, (_, tracks) in track_layers.items():
     for index, _ in enumerate(tracks):
         find(("track", layer_name, index))
+def point_in_polygon(px, py, polygon, edge_tolerance=0.01):
+    inside = False
+    for index in range(len(polygon)):
+        x1, y1 = polygon[index]
+        x2, y2 = polygon[(index + 1) % len(polygon)]
+        dx, dy = x2 - x1, y2 - y1
+        length2 = dx * dx + dy * dy
+        if length2 == 0:
+            distance = math.hypot(px - x1, py - y1)
+        else:
+            t = max(0.0, min(1.0, ((px - x1) * dx + (py - y1) * dy) / length2))
+            distance = math.hypot(px - (x1 + t * dx), py - (y1 + t * dy))
+        if distance <= edge_tolerance:
+            return True
+        if (y1 > py) != (y2 > py):
+            cross_x = x1 + (py - y1) * (x2 - x1) / (y2 - y1)
+            if px < cross_x:
+                inside = not inside
+    return inside
+
 
 def point_to_track_distance(px, py, track):
     x1, y1, x2, y2, width = track
@@ -423,6 +450,67 @@ track_nets = {
     layer_name: [net_for_node(("track", layer_name, index)) for index in range(len(tracks))]
     for layer_name, (_, tracks) in track_layers.items()
 }
+# Give each filled region a net when its contained pins agree. Then use the
+# region nets to label its tracks and vias, and repeat for islands that only
+# connect through vias and other regions.
+region_nets = {}
+for layer_name, (layer_code, regions) in region_layers.items():
+    layer_region_nets = []
+    for region in regions:
+        polygon = region[0]
+        nets = set()
+        for pin in pad_nodes:
+            if pin["type"] != "DIP" and pin["layer"] != layer_code:
+                continue
+            if point_in_polygon(pin["x"], pin["y"], polygon) and pin["net"]:
+                nets.add(pin["net"])
+        layer_region_nets.append(next(iter(nets)) if len(nets) == 1 else "")
+    region_nets[layer_name] = layer_region_nets
+
+for _ in range(5):
+    changed = False
+    for layer_name, (_, regions) in region_layers.items():
+        layer_tracks = track_layers[layer_name][1]
+        for region_index, region in enumerate(regions):
+            polygon = region[0]
+            region_net = region_nets[layer_name][region_index]
+            if not region_net:
+                nets = set()
+                for via_index, (_, vx, vy) in enumerate(via_holes):
+                    if point_in_polygon(vx, vy, polygon) and via_nets[via_index]:
+                        nets.add(via_nets[via_index])
+                for track_index, (x1, y1, x2, y2, _) in enumerate(layer_tracks):
+                    if track_nets[layer_name][track_index] and any(
+                        point_in_polygon(x, y, polygon)
+                        for x, y in ((x1, y1), (x2, y2), ((x1 + x2) / 2, (y1 + y2) / 2))
+                    ):
+                        nets.add(track_nets[layer_name][track_index])
+                if len(nets) == 1:
+                    region_net = next(iter(nets))
+                    region_nets[layer_name][region_index] = region_net
+                    changed = True
+            if not region_net:
+                continue
+            for track_index, (x1, y1, x2, y2, _) in enumerate(layer_tracks):
+                if track_nets[layer_name][track_index] == "" and any(
+                    point_in_polygon(x, y, polygon)
+                    for x, y in ((x1, y1), (x2, y2), ((x1 + x2) / 2, (y1 + y2) / 2))
+                ):
+                    track_nets[layer_name][track_index] = region_net
+                    changed = True
+            for via_index, (_, vx, vy) in enumerate(via_holes):
+                if via_nets[via_index] == "" and point_in_polygon(vx, vy, polygon):
+                    via_nets[via_index] = region_net
+                    changed = True
+    if not changed:
+        break
+print(
+    "Region nets: "
+    + ", ".join(
+        f"{layer_name}={sum(1 for net in nets if net)}/{len(nets)}"
+        for layer_name, nets in region_nets.items()
+    )
+)
 ambiguous_clusters = {
     root: nets for root, nets in cluster_nets.items() if len(nets) > 1
 }
@@ -477,6 +565,33 @@ with open(out_path, "w", encoding="utf-8", newline="\n") as f:
     for name, net_id in net_ids.items():
         escaped = name.replace("\\", "\\\\").replace('"', '\\"')
         f.write(f'  (net {net_id} "{escaped}")\n')
+
+    # Filled copper regions from G36/G37 become zones with a filled polygon.
+    ts_region = 3000000
+    for layer_name, (_, regions) in region_layers.items():
+        for region_index, region in enumerate(regions):
+            contour = list(region[0])
+            if len(contour) > 1 and contour[0] == contour[-1]:
+                contour = contour[:-1]
+            net_name = region_nets[layer_name][region_index]
+            net_id = net_ids.get(net_name, 0)
+            escaped = net_name.replace("\\", "\\\\").replace('"', '\\"')
+            pts_xy = "\n".join(
+                f"          (xy {fmt(to_kicad(x, y)[0])} {fmt(to_kicad(x, y)[1])})"
+                for x, y in contour
+            )
+            f.write(
+                f'  (zone (net {net_id}) (net_name "{escaped}") (layer "{layer_name}") '
+                f'(tstamp {ts_region}) (hatch edge 0.5)\n'
+            )
+            f.write("    (connect_pads yes (clearance 0))\n")
+            f.write("    (min_thickness 0.1) (filled_areas_thickness no)\n")
+            f.write("    (fill yes (thermal_gap 0.5) (thermal_bridge_width 0.5))\n")
+            f.write("    (polygon\n      (pts\n")
+            f.write(pts_xy + "\n      )\n    )\n")
+            f.write(f'    (filled_polygon\n      (layer "{layer_name}")\n      (pts\n')
+            f.write(pts_xy + "\n      )\n    )\n  )\n")
+            ts_region += 1
 
     for index, (start, end) in enumerate(outline_edges, start=1):
         sx, sy = to_kicad(*start)

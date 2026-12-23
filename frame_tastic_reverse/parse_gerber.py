@@ -9,12 +9,15 @@ Parse EasyEDA Pro Gerber files to extract:
 Gerber format (EasyEDA Pro v2.2.47.7):
 - Units: mm, coordinates = mm * 100000, leading zeros omitted.
   X12870000 = 128.70000 mm, Y-14650000 = -146.50000 mm
-- D01 = draw line, D02 = move (no draw), D03 = draw filled (pad/polygon vertex)
+- D01 = draw line (straight or arc, flattened to segments), D02 = move,
+  D03 = draw filled (pad/polygon vertex)
+- G36/G37 = filled copper region (returned as contours in 'regions')
 - G54Dxx* = start a group block for D-code xx
 - %ADDxxC,diam*% = circular aperture
 - %ADDxxR,wXh*% = rectangular/roundrect aperture
 - %ADDxxO,wXh*% = oval aperture
 """
+import math
 import re
 from collections import defaultdict
 
@@ -64,11 +67,15 @@ def parse_gerber_file(path: str):
     # ---- drawing commands ----
     pads = []                        # (dcode_str, x_mm, y_mm)
     tracks = []                      # (x1, y1, x2, y2, width_mm)
+    regions = []                     # list of region = list of contours, contour = [(x,y), ...]
     g54_blocks = defaultdict(list)   # dcode_str -> list of (draw_type, x, y)
 
     current_g54 = None
     last_pos = None
     in_region = False
+    region = None
+    contour = None
+    interpolation = 'G01'
 
     for raw_line in content.split('\n'):
         line = raw_line.strip()
@@ -80,10 +87,16 @@ def parse_gerber_file(path: str):
             continue
         if line == 'G36*':
             in_region = True
+            region = []
+            contour = None
             last_pos = None
             continue
         if line == 'G37*':
             in_region = False
+            if region:
+                regions.append(region)
+            region = None
+            contour = None
             last_pos = None
             continue
 
@@ -97,6 +110,10 @@ def parse_gerber_file(path: str):
         # The D-code immediately follows the Y coordinate with no separator
         # (e.g. ...Y-14592940D02*). The char before D is a digit, so \bD0 won't match.
         # Use D01/D02/D03 followed by * as the pattern.
+        interp_m = re.search(r'G0([123])', line)
+        if interp_m:
+            interpolation = f'G0{interp_m.group(1)}'
+
         d_m = re.search(r'D0([123])\*', line)
         if not d_m:
             continue
@@ -110,6 +127,16 @@ def parse_gerber_file(path: str):
         y = float(y_m.group(1)) / GR
 
         if in_region:
+            if draw_type == 2:
+                contour = [(x, y)]
+                region.append(contour)
+            elif draw_type == 1:
+                if contour is None:
+                    contour = [(x, y)]
+                    region.append(contour)
+                else:
+                    contour.append((x, y))
+            last_pos = (x, y)
             continue
 
         block = current_g54 or "__no_g54__"
@@ -123,7 +150,33 @@ def parse_gerber_file(path: str):
             width = aperture.get('diameter')
             if width is None:
                 width = min(aperture.get('width', 0.25), aperture.get('height', 0.25))
-            tracks.append((last_pos[0], last_pos[1], x, y, width))
+            if interpolation in ('G02', 'G03'):
+                i_m = re.search(r'I(-?\d+)', line)
+                j_m = re.search(r'J(-?\d+)', line)
+                cx = last_pos[0] + (float(i_m.group(1)) / GR if i_m else 0.0)
+                cy = last_pos[1] + (float(j_m.group(1)) / GR if j_m else 0.0)
+                radius = math.hypot(last_pos[0] - cx, last_pos[1] - cy)
+                start_angle = math.atan2(last_pos[1] - cy, last_pos[0] - cx)
+                end_angle = math.atan2(y - cy, x - cx)
+                sweep = end_angle - start_angle
+                if interpolation == 'G02':
+                    while sweep >= 0:
+                        sweep -= 2 * math.pi
+                else:
+                    while sweep <= 0:
+                        sweep += 2 * math.pi
+                steps = max(1, int(math.ceil(abs(math.degrees(sweep)) / 5.0)))
+                points = [
+                    (
+                        cx + radius * math.cos(start_angle + sweep * index / steps),
+                        cy + radius * math.sin(start_angle + sweep * index / steps),
+                    )
+                    for index in range(steps + 1)
+                ]
+                for first, second in zip(points, points[1:]):
+                    tracks.append((first[0], first[1], second[0], second[1], width))
+            else:
+                tracks.append((last_pos[0], last_pos[1], x, y, width))
 
         if draw_type in (1, 2, 3):
             last_pos = (x, y)
@@ -162,6 +215,7 @@ def parse_gerber_file(path: str):
         'circular_pad_positions': circular_pad_positions,
         'polygonal_pads': polygonal_pads,
         'tracks': tracks,
+        'regions': regions,
         'g54_blocks': dict(g54_blocks),
     }
 

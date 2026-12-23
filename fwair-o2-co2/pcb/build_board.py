@@ -270,11 +270,15 @@ def add_sht40_inner_keepout(board):
 # under the STCC4 cap, because copper there couples the thermal-conductivity
 # sensor to the board. Tracks and vias stay allowed in that area.
 STCC4_AT = (140.0, 150.8)
+_POLY_KEEP: list = []
 
 
 def add_gnd_pours(board):
     outline = pcbnew.SHAPE_POLY_SET()
     board.GetBoardPolygonOutlines(outline, True)
+    # SetOutline keeps a pointer to this polygon, not a copy, so hold it for
+    # as long as the board lives.
+    _POLY_KEEP.append(outline)
     gnd = board.FindNet("GND")
     for layer in (pcbnew.F_Cu, pcbnew.B_Cu):
         zone = pcbnew.ZONE(board)
@@ -399,6 +403,17 @@ def main():
     add_gnd_pours(board)
     for name, x0, y0, x1, y1 in KEEPOUTS:
         add_keepout(board, nets["GND"], name, x0, y0, x1, y1)
+
+    # 3D bodies for the two parts the KiCad libraries have no model for.
+    # The local library footprints carry the STCC4 and SHT40 models already.
+    for ref, name in (("U1", "RP2350A_QFN60.wrl"), ("L1", "AOTA_B201610S3R3.wrl")):
+        fp = next((f for f in board.GetFootprints() if f.GetReference() == ref), None)
+        if fp is None:
+            continue
+        fp.Models().clear()
+        model = pcbnew.FP_3DMODEL()
+        model.m_Filename = "${KIPRJMOD}/o2-co2.3dshapes/" + name
+        fp.Add3DModel(model)
 
     strip_silkscreen(board)
     try:

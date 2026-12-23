@@ -236,4 +236,15 @@
 			(uuid "0de80dc1-5442-474a-9a9a-6c870bbf00bd")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/o2-co2.3dshapes/STCC4.wrl"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
 	)
+)

@@ -36,6 +36,10 @@ Reviewed on 23 December 2026. Files: `pcb/o2-co2-card.kicad_pcb`,
   hole-to-hole 0.2 / 0.45 / 0.5 mm.
 - A GND pour fills F.Cu and B.Cu, with island removal on. A fill keepout
   covers the STCC4 cap and the SHT40 rule areas stop the fill there too.
+- Every placed part has a 3D body. The STCC4, SHT40, RP2350A, and L1 bodies
+  are simple WRL boxes in `pcb/o2-co2.3dshapes/`, because the KiCad libraries
+  have no model for those packages. J1, the test pads, and the mounting holes
+  have no body, as they are bare copper or holes.
 - The placement file lists 57 parts (23 bottom, 34 top) and includes L1. The
   test pads TP1 to TP10 carry the nets that `README.md` lists.
 

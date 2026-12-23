@@ -20,3 +20,6 @@
 # Generated fabrication outputs: regenerate with `make fab`.
 /fw16freeusba/build/
 /fwair-o2-co2/pcb/build/
+
+# FrameTastic reverse-engineering outputs: regenerate with the documented commands.
+/frame_tastic_reverse/FrameTastic_Seeed-drc.rpt

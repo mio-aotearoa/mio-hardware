@@ -1,39 +1,41 @@
 #!/usr/bin/env python3
 """
 Build a KiCad 10 .kicad_pcb for FrameTastic (Seeed variant) from the
-published Gerbers + BOM + FlyingProbeTesting.json.
+published Gerbers, BOM, FlyingProbeTesting.json, and drill files.
 
-Evidence-backed reconstruction priorities:
-- Board outline from GKO (already done)
-- Drill positions/diameters from drill files (already done)
-- Component positions+rotations from FlyingProbeTesting.json (already done)
-- Pad shapes/sizes from GTL apertures (already done)
-- Pad positions from GTL D03 draws, matched by proximity (already done)
+Source data used:
+- Board outline and notch: Gerber_BoardOutlineLayer.GKO
+- Component centers and rotations: FlyingProbeTesting.json components
+- Pad geometry, pad layers, and net names: FlyingProbeTesting.json pins
+- Via and non-plated holes: Drill_PTH_Through_Via.DRL, Drill_NPTH_Through.DRL
+- Via pad sizes: circular pad flashes in the top copper Gerber
+- Tracks: stroked D01 segments outside G36/G37 regions on GTL/G1/G2/GBL
 
-Stroked D01 segments outside G36/G37 filled regions are emitted as KiCad
-copper tracks. Their widths come from the active Gerber apertures. The
-filled regions themselves and net connectivity are not reconstructed.
+Filled copper regions (G36/G37) are not reconstructed yet. Pins, vias, and
+tracks get a net only when their geometric cluster has one known pin net.
 
 Origin: KiCad (0,0) = bottom-left of board outline.
-All coordinates converted from Gerber mm*100000 (4 int, 5 dec, leading zeros omitted)
-and from fly-probe mils (*0.0254) to mm.
 """
 
-import re, json, math, os, sys, itertools
+import json
+import math
+import os
+import re
+import sys
 from collections import defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GER = os.path.join(HERE, "gerbers")
 
-# Import the Gerber parser
 sys.path.insert(0, HERE)
 from parse_gerber import parse_gerber_file
 
 # ---------------------------------------------------------------------------
-# 1. Parse board outline from GKO (Gerber_BoardOutlineLayer.GKO)
+# 1. Board outline from GKO
 # ---------------------------------------------------------------------------
 with open(os.path.join(GER, "Gerber_BoardOutlineLayer.GKO")) as f:
     gko = f.read()
+
 
 def parse_gerber_edges(txt, d_code):
     marker = f"G54D{d_code}*"
@@ -98,6 +100,7 @@ def parse_gerber_edges(txt, d_code):
         current = endpoint
     return edges
 
+
 outline_edges = [
     (start, end)
     for start, end in parse_gerber_edges(gko, "10")
@@ -132,6 +135,7 @@ for start, end in outline_edges:
     if normalized_edge[0] != normalized_edge[1]:
         normalized_outline_edges.append(tuple(normalized_edge))
 outline_edges = normalized_outline_edges
+
 endpoint_degree = defaultdict(int)
 for start, end in outline_edges:
     endpoint_degree[(round(start[0], 5), round(start[1], 5))] += 1
@@ -147,10 +151,9 @@ while len(open_endpoints) >= 2:
     if closest is None or closest[0] > 0.35:
         break
     _, first, second = closest
-    start = open_endpoints[first]
-    end = open_endpoints[second]
-    outline_edges.append((start, end))
+    outline_edges.append((open_endpoints[first], open_endpoints[second]))
     open_endpoints = [point for index, point in enumerate(open_endpoints) if index not in (first, second)]
+
 outer_pts = [point for edge in outline_edges for point in edge]
 if not outer_pts:
     raise ValueError("No D10 board-outline strokes found in Gerber")
@@ -158,203 +161,302 @@ if not outer_pts:
 ox = min(p[0] for p in outer_pts)
 oy = min(p[1] for p in outer_pts)
 
+
 def to_kicad(x_mm, y_mm):
     """Convert Gerber mm to KiCad mm with origin at bottom-left of outline."""
     return (x_mm - ox, y_mm - oy)
 
+
 # ---------------------------------------------------------------------------
-# 2. Parse drills
+# 2. Drills (coord units are mm in these EasyEDA drill files)
 # ---------------------------------------------------------------------------
 def parse_drill(fname):
     with open(os.path.join(GER, fname)) as f:
-        t = f.read()
-    tools = {}
-    for m in re.finditer(r"T(\d+)C([\d.]+)", t):
-        tools[m.group(1)] = float(m.group(2))
+        text = f.read()
+    tools = {m.group(1): float(m.group(2)) for m in re.finditer(r"T(\d+)C([\d.]+)", text)}
     holes = []
-    blocks = re.split(r"(T\d+|M30)", t)
-    cur_tool = None
-    for b in blocks:
-        if re.match(r"T\d+", b):
-            cur_tool = b[1:]
-        elif re.match(r"M30", b):
-            cur_tool = None
-        else:
-            for m in re.finditer(r"X(-?\d+(?:\.\d+)?)Y(-?\d+(?:\.\d+)?)", b):
-                holes.append((cur_tool, float(m.group(1)) / 100000.0, float(m.group(2)) / 100000.0))
-    return tools, holes
+    current_tool = None
+    for line in text.splitlines():
+        line = line.strip()
+        tool_match = re.match(r"T(\d+)$", line)
+        if tool_match:
+            current_tool = tool_match.group(1)
+            continue
+        if line.startswith("M30"):
+            current_tool = None
+            continue
+        hole_match = re.match(r"X(-?[\d.]+)Y(-?[\d.]+)", line)
+        if current_tool and hole_match:
+            holes.append(
+                (
+                    tools[current_tool],
+                    float(hole_match.group(1)),
+                    float(hole_match.group(2)),
+                )
+            )
+    return holes
 
-pth_tools, pth_holes = parse_drill("Drill_PTH_Through.DRL")
-npth_tools, npth_holes = parse_drill("Drill_NPTH_Through.DRL")
-via_tools, via_holes = parse_drill("Drill_PTH_Through_Via.DRL")
 
-def dedup(holes):
-    seen = set()
-    out = []
-    for tool, x, y in holes:
-        key = (round(x, 4), round(y, 4), tool)
-        if key not in seen:
-            seen.add(key)
-            out.append((tool, x, y))
-    return out
+via_holes = parse_drill("Drill_PTH_Through_Via.DRL")
+npth_holes = parse_drill("Drill_NPTH_Through.DRL")
 
-pth_holes = dedup(pth_holes)
-npth_holes = dedup(npth_holes)
-via_holes = dedup(via_holes)
+# Non-plated mounting holes are also listed in the probe file as H1/H2.
+# They are emitted from the probe file pins as np_thru_hole pads below.
+mounting_holes = [
+    (diameter, x, y) for diameter, x, y in npth_holes if diameter >= 2.0
+]
+small_npth_holes = [
+    (diameter, x, y) for diameter, x, y in npth_holes if diameter < 2.0
+]
 
 # ---------------------------------------------------------------------------
-# 3. Component positions from FlyingProbeTesting.json
+# 3. Probe file: components, pins, nets
 # ---------------------------------------------------------------------------
 with open(os.path.join(GER, "FlyingProbeTesting.json")) as f:
-    j = json.load(f)
+    probe = json.load(f)
 
-rows = j["components"]["rows"]
-seen = {}
-for r in rows:
-    if len(r) >= 6:
-        desig = str(r[1]).strip() if r[1] else str(r[0]).strip()
-        name = str(r[1]) if r[1] else ""
-        layer = str(r[2]) if r[2] else "T"
-        x_mil = float(r[3])
-        y_mil = float(r[4]) if len(r) > 4 else 0.0
-        angle = float(r[5]) if len(r) > 5 else 0.0
-        if desig not in seen:
-            seen[desig] = (name, layer, x_mil, y_mil, angle)
+MIL_TO_MM = 0.0254
+components = {}
+for row in probe["components"]["rows"]:
+    ref = str(row[1]).strip() if row[1] else str(row[0]).strip()
+    components[ref] = {
+        "layer": str(row[2]) if row[2] else "T",
+        "x": float(row[3]) * MIL_TO_MM,
+        "y": float(row[4]) * MIL_TO_MM,
+        "angle": float(row[5]) if len(row) > 5 else 0.0,
+    }
 
-def comp_pos(desig):
-    name, layer, x_mil, y_mil, angle = seen[desig]
-    x_mm = x_mil * 0.0254
-    y_mm = y_mil * 0.0254
-    xk, yk = to_kicad(x_mm, y_mm)
-    return xk, yk, angle, layer
-
-# ---------------------------------------------------------------------------
-# 4. Parse track data from copper layers
-# ---------------------------------------------------------------------------
-def get_tracks_from_gerber(path):
-    """Extract stroked D01 segments outside filled Gerber regions."""
-    d = parse_gerber_file(path)
-    return d['tracks']
-
-# Parse tracks from all copper layers
-gtl_tracks = get_tracks_from_gerber(os.path.join(GER, "Gerber_TopLayer.GTL"))
-g1_tracks = get_tracks_from_gerber(os.path.join(GER, "Gerber_InnerLayer1.G1"))
-g2_tracks = get_tracks_from_gerber(os.path.join(GER, "Gerber_InnerLayer2.G2"))
-gbl_tracks = get_tracks_from_gerber(os.path.join(GER, "Gerber_BottomLayer.GBL"))
-
-print(f"GTL tracks: {len(gtl_tracks)}, G1: {len(g1_tracks)}, G2: {len(g2_tracks)}, GBL: {len(gbl_tracks)}")
-
-# ---------------------------------------------------------------------------
-# 5. Parse GTL pad data for real pad geometry (existing logic, preserved)
-# ---------------------------------------------------------------------------
-try:
-    gtl_data = parse_gerber_file(os.path.join(GER, "Gerber_TopLayer.GTL"))
-    gtl_apertures = gtl_data['apertures']
-    gtl_circular = gtl_data['circular_pad_positions']
-    gtl_polygonal = gtl_data['polygonal_pads']
-except Exception as e:
-    print(f"Warning: could not parse GTL: {e}")
-    gtl_apertures = {}
-    gtl_circular = {}
-    gtl_polygonal = {}
-
-# Match GTL D-codes to components by proximity
-fp_positions = {}
-for desig, (name, layer, x_mil, y_mil, angle) in seen.items():
-    x_mm = x_mil * 0.0254
-    y_mm = y_mil * 0.0254
-    fp_positions[desig] = (x_mm, y_mm, angle)
-
-dcode_to_component = defaultdict(list)
-for dcode, positions in itertools.chain(
-    gtl_circular.items(),
-    ((dc, [p[0] for p in polys]) for dc, polys in gtl_polygonal.items())
-):
-    if dcode not in gtl_apertures:
+pin_fields = {name: index for index, name in enumerate(probe["pins"]["fields"])}
+pins = defaultdict(list)
+for row in probe["pins"]["rows"]:
+    pin_name = str(row[pin_fields["PIN_NAME"]]).strip()
+    ref, _, pin_number = pin_name.partition("_")
+    # PAD* rows duplicate the real component pads in the probe file. Skip them.
+    if ref.startswith("PAD") or ref not in components:
         continue
-    ap = gtl_apertures[dcode]
-    if ap['type'] == 'circle' and ap.get('diameter', 999) < 0.55:
+    pins[ref].append(
+        {
+            "name": pin_name,
+            "number": pin_number,
+            "x": float(row[pin_fields["PIN_X"]]) * MIL_TO_MM,
+            "y": float(row[pin_fields["PIN_Y"]]) * MIL_TO_MM,
+            "layer": row[pin_fields["LAYER"]],
+            "type": row[pin_fields["PIN_TYPE"]],
+            "net": str(row[pin_fields["NET_NAME"]]).strip(),
+            "shape": row[pin_fields["PAD_SHAPE"]],
+            "size_x": float(row[pin_fields["PAD_SIZEX"]]) * MIL_TO_MM,
+            "size_y": float(row[pin_fields["PAD_SIZEY"]]) * MIL_TO_MM,
+            "hole": float(row[pin_fields["HOLE_SIZE"]]) * MIL_TO_MM,
+            "angle": float(row[pin_fields["PAD_ANGLE"]]),
+        }
+    )
+
+# Deduplicate pins that appear once per copper side (through-hole pins).
+deduped_pins = {}
+for ref, ref_pins in pins.items():
+    grouped = {}
+    for pin in ref_pins:
+        key = (pin["name"], round(pin["x"], 4), round(pin["y"], 4))
+        grouped.setdefault(key, pin)
+    deduped_pins[ref] = list(grouped.values())
+
+net_names = sorted(
+    {
+        pin["net"]
+        for ref, ref_pins in deduped_pins.items()
+        for pin in ref_pins
+        if pin["net"]
+        and not (ref in ("H1", "H2") and pin["hole"] >= 2.0)
+    }
+)
+net_ids = {name: index + 1 for index, name in enumerate(net_names)}
+
+# ---------------------------------------------------------------------------
+# 4. Gerber parsed data: tracks and via pad sizes
+# ---------------------------------------------------------------------------
+gtl_data = parse_gerber_file(os.path.join(GER, "Gerber_TopLayer.GTL"))
+gtl_tracks = gtl_data["tracks"]
+g1_tracks = parse_gerber_file(os.path.join(GER, "Gerber_InnerLayer1.G1"))["tracks"]
+g2_tracks = parse_gerber_file(os.path.join(GER, "Gerber_InnerLayer2.G2"))["tracks"]
+gbl_tracks = parse_gerber_file(os.path.join(GER, "Gerber_BottomLayer.GBL"))["tracks"]
+
+# Map each via position to the circular pad flash aperture at that position.
+via_pad_diameters = {}
+for dcode, positions in gtl_data["circular_pad_positions"].items():
+    aperture = gtl_data["apertures"].get(dcode, {})
+    if aperture.get("type") != "circle":
         continue
-    for pos in positions:
-        best_desig = None
-        best_dist = 999
-        for desig, (cx, cy, _) in fp_positions.items():
-            d = math.dist((pos[0], pos[1]), (cx, cy))
-            if d < best_dist:
-                best_dist = d
-                best_desig = desig
-        if best_desig and best_dist < 8.0:
-            dcode_to_component[dcode].append((best_desig, pos[0], pos[1], ap))
-
-component_pads = defaultdict(list)
-for dcode, pad_list in dcode_to_component.items():
-    for desig, px, py, ap in pad_list:
-        component_pads[desig].append((dcode, px, py, ap))
-
-print(f"\nComponents with Gerber pad data: {len(component_pads)}")
-for desig in sorted(component_pads):
-    pads = component_pads[desig]
-    dcs = sorted(set(dc for dc, _, _, _ in pads))
-    print(f"  {desig}: {len(pads)} pads, D-codes {dcs}")
+    for x, y in positions:
+        via_pad_diameters[(round(x, 3), round(y, 3))] = aperture["diameter"]
 
 # ---------------------------------------------------------------------------
-# 6. Footprint specs and BOM mapping (existing, preserved)
+# 4b. Infer net names for tracks and vias from geometric contact
 # ---------------------------------------------------------------------------
-footprint_specs = {
-    "C0603_2pin": (1.6, 0.8, [("1", -0.45, 0), ("2", 0.45, 0)], 0.6, 0.3, "horizontal"),
-    "C0402_2pin": (1.0, 0.5, [("1", -0.25, 0), ("2", 0.25, 0)], 0.3, 0.3, "horizontal"),
-    "R0402_2pin": (1.0, 0.5, [("1", -0.25, 0), ("2", 0.25, 0)], 0.3, 0.3, "horizontal"),
-    "SOT23_3pin": (2.9, 1.3, [("1", 0, 0.95), ("2", 0, 0), ("3", 0, -0.95)], 0.6, 0.6, "vertical"),
-    "SOT25_5pin": (2.9, 1.6, [("1", 0, 1.9), ("2", 0, 0.95), ("3", 0, 0), ("4", 0, -0.95), ("5", 0, -1.9)], 0.6, 0.6, "vertical"),
-    "SOT723_3pin": (1.2, 0.8, [("1", -0.6, 0), ("2", 0, 0), ("3", 0.6, 0)], 0.4, 0.4, "horizontal"),
-    "SOIC8_8pin": (4.9, 3.9, [("1", -3.81, 0), ("2", -2.54, 0), ("3", -1.27, 0), ("4", 0, 0), ("5", 0, 0), ("6", 1.27, 0), ("7", 2.54, 0), ("8", 3.81, 0)], 0.6, 0.6, "horizontal"),
-    "QFN28_placeholder": (4.0, 4.0, [], 0, 0, "square"),
-    "Crystal4pin": (3.2, 2.5, [("1", -1.6, -1.25), ("2", 1.6, -1.25), ("3", 1.6, 1.25), ("4", -1.6, 1.25)], 0.4, 0.4, "square"),
-    "SOT25_5pin_AP2112": (2.9, 1.6, [("1", 0, 1.9), ("2", 0, 0.95), ("3", 0, 0), ("4", 0, -0.95), ("5", 0, -1.9)], 0.6, 0.6, "vertical"),
-    "USB_C_SMD_placeholder": (2.0, 3.0, [], 0, 0, "rectangular"),
-    "MountingHole_2.2mm": (2.2, 2.2, [], 0, 0, "hole"),
-    "TestPoint_1.5x1.5": (1.5, 1.5, [("1", 0, 0)], 1.5, 1.5, "single"),
-    "TS1010B_switch": (3.3, 2.5, [], 0, 0, "switch"),
-    "LED0402": (1.0, 0.5, [("1", -0.25, 0), ("2", 0.25, 0)], 0.3, 0.3, "horizontal"),
-    "WIRELM_WioSX1262": (5.0, 3.0, [], 0, 0, "module"),
+# EasyEDA's probe export gives nets on component pins only. Join pins, vias,
+# and track endpoints that touch, then give a cluster a net only when every
+# pin in that cluster has the same net. Ambiguous clusters stay netless.
+track_layers = {
+    "F.Cu": ("T", gtl_tracks),
+    "In1.Cu": ("1", g1_tracks),
+    "In2.Cu": ("2", g2_tracks),
+    "B.Cu": ("B", gbl_tracks),
 }
 
-bom_to_footprint = {
-    "C3": "C0603_2pin", "C4": "C0603_2pin", "C5": "C0603_2pin",
-    "C22": "C0603_2pin", "C23": "C0603_2pin",
-    "C6": "C0402_2pin", "C7": "C0402_2pin", "C8": "C0402_2pin",
-    "C12": "C0402_2pin", "C21": "C0402_2pin", "C24": "C0402_2pin",
-    "Q3": "SOT23_3pin",
-    "R2": "R0402_2pin", "R3": "R0402_2pin", "R4": "R0402_2pin", "R5": "R0402_2pin",
-    "U2": "QFN28_placeholder",
-    "U10": "Crystal4pin",
-    "U11": "SOIC8_8pin",
-    "U12": "SOT25_5pin",
-    "U13": "WIRELM_WioSX1262",
-    "USB1": "USB_C_SMD_placeholder",
-    "H1": "MountingHole_2.2mm", "H2": "MountingHole_2.2mm",
-    "TP1": "TestPoint_1.5x1.5", "TP2": "TestPoint_1.5x1.5",
-    "TP3": "TestPoint_1.5x1.5", "TP4": "TestPoint_1.5x1.5",
-    "BOOT": "TS1010B_switch",
-    "TX": "LED0402",
-    "D3": "SOT723_3pin",
+pad_nodes = []
+for ref, comp in components.items():
+    if not deduped_pins.get(ref):
+        continue
+    for pin in deduped_pins[ref]:
+        if ref in ("H1", "H2") and pin["hole"] >= 2.0:
+            continue
+        pad_nodes.append(pin)
+
+parent = {}
+
+def find(node):
+    parent.setdefault(node, node)
+    while parent[node] != node:
+        parent[node] = parent[parent[node]]
+        node = parent[node]
+    return node
+
+def union(a, b):
+    ra, rb = find(a), find(b)
+    if ra != rb:
+        parent[rb] = ra
+
+# Register nodes.
+for index, _ in enumerate(pad_nodes):
+    find(("pad", index))
+for index, _ in enumerate(via_holes):
+    find(("via", index))
+for layer_name, (_, tracks) in track_layers.items():
+    for index, _ in enumerate(tracks):
+        find(("track", layer_name, index))
+
+def point_to_track_distance(px, py, track):
+    x1, y1, x2, y2, width = track
+    dx, dy = x2 - x1, y2 - y1
+    length2 = dx * dx + dy * dy
+    if length2 == 0:
+        return math.hypot(px - x1, py - y1), width
+    t = max(0.0, min(1.0, ((px - x1) * dx + (py - y1) * dy) / length2))
+    cx, cy = x1 + t * dx, y1 + t * dy
+    return math.hypot(px - cx, py - cy), width
+
+def segment_intersects_pad(x1, y1, x2, y2, pin, tolerance=0.01):
+    # Transform the segment into the pad frame and clip it to the rectangle.
+    angle = math.radians(-pin["angle"])
+    cos_a, sin_a = math.cos(angle), math.sin(angle)
+    rel = []
+    for px, py in ((x1, y1), (x2, y2)):
+        dx = px - pin["x"]
+        dy = py - pin["y"]
+        rel.append((dx * cos_a - dy * sin_a, dx * sin_a + dy * cos_a))
+    (ax, ay), (bx, by) = rel
+    dx, dy = bx - ax, by - ay
+    half_x = pin["size_x"] / 2 + tolerance
+    half_y = pin["size_y"] / 2 + tolerance
+    t0, t1 = 0.0, 1.0
+    for p, q in (
+        (-dx, ax + half_x),
+        (dx, half_x - ax),
+        (-dy, ay + half_y),
+        (dy, half_y - ay),
+    ):
+        if abs(p) < 1e-12:
+            if q < 0:
+                return False
+            continue
+        t = q / p
+        if p < 0:
+            t0 = max(t0, t)
+        else:
+            t1 = min(t1, t)
+        if t0 > t1:
+            return False
+    return True
+
+# Connect track endpoints to pads, vias, and other tracks.
+for layer_name, (layer_code, tracks) in track_layers.items():
+    for index, track in enumerate(tracks):
+        x1, y1, x2, y2, width = track
+        track_node = ("track", layer_name, index)
+        for pad_index, pin in enumerate(pad_nodes):
+            if pin["type"] == "DIP" or pin["layer"] == layer_code:
+                if segment_intersects_pad(x1, y1, x2, y2, pin):
+                    union(track_node, ("pad", pad_index))
+        for via_index, (diameter, vx, vy) in enumerate(via_holes):
+            xk_via = vx + ox
+            yk_via = vy + oy
+            pad_diameter = via_pad_diameters.get((round(vx, 3), round(vy, 3)), 0.61)
+            distance, _ = point_to_track_distance(vx, vy, track)
+            if distance <= pad_diameter / 2 + width / 2:
+                union(track_node, ("via", via_index))
+        # Endpoint to other tracks on the same layer (endpoint or interior).
+        for other_index, other in enumerate(tracks):
+            if other_index == index:
+                continue
+            for px, py in ((x1, y1), (x2, y2)):
+                distance, _ = point_to_track_distance(px, py, other)
+                if distance <= 0.02:
+                    union(track_node, ("track", layer_name, other_index))
+
+def via_net_names():
+    cluster_nets = defaultdict(set)
+    for pad_index, pin in enumerate(pad_nodes):
+        net = pin["net"]
+        if net:
+            cluster_nets[find(("pad", pad_index))].add(net)
+    return cluster_nets
+
+cluster_nets = via_net_names()
+
+def net_for_node(node):
+    nets = cluster_nets.get(find(node), set())
+    if len(nets) == 1:
+        return next(iter(nets))
+    return ""
+
+via_nets = [net_for_node(("via", index)) for index in range(len(via_holes))]
+track_nets = {
+    layer_name: [net_for_node(("track", layer_name, index)) for index in range(len(tracks))]
+    for layer_name, (_, tracks) in track_layers.items()
 }
+ambiguous_clusters = {
+    root: nets for root, nets in cluster_nets.items() if len(nets) > 1
+}
+print(
+    "Net inference: "
+    f"{sum(1 for net in via_nets if net)}/{len(via_nets)} vias, "
+    f"{sum(1 for nets in track_nets.values() for net in nets if net)}/"
+    f"{sum(len(nets) for nets in track_nets.values())} tracks, "
+    f"{len(ambiguous_clusters)} ambiguous clusters"
+)
 
 # ---------------------------------------------------------------------------
-# 7. Write the PCB file
+# 5. Write PCB
 # ---------------------------------------------------------------------------
 board_w = max(p[0] for p in outer_pts) - ox
 board_h = max(p[1] for p in outer_pts) - oy
 
+
+def fmt(value):
+    return f"{value:.5f}"
+
+
 out_path = os.path.join(HERE, "FrameTastic_Seeed.kicad_pcb")
 with open(out_path, "w", encoding="utf-8", newline="\n") as f:
     f.write("(kicad_pcb (version 20240108) (generator pcbnew)\n")
-    f.write(f"  (general (last_trace_width 0.25) (trace_clearance 0.2) (zone_clearance 0.2) (via_clearance 0.2))\n")
+    f.write("  (general (last_trace_width 0.25) (trace_clearance 0.2) (zone_clearance 0.2) (via_clearance 0.2))\n")
     f.write("  (layers\n")
-    f.write('    (0 "F.Cu" signal)\n')
-    f.write('    (4 "In1.Cu" signal)\n')
-    f.write('    (6 "In2.Cu" signal)\n')
-    f.write('    (2 "B.Cu" signal)\n')
+    for layer_id, layer_name, layer_type in (
+        (0, "F.Cu", "signal"),
+        (4, "In1.Cu", "signal"),
+        (6, "In2.Cu", "signal"),
+        (2, "B.Cu", "signal"),
+    ):
+        f.write(f'    ({layer_id} "{layer_name}" {layer_type})\n')
     f.write('    (9 "F.Adhes" user "F.Adhesive")\n')
     f.write('    (11 "B.Adhes" user "B.Adhesive")\n')
     f.write('    (13 "F.Paste" user)\n')
@@ -371,150 +473,138 @@ with open(out_path, "w", encoding="utf-8", newline="\n") as f:
     f.write('    (35 "F.Fab" user)\n')
     f.write('    (33 "B.Fab" user)\n')
     f.write("  )\n")
-    f.write(f"  (net 0 \"\")\n")
+    f.write('  (net 0 "")\n')
+    for name, net_id in net_ids.items():
+        escaped = name.replace("\\", "\\\\").replace('"', '\\"')
+        f.write(f'  (net {net_id} "{escaped}")\n')
 
     for index, (start, end) in enumerate(outline_edges, start=1):
         sx, sy = to_kicad(*start)
         ex, ey = to_kicad(*end)
         f.write(
-            f'  (gr_line (start {sx:.5f} {sy:.5f}) (end {ex:.5f} {ey:.5f}) '
+            f'  (gr_line (start {fmt(sx)} {fmt(sy)}) (end {fmt(ex)} {fmt(ey)}) '
             f'(layer "Edge.Cuts") (width 0.05) (tstamp {index}))\n'
         )
 
     # Stroked D01 paths outside Gerber region fills become unconnected tracks.
-
     ts_track = 2000000
+    track_counts = {}
+    for layer_name, (_, tracks) in track_layers.items():
+        track_counts[layer_name] = len(tracks)
+        for index, (x1, y1, x2, y2, width) in enumerate(tracks):
+            xk1, yk1 = to_kicad(x1, y1)
+            xk2, yk2 = to_kicad(x2, y2)
+            net_id = net_ids.get(track_nets[layer_name][index], 0)
+            f.write(
+                f"  (segment (start {fmt(xk1)} {fmt(yk1)}) (end {fmt(xk2)} {fmt(yk2)}) "
+                f"(width {fmt(width)}) (layer {layer_name}) (net {net_id}) (tstamp {ts_track}))\n"
+            )
+            ts_track += 1
 
-    # GTL (top copper) tracks — these are the real routing on the top layer
-    gtl_count = 0
-    for x1, y1, x2, y2, width in gtl_tracks:
-        xk1, yk1 = to_kicad(x1, y1)
-        xk2, yk2 = to_kicad(x2, y2)
-        f.write(f"  (segment (start {xk1:.5f} {yk1:.5f}) (end {xk2:.5f} {yk2:.5f}) (width {width:.5f}) (layer F.Cu) (tstamp {ts_track}))\n")
-        ts_track += 1
-        gtl_count += 1
-    print(f"  Written {gtl_count} GTL (top copper) track segments on F.Cu")
-
-    for x1, y1, x2, y2, width in g1_tracks:
-        xk1, yk1 = to_kicad(x1, y1)
-        xk2, yk2 = to_kicad(x2, y2)
-        f.write(f"  (segment (start {xk1:.5f} {yk1:.5f}) (end {xk2:.5f} {yk2:.5f}) (width {width:.5f}) (layer In1.Cu) (tstamp {ts_track}))\n")
-        ts_track += 1
-    print(f"  Written {len(g1_tracks)} G1 (inner layer 1) track segments on In1.Cu")
-
-    for x1, y1, x2, y2, width in g2_tracks:
-        xk1, yk1 = to_kicad(x1, y1)
-        xk2, yk2 = to_kicad(x2, y2)
-        f.write(f"  (segment (start {xk1:.5f} {yk1:.5f}) (end {xk2:.5f} {yk2:.5f}) (width {width:.5f}) (layer In2.Cu) (tstamp {ts_track}))\n")
-        ts_track += 1
-    print(f"  Written {len(g2_tracks)} G2 (inner layer 2) track segments on In2.Cu")
-
-    for x1, y1, x2, y2, width in gbl_tracks:
-        xk1, yk1 = to_kicad(x1, y1)
-        xk2, yk2 = to_kicad(x2, y2)
-        f.write(f"  (segment (start {xk1:.5f} {yk1:.5f}) (end {xk2:.5f} {yk2:.5f}) (width {width:.5f}) (layer B.Cu) (tstamp {ts_track}))\n")
-        ts_track += 1
-    print(f"  Written {len(gbl_tracks)} GBL (bottom copper) track segments on B.Cu")
-
-    # =========================================================================
-    # END GRAFTED TRACKS
-    # =========================================================================
-
-    # Drilled holes
-    f.write(f"  (footprint \"DrillHoles\" (at 0 0) (tstamp 1000000)\n")
-    f.write(f"    (property \"Reference\" \"H\" (at 0 0) (effects (font (size 1 1) (thickness 0.15))))\n")
-    f.write(f"    (property \"Value\" \"DrillHoles\" (at 0 0) (effects (font (size 1 1) (thickness 0.15))))\n")
+    # Vias and plain drill holes not represented by component pins.
+    f.write('  (footprint "DrillHoles" (at 0 0) (tstamp 1000000)\n')
+    f.write('    (property "Reference" "H" (at 0 0) (effects (font (size 1 1) (thickness 0.15)) hide))\n')
+    f.write('    (property "Value" "DrillHoles" (at 0 0) (effects (font (size 1 1) (thickness 0.15)) hide))\n')
     ts = 1000001
-    for tool, x, y in pth_holes:
-        diam = pth_tools[tool]
+    for index, (diameter, x, y) in enumerate(via_holes):
         xk, yk = to_kicad(x, y)
-        write = '(pad "" thru_hole circle (at ' + f'{xk:.5f} {yk:.5f} 0' + ') (size ' + f'{diam:.4f} {diam:.4f}' + ') (drill ' + f'{diam:.4f}' + ') (layers "*.Cu" "*.Mask") (net 0 ""))\n'
-        f.write(write)
+        pad_diameter = via_pad_diameters.get((round(x, 3), round(y, 3)), 0.61)
+        net_id = net_ids.get(via_nets[index], 0)
+        net_name = via_nets[index] if net_id else ""
+        # Tented vias: the solder mask layers have no via openings.
+        f.write(
+            f'    (pad "" thru_hole circle (at {fmt(xk)} {fmt(yk)} 0) '
+            f'(size {fmt(pad_diameter)} {fmt(pad_diameter)}) (drill {fmt(diameter)}) '
+            f'(layers "*.Cu") (net {net_id} "{net_name}"))\n'
+        )
         ts += 1
-    for tool, x, y in via_holes:
-        diam = via_tools[tool]
+    for diameter, x, y in small_npth_holes:
         xk, yk = to_kicad(x, y)
-        write = '(pad "" thru_hole circle (at ' + f'{xk:.5f} {yk:.5f} 0' + ') (size ' + f'{diam:.4f} {diam:.4f}' + ') (drill ' + f'{diam:.4f}' + ') (layers "*.Cu" "*.Mask") (net 0 ""))\n'
-        f.write(write)
+        f.write(
+            f'    (pad "" np_thru_hole circle (at {fmt(xk)} {fmt(yk)} 0) '
+            f'(size {fmt(diameter)} {fmt(diameter)}) (drill {fmt(diameter)}) '
+            f'(layers "*.Cu" "*.Mask") (net 0 ""))\n'
+        )
         ts += 1
-    for tool, x, y in npth_holes:
-        diam = npth_tools[tool]
-        xk, yk = to_kicad(x, y)
-        f.write(f'    (pad "" np_thru_hole circle (at {xk:.5f} {yk:.5f} 0) (size {diam:.4f} {diam:.4f}) (drill {diam:.4f}) (layers "*.Cu" "*.Mask") (net 0 ""))\n')
-        ts += 1
-    f.write(f"  )\n")
+    f.write("  )\n")
 
-    # Footprints with REAL Gerber pad data
-    placed_count = 0
-    for desig, (name, layer, x_mil, y_mil, angle) in seen.items():
-        if desig not in bom_to_footprint:
+    # Component footprints from probe-file pins.
+    shape_map = {"R": "rect", "C": "circle", "O": "oval"}
+    placed_pads = 0
+    placed_components = 0
+    for ref, comp in sorted(components.items()):
+        if not deduped_pins.get(ref):
             continue
-        fpspec_name = bom_to_footprint[desig]
-        fpspec = footprint_specs[fpspec_name]
-        body_w, body_h, fallback_pads, pad_size_x, pad_size_y, layout = fpspec
-        xk, yk = to_kicad(x_mil * 0.0254, y_mil * 0.0254)
-        rot_deg = angle
-
-        gerber_pads = component_pads.get(desig, [])
-
-        fp_name = f"FrameTastic_{desig}"
-        f.write(f"  (footprint \"{fp_name}\" (at {xk:.5f} {yk:.5f} {rot_deg:.1f}) (tstamp {ts})\n")
+        xk, yk = to_kicad(comp["x"], comp["y"])
+        f.write(f'  (footprint "FrameTastic_{ref}" (at {fmt(xk)} {fmt(yk)} 0) (tstamp {ts})\n')
         ts += 1
-        f.write(f"    (property \"Reference\" \"{desig}\" (at 0 0 {rot_deg:.1f}) (effects (font (size 1 1) (thickness 0.15)) (justify left bottom)))\n")
-        f.write(f"    (property \"Value\" \"{name}\" (at 0 0 {rot_deg:.1f}) (effects (font (size 1 1) (thickness 0.15))))\n")
-        f.write(f"    (property \"Footprint\" \"{fp_name}\" (at 0 0 {rot_deg:.1f}) (effects (font (size 1 1) (thickness 0.15))))\n")
+        f.write(
+            f'    (property "Reference" "{ref}" (at 0 0 0) '
+            f'(effects (font (size 1 1) (thickness 0.15)) (justify left bottom) hide))\n'
+        )
+        f.write(
+            f'    (property "Value" "{ref}" (at 0 0 0) '
+            f'(effects (font (size 1 1) (thickness 0.15)) hide))\n'
+        )
+        f.write(
+            f'    (property "Footprint" "FrameTastic_{ref}" (at 0 0 0) '
+            f'(effects (font (size 1 1) (thickness 0.15)) hide))\n'
+        )
+        for pin in deduped_pins.get(ref, []):
+            px, py = to_kicad(pin["x"], pin["y"])
+            # Footprint rotation is zero, so relative pad offset is a plain
+            # subtraction from the component center.
+            rel_x = px - xk
+            rel_y = py - yk
+            pad_number = pin["number"] or pin["name"]
+            shape = shape_map.get(pin["shape"], "rect")
+            size_x = max(pin["size_x"], 0.05)
+            size_y = max(pin["size_y"], 0.05)
 
-        if gerber_pads:
-            pad_num = 0
-            for dcode, px, py, ap in gerber_pads:
-                pad_num += 1
-                pname = str(pad_num)
-                pad_kx, pad_ky = to_kicad(px, py)
-                shape = 'circle' if ap['type'] == 'circle' else ('roundrect' if ap['type'] == 'rectangle' else 'oval')
-                if ap['type'] == 'circle':
-                    sx = ap.get('diameter', 0.6)
-                    size_str = (f'{sx:.4f} {sx:.4f}')
-                elif ap['type'] == 'rectangle':
-                    size_str = (f"{ap.get('width',0.6):.4f} {ap.get('height',0.3):.4f}")
-                    shape = 'roundrect'
+            if pin["type"] == "DIP":
+                if ref in ("H1", "H2") and pin["hole"] >= 2.0:
+                    f.write(
+                        f'    (pad "{pad_number}" np_thru_hole circle '
+                        f'(at {fmt(rel_x)} {fmt(rel_y)} {fmt(pin["angle"])}) '
+                        f'(size {fmt(pin["hole"])} {fmt(pin["hole"])}) '
+                        f'(drill {fmt(pin["hole"])}) (layers "*.Cu" "*.Mask") (net 0 ""))\n'
+                    )
                 else:
-                    size_str = (f"{ap.get('width',1.0):.4f} {ap.get('height',0.5):.4f}")
-
-                if ap['type'] == 'circle' and ap.get('diameter', 0) >= 1.0:
-                    ptype = 'thru_hole'
-                    write = '(pad "' + pname + '" ' + ptype + ' ' + shape + ' (at ' + f'{pad_kx:.5f} {pad_ky:.5f} {rot_deg:.1f}' + ') (size ' + size_str + ') (drill ' + f'{sx:.4f}' + ') (layers "*.Cu" "*.Mask") (net 0 ""))\n'
-                    f.write(write)
-                else:
-                    ptype = 'smd'
-                    write = '(pad "' + pname + '" ' + ptype + ' ' + shape + ' (at ' + f'{pad_kx:.5f} {pad_ky:.5f} {rot_deg:.1f}' + ') (size ' + size_str + ') (layers "F.Cu" "F.Paste" "F.Mask") (net 0 ""))\n'
-                    f.write(write)
-        else:
-            for pad_name, rel_x, rel_y in fallback_pads:
-                rad = math.radians(rot_deg)
-                px = rel_x * math.cos(rad) - rel_y * math.sin(rad)
-                py = rel_x * math.sin(rad) + rel_y * math.cos(rad)
-                if fpspec_name in ("MountingHole_2.2mm",):
-                    write = '(pad "' + pad_name + '" thru_hole circle (at ' + f'{px:.5f} {py:.5f} {rot_deg:.1f}' + ') (size 2.2 2.2) (drill 2.2) (layers "*.Cu" "*.Mask") (net 0 ""))\n'
-                    f.write(write)
-                elif fpspec_name in ("TestPoint_1.5x1.5",):
-                    write = '(pad "' + pad_name + '" smd roundrect (at ' + f'{px:.5f} {py:.5f} {rot_deg:.1f}' + ') (size 1.5 1.5) (layers "F.Cu" "F.Paste" "F.Mask") (net 0 ""))\n'
-                    f.write(write)
-                else:
-                    write = '(pad "' + pad_name + '" smd roundrect (at ' + f'{px:.5f} {py:.5f} {rot_deg:.1f}' + ') (size ' + f'{pad_size_x} {pad_size_y}' + ') (layers "F.Cu" "F.Paste" "F.Mask") (net 0 ""))\n'
-                    f.write(write)
-
-        f.write(f"  )\n")
-        placed_count += 1
+                    net_id = net_ids.get(pin["net"], 0)
+                    net_name = pin["net"] if net_id else ""
+                    f.write(
+                        f'    (pad "{pad_number}" thru_hole {shape} '
+                        f'(at {fmt(rel_x)} {fmt(rel_y)} {fmt(pin["angle"])}) '
+                        f'(size {fmt(size_x)} {fmt(size_y)}) (drill {fmt(pin["hole"])}) '
+                        f'(layers "*.Cu" "*.Mask") (net {net_id} "{net_name}"))\n'
+                    )
+            else:
+                net_id = net_ids.get(pin["net"], 0)
+                net_name = pin["net"] if net_id else ""
+                layers = (
+                    '"F.Cu" "F.Paste" "F.Mask"'
+                    if pin["layer"] == "T"
+                    else '"B.Cu" "B.Paste" "B.Mask"'
+                )
+                f.write(
+                    f'    (pad "{pad_number}" smd {shape} '
+                    f'(at {fmt(rel_x)} {fmt(rel_y)} {fmt(pin["angle"])}) '
+                    f'(size {fmt(size_x)} {fmt(size_y)}) '
+                    f'(layers {layers}) (net {net_id} "{net_name}"))\n'
+                )
+            placed_pads += 1
+        f.write("  )\n")
+        placed_components += 1
 
     f.write(")\n")
 
 print(f"Wrote {out_path}")
 print(f"Board: {board_w:.2f} x {board_h:.2f} mm")
-print(f"Footprints placed: {placed_count}")
-print(f"Drills: PTH={len(pth_holes)} NPTH={len(npth_holes)} Via={len(via_holes)}")
-gerber_placed_count = sum(
-    1 for desig in bom_to_footprint if desig in seen and desig in component_pads
+print(f"Components placed: {placed_components}")
+print(f"Pads placed: {placed_pads}")
+print(f"Nets: {len(net_ids)}")
+print(f"Vias: {len(via_holes)} NPTH: {len(npth_holes)} (mounting {len(mounting_holes)}, other {len(small_npth_holes)})")
+print(
+    "Track segments grafted: "
+    + ", ".join(f"{layer}={count}" for layer, count in track_counts.items())
 )
-print(f"Placed components with Gerber pad data: {gerber_placed_count}")
-print(f"Placed components using fallback pads: {placed_count - gerber_placed_count}")
-print(f"Track segments grafted: GTL={len(gtl_tracks)}, G1={len(g1_tracks)}, G2={len(g2_tracks)}, GBL={len(gbl_tracks)}")

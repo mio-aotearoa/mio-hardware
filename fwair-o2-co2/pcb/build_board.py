@@ -101,7 +101,7 @@ NEW_COMPONENTS = {
 # Bench test pads. They sit at the exposed end, left of the O2 pod pads, so
 # the 1.0 mm pads and their 2.1 mm courtyards do not overlap other parts.
 NEW_TESTPADS = {
-    "TP_CO2_SDA": ("CO2_SDA", 151.7, 139.8),
+    "TP_CO2_SDA": ("CO2_SDA", 151.6, 139.8),
     "TP_CO2_SCL": ("CO2_SCL", 151.5, 141.9),
 }
 
@@ -135,7 +135,8 @@ NET_PADS = {
 }
 
 # U1 pad number -> net (RP2350A QFN-60: 7 = GPIO4, 8 = GPIO5, 40 = GPIO26/ADC0).
-U1_NETS = {"7": "CO2_SDA", "8": "CO2_SCL", "40": "O2_ADC"}
+# CO2 I2C on GPIO16/GPIO17 (I2C0), which have a clear escape to the south.
+U1_NETS = {"27": "CO2_SDA", "28": "CO2_SCL", "40": "O2_ADC"}
 U1_CLEAR = ("2", "3")
 
 # Keepouts are added after routing, not exported to the Specctra router.

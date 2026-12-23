@@ -26,26 +26,23 @@ cable.
 - [Expansion card clearance study](clearance.scad): a section through the
   case and the bare O₂ sensor that shows the height conflict.
 
-The PCB is routed except for two connections: the CO₂ I²C pair from U1 pads 7
-and 8. DRC reports no clearance, hole, edge, or parity violations under the
-JLCPCB rule set in `pcb/o2-co2-card.kicad_dru`, and it reports exactly those two
-unconnected pads. The QFN-60 0.4 mm escape at x ≈ 144.2–144.7 mm is the only
-channel out of that pad corner. It fits one track and is closed by the +3V3
-via, the XIN/XOUT crystal tracks, and the bottom-side decoupling caps, so the
-second net has no path in this placement. Close it by moving C19 or by
-re-spinning U1; see the layout gates in the plan.
+The PCB is fully routed. DRC reports no clearance, hole, edge, or parity
+violations under the JLCPCB rule set in `pcb/o2-co2-card.kicad_dru`, and no
+unconnected pads. The CO₂ I²C pair runs from GPIO16/GPIO17 (U1 pins 27 and 28)
+to the sensor test pads. GPIO4/GPIO5 on the left column stay unused: the 0.4 mm
+QFN escape channel in that corner takes one track only.
 
 Checks and fabrication outputs:
 
 ```sh
 cd pcb
-make check   # ERC, DRC with schematic parity, BOM; fails on the two open pads
+make check   # ERC, DRC with schematic parity, BOM
 make fab     # gerbers, drill, schematic PDF, BOM, placement, zip -> build/fab/
 ```
 
-`build/fab/` is not committed. Run `make fab` to regenerate it. Add
-`ALLOW_UNROUTED=1` to produce review files before the two open pads are closed;
-those files must not be used to order boards.
+`build/fab/` is not committed. Run `make fab` to regenerate it. The `fab`
+target stops on a failed routing check; `ALLOW_UNROUTED=1` skips that gate for
+review files only.
 
 ## Measurement limits
 

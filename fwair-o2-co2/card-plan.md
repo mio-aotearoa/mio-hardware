@@ -106,7 +106,7 @@ below.
 ```text
 USB-C plug P1 ── ESD/logic ── RP2354A U1 ── USB CDC to laptop
                                    │
-       3V3 ├── STCC4 U3 (I²C0: GP4 SDA, GP5 SCL, 0x64)
+       3V3 ├── STCC4 U3 (I²C0: GP16 SDA, GP17 SCL, 0x64)
            │      └── SHT40 U4 on STCC4 SDA_C/SCL_C (compensation bus)
            │
            └── O2 AFE U5 ── ADC0/GP26
@@ -118,8 +118,8 @@ USB-C plug P1 ── ESD/logic ── RP2354A U1 ── USB CDC to laptop
 
 | Part pin | Connect to |
 | --- | --- |
-| STCC4 pin 1 SCL | RP2354A GP5 (U1 pin 8), 2.2 kΩ pull-up to 3V3 |
-| STCC4 pin 5 SDA | RP2354A GP4 (U1 pin 7), 2.2 kΩ pull-up to 3V3 |
+| STCC4 pin 1 SCL | RP2354A GP17 (U1 pin 28), 2.2 kΩ pull-up to 3V3 |
+| STCC4 pin 5 SDA | RP2354A GP16 (U1 pin 27), 2.2 kΩ pull-up to 3V3 |
 | STCC4 pin 3 ADDR | GND → address 0x64 |
 | STCC4 pin 2 SDA_C | SHT40 pin 1 SDA |
 | STCC4 pin 8 SCL_C | SHT40 pin 2 SCL |
@@ -214,11 +214,10 @@ Confirm STCC4 and SHT40 land patterns from their datasheets before layout.
    `build_schematic.py` generates the schematic from the board.
    `make check` runs ERC, DRC with schematic parity, and the BOM; `make fab`
    writes gerbers, drill data, and the assembly files to `pcb/build/fab/`.
-7. Close the CO₂ I²C pair (U1 pads 7 and 8). DRC is clean apart from these two
-   unconnected pads. The single QFN escape channel at x ≈ 144.2–144.7 mm takes
-   one track and is closed by the +3V3 via, the crystal tracks, and the
-   bottom-side decoupling caps. Move C19 or re-spin U1 to free a second
-   channel, then route and re-run `make check`.
+7. The CO₂ I²C pair runs from GPIO16/GPIO17 (U1 pins 27 and 28), which have a
+   clear south escape. GPIO4/GPIO5 on the left column stay unused: one 0.4 mm
+   escape channel is the only exit from that corner, and the +3V3 via, the
+   crystal tracks, and the bottom-side caps fill it.
 
 ## Generate views and print files
 

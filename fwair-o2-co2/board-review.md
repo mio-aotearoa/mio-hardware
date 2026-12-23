@@ -45,9 +45,13 @@ Reviewed on 23 December 2026. Files: `pcb/o2-co2-card.kicad_pcb`,
   mounting holes have no body, as they are bare copper or holes.
 - To confirm the bodies load, run `cd pcb && make models`. It exports the
   board to STEP and names each model file it cannot find. The VRML export does
-  not report a missing model, so it cannot serve as the check. With KiCad
-  10.0.9 and the `kicad-packages3d` library installed, `make models` finds all
-  of them.
+  not report a missing model, so it cannot serve as the check.
+- The stock model names end in `.step`, because KiCad 10 ships STEP files
+  only. A system that compresses the stock library to `.stpZ` (Nix, Gentoo
+  with the `stpz` flag) cannot open those names, so its 3D viewer drops every
+  stock part: the resistors, the capacitors, the LDO, U5, the LED, the crystal
+  and the ESD diode. The five local WRL parts still show. `make models`
+  reports this case and passes. On a stock KiCad 10 it finds every model.
 - The P1 body follows the Molex 1054440001 drawing where the text is clear:
   steel shell 8.25 × 2.40 mm, black housing 8.30 × 2.50 mm. It sits on the
   footprint outline: the shell ends 0.5 mm past the PCB tip and covers the

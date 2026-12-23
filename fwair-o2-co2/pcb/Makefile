@@ -25,14 +25,26 @@ drc:
 
 # Every placed part must have a 3D body for the KiCad 3D viewer. The STEP
 # export names each model file it cannot find, so it finds a broken path.
+# The project names .step, as KiCad 10 ships. Some systems compress the stock
+# library to .stpZ (Nix, Gentoo with the stpz flag), so the check repeats on a
+# copy with .step rewritten to .stpZ and only fails when both names miss.
 models:
 	@mkdir -p $(BUILD)
 	@kicad-cli pcb export step -o $(BUILD)/$(BOARD)-models.step $(BOARD).kicad_pcb \
 		> $(BUILD)/$(BOARD)-models.log 2>&1 || true
-	@if grep -q 'File not found' $(BUILD)/$(BOARD)-models.log; then \
+	@sed 's/\.step"/.stpZ"/g' $(BOARD).kicad_pcb > $(BUILD)/$(BOARD)-models-stpz.kicad_pcb
+	@ln -sfn ../o2-co2.3dshapes $(BUILD)/o2-co2.3dshapes
+	@kicad-cli pcb export step -o $(BUILD)/$(BOARD)-models-stpz.step \
+		$(BUILD)/$(BOARD)-models-stpz.kicad_pcb \
+		> $(BUILD)/$(BOARD)-models-stpz.log 2>&1 || true
+	@if grep -q 'File not found' $(BUILD)/$(BOARD)-models-stpz.log; then \
 		echo "3D model files missing:"; \
-		grep 'File not found' $(BUILD)/$(BOARD)-models.log; \
+		grep 'File not found' $(BUILD)/$(BOARD)-models-stpz.log; \
 		exit 1; \
+	elif grep -q 'File not found' $(BUILD)/$(BOARD)-models.log; then \
+		echo "3D models: the stock library on this machine is .stpZ only."; \
+		echo "The local 3D viewer will not show those parts; use a KiCad"; \
+		echo "whose library holds .step files."; \
 	else \
 		echo "3D models: all found"; \
 	fi

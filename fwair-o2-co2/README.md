@@ -135,8 +135,12 @@ copper keepouts.
 
 Every placed part has a 3D body, so the KiCad 3D viewer shows the whole card.
 The five local WRL bodies serve U3, U4, U1, L1, and P1; the other parts use
-the stock KiCad models. J1, the test pads, and the mounting holes are bare
-copper or holes, so they have no body. `make models` checks the model files.
+the stock KiCad models by their `.step` names, as KiCad 10 ships them. J1, the
+test pads, and the mounting holes are bare copper or holes, so they have no
+body. `make models` checks that every model file exists. It warns when the
+local stock library is compressed to `.stpZ` (Nix, Gentoo with the `stpz`
+flag): there the names miss and the stock parts do not show in the 3D viewer,
+though the board is correct for a standard KiCad 10.
 
 ## Generate views and print files
 

@@ -48,7 +48,7 @@ To export a shared Rev 0.4 part manually, set `export_part` to `print_plate`, `b
 - Shortens the dummy PCB to **26.0 × 16.4 × 0.8 mm**. It has two **0.8 × 4.0 mm** corner notches at the USB-C end, from `y = 26.5 mm`, to clear the shell latch ribs.
 - Keeps a generous **20.0 × 5.2 mm** trial opening. The photo pin-slot is about 14.3 mm, but plug size and face height are still unmeasured.
 - The donor proxy sits on a **0.25 mm seat** on the cavity floor. This keeps it centred, with 0.25 mm to the lid above.
-- Adds an assembly-only flex proxy. It models the route from the donor body to the PCB top and passes 0.5 mm under the lid. The [KiCad design](../pcb/README.md) uses a custom direct-solder interconnect after removal of the Apple flex. The printable parts are envelope proxies for that route.
+- Adds an assembly-only flex proxy. It models the route from the donor body to the PCB top and passes 0.25 mm under the lid. The [KiCad design](../pcb/README.md) uses a custom direct-solder interconnect after removal of the Apple flex. The printable parts are envelope proxies for that route.
 - Adds donor-board mounting posts at the 16.3 mm study hole spacing. Each 2.8 mm post has a **1.5 mm blind pilot** down to 0.8 mm above the card bottom. The lid gets two **4.2 mm × 0.9 mm** pockets for low-profile M2x4 wafer-head screw heads. Use heads no larger than 4.0 mm wide and 1.1 mm tall.
 - Adds a simple front bezel frame around the trial opening as a study proxy. The opening is 5.2 mm tall in the 6.8 mm card, so the bezel top and bottom rails are 0.8 mm. The bezel adds 1.0 mm to the front, so the printed card is 33.0 mm long. Check slot and latch clearance with the bezel on.
 

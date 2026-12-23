@@ -190,7 +190,7 @@ For early PCB layout, use the reference-model PCB footprint and placement as sta
 6. Framework Computer, [retrofit PCB drawing](https://github.com/FrameworkComputer/ExpansionCards/blob/main/Mechanical/Retrofit/2D/ExpansionCard_Retrofit.pdf). Smaller outline used inside existing Framework card shells.
 7. iFixit, [MagSafe 3 DC-In Board, part 821-03504](https://www.ifixit.com/products/macbook-pro-14-a2442-a2779-a2918-a2992-and-16-a2485-a2780-a2991-magsafe-3-dc-in-board). Replacement-board identification and compatibility listing.
 8. iFixit, [MacBook Pro 14-inch (Late 2023, M3) MagSafe port replacement](https://www.ifixit.com/Guide/MacBook%2BPro%2B14-Inch%2BLate%2B2023%2B%28M3%29%2BMagSafe%2BPort%2BReplacement/167784). First-hand repair sequence showing board connector and chassis fasteners.
-9. USB Charging Blog, [Apple 140W USB-C PD 3.1 EPR Power Adapter, Part 1](https://usbchargingblog.wordpress.com/2022/04/22/apple-140w-usb-c-pd-3-1-epr-power-adapter-part-1-how-it-charges-a-16-inch-macbook-pro-2021/). PD trace showing the MagSafe 3 cable acting as an active USB-C participant.
+9. USB Charging Blog, [Apple 140W USB-C PD 3.1 EPR Power Adapter, Part 1](https://web.archive.org/web/20220423222115/https://usbchargingblog.wordpress.com/2022/04/22/apple-140w-usb-c-pd-3-1-epr-power-adapter-part-1-how-it-charges-a-16-inch-macbook-pro-2021/) (archived copy; the original page now returns 404). PD trace showing the MagSafe 3 cable acting as an active USB-C participant.
 10. Framework community, [NRP on expansion-card spacing](https://community.frame.work/t/tandem-expansion-cards/69925). Adjacent-slot spacing is not the same on every Framework laptop.
 
 ## Search record

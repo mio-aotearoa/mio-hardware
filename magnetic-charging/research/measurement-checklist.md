@@ -7,13 +7,13 @@ Use millimetres. Note the instrument and date.
 ## Donor board, suspected 821-03504
 
 - [ ] Board marking / revision, transcribed exactly
-- [ ] Overall width, including mounting ears (photo estimates ~23–28 mm depending on the feature and photo)
-- [ ] Overall depth, from receptacle face to flex exit or rear edge (photo estimate at least ~10 mm for the board body, ~19 mm including the press connector)
+- [ ] Overall width, including mounting ears (photo estimates ~23–28 mm depending on the feature and photo; remeasurement ~24–26 mm for the metal body)
+- [ ] Overall depth, from receptacle face to flex exit or rear edge (photo estimate at least ~10 mm for the board body, ~19 mm including the press connector; remeasurement ~16–17 mm projected from flange to rear metal edge)
 - [ ] Maximum thickness, including receptacle and any shield
-- [ ] Receptacle face width and height (photo estimate of face width ~28 mm; height still unmeasured)
-- [ ] Receptacle pin-slot width (photo estimate ~14 mm)
+- [ ] Receptacle face width and height (photo estimate of face width ~28 mm, remeasurement ~25–26 mm; height still unmeasured)
+- [ ] Receptacle pin-slot width (photo estimate ~14 mm, remeasurement ~13–14 mm)
 - [ ] Receptacle protrusion beyond the board or bracket
-- [ ] Mounting-ear hole diameter and centre spacing (photo estimate ~3.0 mm holes, ~16 mm spacing)
+- [ ] Mounting-ear hole diameter and centre spacing (photo estimate ~3.0 mm holes, ~16 mm spacing; remeasurement ~2.5–2.8 mm holes, ~13–13.5 mm spacing)
 - [ ] Flex width, thickness, exposed length, and minimum bend radius
 - [ ] Receptacle-side termination count, pitch, exposed solder area, and attachment method after flex removal
 - [ ] Unpowered continuity map before and after flex removal. Record each exposed termination against the five face contacts and shield.

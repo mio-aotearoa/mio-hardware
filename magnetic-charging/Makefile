@@ -28,7 +28,7 @@ check:
 	@grep -q 'Errors 0  Warnings 7' $(BUILD)/reports/magsafe-charge-card-erc.rpt && grep -q 'Errors 0  Warnings 7' $(BUILD)/reports/magsafe-rigid-tongue-erc.rpt || { echo "Unexpected main-board ERC baseline"; exit 1; }
 	@grep -q 'Errors 0  Warnings 0' $(BUILD)/reports/magsafe-flex-tail-erc.rpt || { echo "Flex coupon ERC is not clean"; exit 1; }
 	@$(OPENSCAD) -o $(BUILD)/reports/magsafe-fit-check.stl -D 'export_part="print_plate"' design/magsafe_fit_check.scad >/dev/null 2>&1
-	@echo "Checks complete. Main boards intentionally report 8 open P1 power pads and 7 single-ended labels; flex coupon must report 0."
+	@echo "Checks complete. Main boards intentionally report 8 open VBUS/GND pad connections on P1 and 7 single-ended labels; flex coupon must report 0."
 
 prototypes:
 	@command -v python3 >/dev/null 2>&1 || { echo "STOP: python3 not found"; exit 1; }

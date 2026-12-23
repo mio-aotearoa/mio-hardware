@@ -89,14 +89,14 @@ NEW_COMPONENTS = {
     "C29": ("Capacitor_SMD", "C_0402_1005Metric", "100nF", 138.0, 141.2, 0, "F"),
     "R12": ("Resistor_SMD", "R_0402_1005Metric", "10k", 140.0, 141.2, 0, "F"),
     "R13": ("Resistor_SMD", "R_0402_1005Metric", "10k", 142.0, 141.2, 0, "F"),
-    "R14": ("Resistor_SMD", "R_0402_1005Metric", "18k", 144.0, 141.2, 0, "F"),
-    "R15": ("Resistor_SMD", "R_0402_1005Metric", "10k", 146.0, 141.2, 0, "F"),
+    "R14": ("Resistor_SMD", "R_0402_1005Metric", "10k", 144.0, 141.2, 0, "F"),
+    "R15": ("Resistor_SMD", "R_0402_1005Metric", "18k", 146.0, 141.2, 0, "F"),
     "C25": ("Capacitor_SMD", "C_0402_1005Metric", "1uF", 148.2, 141.2, 0, "F"),
     "C26": ("Capacitor_SMD", "C_0402_1005Metric", "100nF", 138.0, 142.7, 0, "F"),
     "R16": ("Resistor_SMD", "R_0402_1005Metric", "100", 140.0, 142.7, 0, "F"),
     "R17": ("Resistor_SMD", "R_0402_1005Metric", "1k", 142.0, 142.7, 0, "F"),
     "C27": ("Capacitor_SMD", "C_0402_1005Metric", "100nF", 144.0, 142.7, 0, "F"),
-    "R18": ("Resistor_SMD", "R_0402_1005Metric", "30k", 146.0, 142.7, 0, "F"),
+    "R18": ("Resistor_SMD", "R_0402_1005Metric", "20k", 146.0, 142.7, 0, "F"),
     "C28": ("Capacitor_SMD", "C_0402_1005Metric", "10nF", 148.2, 142.7, 0, "F"),
 }
 
@@ -182,13 +182,23 @@ def remove_relief(board):
         x1, y1 = x0 + pcbnew.ToMM(bb.GetWidth()), y0 + pcbnew.ToMM(bb.GetHeight())
         if x0 >= RELIEF[0] - 0.1 and y0 >= RELIEF[1] - 0.1 and x1 <= RELIEF[2] + 0.1 and y1 <= RELIEF[3] + 0.1:
             board.Delete(d)
+    # Round the slot ends: JLCPCB cuts slots with a router, so a square corner
+    # is not supported. A 0.5 mm radius keeps the 1.0 mm width and the length.
     for x0, y0, x1, y1 in SLOTS:
-        loop = [(x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0)]
-        for a, b in zip(loop, loop[1:]):
+        r = (y1 - y0) / 2
+        cx0, cx1, cy = x0 + r, x1 - r, (y0 + y1) / 2
+        for a, b in (((cx0, y0), (cx1, y0)), ((cx1, y1), (cx0, y1))):
             sh = pcbnew.PCB_SHAPE(board)
             sh.SetShape(pcbnew.SHAPE_T_SEGMENT)
             sh.SetStart(vec(*a))
             sh.SetEnd(vec(*b))
+            sh.SetLayer(pcbnew.Edge_Cuts)
+            sh.SetWidth(mm(0.05))
+            board.Add(sh)
+        for a, m, b in (((cx1, y0), (x1, cy), (cx1, y1)), ((cx0, y1), (x0, cy), (cx0, y0))):
+            sh = pcbnew.PCB_SHAPE(board)
+            sh.SetShape(pcbnew.SHAPE_T_ARC)
+            sh.SetArcGeometry(vec(*a), vec(*m), vec(*b))
             sh.SetLayer(pcbnew.Edge_Cuts)
             sh.SetWidth(mm(0.05))
             board.Add(sh)
@@ -221,6 +231,39 @@ def strip_silkscreen(board):
             layer = item.GetLayer()
             if layer in (pcbnew.F_SilkS, pcbnew.B_SilkS):
                 fp.Delete(item)
+
+
+# The SHT40 datasheet allows no copper under the sensor except at the pads.
+# Its footprint carries that rule area for F.Cu. Repeat the same shape on the
+# inner and bottom layers so no trace runs under the package.
+SHT40_POLY = [
+    (0.75, -0.55), (0.45, -0.55), (0.45, -0.25), (0.75, -0.25), (0.75, 0.25),
+    (0.45, 0.25), (0.45, 0.55), (0.75, 0.55), (0.75, 0.75), (-0.75, 0.75),
+    (-0.75, 0.55), (-0.45, 0.55), (-0.45, 0.25), (-0.75, 0.25), (-0.75, -0.25),
+    (-0.45, -0.25), (-0.45, -0.55), (-0.75, -0.55), (-0.75, -0.75), (0.75, -0.75),
+]
+SHT40_AT = (140.0, 147.4)
+
+
+def add_sht40_inner_keepout(board):
+    zone = pcbnew.ZONE(board)
+    zone.SetNet(board.FindNet("GND"))
+    zone.SetIsRuleArea(True)
+    zone.SetDoNotAllowTracks(True)
+    zone.SetDoNotAllowVias(True)
+    zone.SetDoNotAllowZoneFills(True)
+    zone.SetDoNotAllowPads(False)
+    zone.SetDoNotAllowFootprints(False)
+    outline = zone.Outline()
+    outline.NewOutline()
+    for dx, dy in SHT40_POLY:
+        outline.Append(mm(SHT40_AT[0] + dx), mm(SHT40_AT[1] + dy))
+    layers = pcbnew.LSET()
+    for layer in (pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu):
+        layers.AddLayer(layer)
+    zone.SetLayerSet(layers)
+    zone.SetZoneName("SHT40 no copper inner")
+    board.Add(zone)
 
 
 def add_keepout(board, net, name, x0, y0, x1, y1):
@@ -310,6 +353,7 @@ def main():
         for pad in fp.Pads():
             pad.SetNet(nets[netname])
 
+    add_sht40_inner_keepout(board)
     for name, x0, y0, x1, y1 in KEEPOUTS:
         add_keepout(board, nets["GND"], name, x0, y0, x1, y1)
 

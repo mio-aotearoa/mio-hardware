@@ -119,9 +119,16 @@ module card_pcb() {
             for (h = hole_pos)
                 translate([h[0], h[1], pcb_h - 0.1])
                     cylinder(d = hole_d, h = pcb[2] + 0.2, $fn = 32);
+            // Round ends: the fab routes the slot with a cutter, so the
+            // corners come back round. A 0.5 mm radius keeps the 1.0 mm width.
             for (s = slot_spans)
-                translate([s[0], slot_y0, pcb_h - 0.1])
-                    cube([s[1] - s[0], slot_h, pcb[2] + 0.2]);
+                translate([s[0] + slot_h / 2, slot_y0 + slot_h / 2,
+                           pcb_h - 0.1])
+                    hull() {
+                        cylinder(d = slot_h, h = pcb[2] + 0.2, $fn = 24);
+                        translate([s[1] - s[0] - slot_h, 0, 0])
+                            cylinder(d = slot_h, h = pcb[2] + 0.2, $fn = 24);
+                    }
         }
 
     // J1 O2 cable pads.

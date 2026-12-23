@@ -5,7 +5,7 @@ Reviewed on 23 December 2026. Files: `pcb/o2-co2-card.kicad_pcb`,
 `pcb/o2-co2.pretty/`, and the datasheets listed in
 [card-plan.md](card-plan.md#sources).
 
-## Checks that passed
+## Checks that pass
 
 - `cd pcb && make check` gives 0 ERC violations, 0 DRC violations, 0
   unconnected items, and 0 schematic-parity issues. The BOM has 26 rows and
@@ -15,9 +15,9 @@ Reviewed on 23 December 2026. Files: `pcb/o2-co2-card.kicad_pcb`,
 - H1 and H2 sit at (128.7, 146.5) and (151.3, 146.5): case (3.7, 10.5) and
   (26.3, 10.5), as the Framework reference gives.
 - The two thermal slots are at x 128.2-135.8 and 144.2-151.8, y 144.0-145.0:
-  case X 3.2-10.8 and 19.2-26.8 at Y 12.0-13.0, 1.0 mm wide. This matches
-  the slot table in `card-plan.md`. The rails are 1.2 mm and the center
-  bridge is 8.4 mm.
+  case X 3.2-10.8 and 19.2-26.8 at Y 12.0-13.0, 1.0 mm wide, with 0.5 mm
+  round ends. This matches the slot table in `card-plan.md`. The rails are
+  1.2 mm and the center bridge is 8.4 mm.
 - Part positions match the placement table in `card-plan.md`: U3 at 140.0,
   150.8; U4 at 140.0, 147.4; U5 at 133.5, 142.0; J1 pads at 131-137, y 154.0;
   U1 at 148.6, 133.68; L1 on the bottom side.
@@ -27,8 +27,9 @@ Reviewed on 23 December 2026. Files: `pcb/o2-co2-card.kicad_pcb`,
   GPIO26/ADC0 (O2_ADC).
 - The SHT40 sits on the STCC4 SDA_C/SCL_C bus with no extra pull-ups, as the
   STCC4 datasheet asks. The 2.2 kOhm pull-ups are only on the CO2 bus.
-- The SHT40 footprint matches the KiCad library, and its F.Cu rule area
-  blocks copper under the sensor except at the four pads.
+- No copper runs under the SHT40 body on any layer, except the four pad
+  entry stubs. The footprint rule area covers F.Cu and a board rule area with
+  the same shape covers In1, In2, and B.Cu.
 - The design rules match the JLCPCB capability page read on 23 December 2026:
   inner track and space 0.09 mm, pad-to-track 0.1 mm, SMD pad-to-pad 0.15 mm,
   copper-to-routed-edge 0.2 mm, via hole 0.2 mm with 0.35 mm pad,
@@ -36,74 +37,69 @@ Reviewed on 23 December 2026. Files: `pcb/o2-co2-card.kicad_pcb`,
 - The placement file lists 57 parts (23 bottom, 34 top) and includes L1. The
   test pads TP1 to TP10 carry the nets that `README.md` lists.
 
-## Problems
+## What the review found and what changed
 
-### 1. The O2 gain clips before the top of the range
+### 1. The O2 gain clipped before the top of the range
 
 The ES1 datasheet gives 0.23 nA/ppm +/- 0.04 and a range of 0-25 % vol. At
-25 % the cell current is 0.23 nA/ppm x 250,000 ppm = 57.5 uA (47.5 to
-67.5 uA over the sensitivity tolerance).
+25 % the cell current is 57.5 uA, and 67.5 uA at the top of the sensitivity
+tolerance. With R18 = 30 kOhm and O2_VBIAS = 1.65 V, the stage could pass
+only 55 uA, so the ADC input clipped below 25 %.
 
-R18 is 30 kOhm and O2_VBIAS is 1.65 V (R12/R13, equal 10 kOhm). The largest
-current the stage can pass is (3.3 - 1.65) V / 30 kOhm = 55 uA, and less
-with op-amp headroom. So the ADC input clips below 25 %.
+Change: R18 is now 20 kOhm (LCSC C25765). 67.5 uA gives 1.35 V across it, so
+the output stays between 0.30 V and 1.65 V. This also covers the 30 % vol.
+overload for a typical cell. C28 10 nF is unchanged.
 
-At 0.23 nA/ppm that limit is about 23.9 % vol. At 0.27 nA/ppm it is about
-20.4 % vol., which is at air level. A cell at the high end of the
-sensitivity range cannot show air, let alone 25 %.
+### 2. The O2 bias sign was inverted
 
-A feedback resistor of about 20 to 22 kOhm covers 0 to 25 % with margin:
-67.5 uA x 22 kOhm = 1.49 V, so the output stays between 0.16 V and 3.14 V.
+The datasheet gives a bias of -400 mV to -600 mV, which for these cells means
+the working electrode sits below the reference electrode. The board put it
+above: O2_VBIAS 1.65 V, O2_VRE 1.18 V. That is +470 mV.
 
-`card-plan.md` and `README.md` present 0-25 % vol. as the channel range, so
-the resistor value and that text disagree.
+Sources for the sign: the Honeywell OP19 note says "the sensing electrode held
+at 600 mV below the reference electrode", and the SGX AN2 table lists O2 at
+-600 mV. Both are linked in `card-plan.md`.
 
-### 2. The O2 bias sign is not proven
-
-The datasheet gives a bias of -400 mV to -600 mV. The card sets O2_VBIAS to
-1.65 V and O2_VRE to 1.18 V (R14 18 kOhm, R15 10 kOhm). That puts the
-working electrode 470 mV above the reference electrode. If "bias" means the
-working electrode is below the reference electrode, the R14/R15 divider is
-inverted.
-
-The magnitude is in range, 470 mV is between 400 and 600 mV. Only the sign
-is open. Do not connect a bare cell until the vendor confirms it.
+Change: R14 and R15 swapped. R14 is now 10 kOhm (top, from SENSOR_VCC) and
+R15 is 18 kOhm (to GND), so O2_VRE = 2.12 V and the working electrode sits
+0.47 V below the reference electrode. Both values are in the -400 to -600 mV
+band. The TIA output now falls with O2, which matches the SGX note.
 
 ### 3. Inner-layer copper under the SHT40
 
 The SHT4x datasheet says "There shall be no copper under the sensor other
-than at the pin pads." The footprint rule area enforces this on F.Cu only.
+than at the pin pads." The footprint rule area enforced this on F.Cu only,
+and the O2_CE net ran on In2.Cu under the package.
 
-The O2_CE net runs on In2.Cu under the sensor body, at about (140.51,
-146.75). Add a rule area for the inner and bottom layers if the rule is read
-to cover all layers.
+Change: O2_CE now runs west of the sensor on In2.Cu. A board rule area with
+the footprint's own shape (pad entry notches included) covers In1, In2, and
+B.Cu. The SHT_SCL via at the pad edge stays in the notch, so it is not
+covered.
 
 ### 4. Dead-end copper
 
-DRC reports 11 dangling track ends and 2 dangling vias. Most are 0.05 to
-0.07 mm stubs left from via fan-out. One is longer: O2_ADC runs on F.Cu from
-(152.57, 142.13) to (151.50, 143.20) and connects to nothing.
+DRC reported 11 dangling track ends and 2 dangling vias. Most were 0.05 to
+0.2 mm crumbs from the base fwair card's fan-out. One was a 5.9 mm O2_ADC
+spur from the via at (152.57, 137.76).
 
-None of these break connectivity, but remove them before an order. They add
-copper beside the sensor and no function.
+Change: the O2_ADC spur and 94 dead stub segments are gone. Four track ends
+and three vias remain flagged. Removing any of them breaks a net, because
+they connect to a pad by copper overlap and not at an endpoint. `make check`
+still passes with 0 unconnected items.
 
-### 5. The thermal slots are at the fab limit
+### 5. The thermal slots had square corners
 
-The slots are 1.0 mm wide. JLCPCB lists 1.0 mm as the minimum non-plated
-slot width, and it does not support slots with square corners. The corners
-of these slots are square in the board file, so the fab will round them
-with its router bit.
+JLCPCB lists 1.0 mm as the minimum non-plated slot width and does not support
+slots with square corners.
 
-Either widen the slots to about 1.2 mm or draw them with round ends. The
-1.0 mm width matches the fit model, so widening also changes
-`mechanical/card-fit.scad` and the slot text in `card-plan.md`.
+Change: the slots keep the 1.0 mm width and the same length, but the ends are
+round with a 0.5 mm radius. `card-fit.scad` draws the same shape.
 
 ### 6. No copper pour
 
 The board has no zones and no GND pour. All GND is tracks. The base fwair
-card is the same, so this is a design choice, not a defect. It does make the
-"keep the top and bottom copper planes out from under the sensors" line in
-`card-plan.md` moot.
+card is the same, so this is a design choice, not a defect. The plan text now
+says so instead of asking for planes that do not exist.
 
 ### Note: U1 thermal via ring
 

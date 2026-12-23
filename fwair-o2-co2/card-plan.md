@@ -67,9 +67,11 @@ Coordinates are case-frame centers. KiCad coordinates are in brackets.
 | — | Remaining passives | same as fwair card Rev A | — | both |
 
 Two 1.0 mm wide thermal-relief slots cut through the PCB at Y = 12.0–13.0
-(KiCad Y = 144.0–145.0), from X = 3.2–10.8 and X = 19.2–26.8. They leave a
-1.2 mm rail at each board edge and an 8.4 mm center bridge for the STCC4
-traces. The sensor island keeps the two mounting holes and the vent.
+(KiCad Y = 144.0–145.0), from X = 3.2–10.8 and X = 19.2–26.8. The ends are
+round with a 0.5 mm radius: the fab routes slots, so it cannot cut a square
+corner. The slots leave a 1.2 mm rail at each board edge and an 8.4 mm center
+bridge for the STCC4 traces. The sensor island keeps the two mounting holes
+and the vent.
 
 The lid has a vent grille centered at (15.0, 7.4) (KiCad 140.0, 149.6):
 3 columns × 4 rows of Ø1.4 mm holes at 2.0 mm pitch. The hole columns are at
@@ -86,9 +88,11 @@ enter through the end face.
 - The STCC4 and SHT40 sit 3.4 mm apart at the exposed end. U1 is 19.2 mm
   away (center to center), with the thermal slots in between. Keep the MCU,
   crystal, LDO, and LED on the far side of the slots.
-- Remove copper under the SHT40 except its pads (datasheet rule), and keep
-  the top and bottom copper planes out from under the STCC4 cap. No traces
-  across the sensor island unless needed for the two I²C lines and 3V3/GND.
+- Remove copper under the SHT40 except its pads (datasheet rule). The board
+  carries no copper pour, so this applies to traces: no trace on any layer
+  under the SHT40 body except its four pad stubs. Keep traces off the STCC4
+  cap as well. No traces across the sensor island unless needed for the two
+  I²C lines and 3V3/GND.
 - When the card is inserted, the lid faces the laptop interior. The 21VOC
   card also vents through the lid. For room-air readings, prefer the slots in
   the exposed end cap and test the air path in the target laptop model.
@@ -146,14 +150,20 @@ continuous mode and 4.2 mA peak maximum at 3.3 V. SHT40 average current is
   divider, the 100 Ω load, and the feedback resistor and capacitor. Guard the
   CELL_R and CELL_W traces with GND copper. The layout uses OPA2391 (VSSOP-8
   3.0 × 3.0 mm) as the candidate part: op-amp A is the potentiostat and
-  op-amp B is the transimpedance stage. R12/R13 set VBIAS to 1.65 V, R14/R15
-  set VRE to 1.18 V (about −0.47 V from WE), R16 is the 100 Ω load, R18 is
-  the 30 kΩ TIA feedback resistor with C28 10 nF, and R17/C27 filter the
-  ADC input. Confirm these values with the vendor before ordering.
+  op-amp B is the transimpedance stage. R12/R13 set VBIAS to 1.65 V, and
+  R14/R15 set VRE to 2.12 V, so the working electrode sits 0.47 V below the
+  reference electrode. R16 is the 100 Ω load, R18 is the 20 kΩ TIA feedback
+  resistor with C28 10 nF, and R17/C27 filter the ADC input. The 20 kΩ gain
+  covers the range: 25 % vol. is 57.5 µA at 0.23 nA/ppm, and even the 67.5 µA
+  of a high-sensitivity cell at 25 % gives only 1.35 V across the resistor,
+  inside the 1.65 V half rail. Confirm these values with the vendor before
+  ordering.
 - The datasheet gives a −400 to −600 mV bias, a 100 Ω recommended load, and
-  a −40 to −55 µA cell current in air. Confirm the vendor's analog circuit
-  before choosing U5, the feedback gain, and the bias values. Do not connect
-  a bare cell until the polarity is confirmed.
+  a −40 to −55 µA cell current in air. The board puts the working electrode
+  below the reference electrode, the usual convention for these oxygen cells
+  ([Honeywell OP19](https://prod-edam.honeywell.com/content/dam/honeywell-edam/sps/siot/en-ca/products/sensors/gas-sensors/common/documents/hon-ia-hss-op19-4oxll-5oxll-citicel.pdf?download=false)
+  and the SGX AN2 table both give −600 mV for O₂). Confirm it with the vendor
+  before you connect a bare cell.
 - ADC: route the transimpedance output to RP2354A ADC0 (GP26, U1 pin 40) through
   an RC filter. If the noise check needs 16-bit resolution, replace the RC
   filter with a small I²C ADC on GP2/GP3 (or keep the footprint as a DNP
@@ -198,10 +208,10 @@ pull-ups, U5 dual op-amp (OPA2391DGKR) and its passive network, J1 pads
 (copper only, no part), and the O₂ pod PCB, ES1 cell, cable, and pod housing.
 Remove: the 21VOC J3 wire pads. The board keeps R9 as a 0 Ω link, so
 SENSOR_VCC is 3V3 until you fit a shunt there to measure sensor current.
-The O₂ network on the board is provisional: R12/R13 10 kΩ give VBIAS 1.65 V,
-R14 18 kΩ and R15 10 kΩ give VRE 1.18 V, R16 is the 100 Ω load, R18 30 kΩ with
-C28 10 nF is the TIA feedback, and R17 1 kΩ with C27 100 nF filter the ADC
-input. Gate 2 below still applies to these values.
+The O₂ network on the board: R12/R13 10 kΩ give VBIAS 1.65 V, R14 10 kΩ and
+R15 18 kΩ give VRE 2.12 V, R16 is the 100 Ω load, R18 20 kΩ with C28 10 nF is
+the TIA feedback, and R17 1 kΩ with C27 100 nF filter the ADC input. Gate 2
+below still applies to these values.
 Confirm STCC4 and SHT40 land patterns from their datasheets before layout.
 
 ## Layout gates before ordering

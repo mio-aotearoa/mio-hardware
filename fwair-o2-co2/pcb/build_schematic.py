@@ -72,11 +72,11 @@ for _ref in ("R5", "R7", "R8", "R17"):
 LCSC["R9"] = "C17168"
 for _ref in ("R10", "R11"):
     LCSC[_ref] = "C25879"  # 2.2 kOhm 1 % 0402 (Basic)
-for _ref in ("R12", "R13", "R15"):
+for _ref in ("R12", "R13", "R14"):
     LCSC[_ref] = "C25744"  # 10 kOhm 1 % 0402 (Basic)
-LCSC["R14"] = "C25762"  # 18 kOhm 1 % 0402
+LCSC["R15"] = "C25762"  # 18 kOhm 1 % 0402
 LCSC["R16"] = "C25076"  # 100 Ohm 1 % 0402 (Basic)
-LCSC["R18"] = "C25776"  # 30 kOhm 1 % 0402
+LCSC["R18"] = "C25765"  # 20 kOhm 1 % 0402 (Basic)
 
 
 # Deterministic UUIDs: the schematic is generated from the board, so every

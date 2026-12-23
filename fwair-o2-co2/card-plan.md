@@ -263,11 +263,25 @@ crystal block and the O₂ analog row.
 
 - The O₂ front-end sits south of the thermal slots, beside the J1 pads:
   U5 at (145.2, 147.3), R12–R18 and C25–C29 in three rows at y = 149.9,
-  151.3 and 152.7, x = 144 to 150. That keeps it 0.3 mm clear of the STCC4
-  courtyard and 0.5 mm clear of the H2 boss.
+  151.35 and 152.8, x = 143.8 to 150.88. That keeps it 0.3 mm clear of the
+  STCC4 courtyard and 0.5 mm clear of the H2 boss.
 - The two analog rows that frees, plus U5's old place, hold the 22 passives
-  that were on B.Cu: three rows at y = 138.45, 141.2 and 142.7, x = 131 to
-  151.2. L1 keeps its place above U1.
+  that were on B.Cu, grouped by the net each one serves:
+  - y = 138.45, x = 145.4–150.2: C22 on nRST, C8 and C9 on +3V3, next to
+    U1's bottom pins.
+  - y = 139.95, x = 142.0–149.2: the I²C pull-ups R10 and R11 and the two
+    SENSOR_VCC caps C23 and C24.
+  - y = 141.6, x = 130.0–149.2: C1 and C10–C17, all +3V3 and GND, so each
+    needs only two vias to the pours.
+  - y = 143.1, x = 130.0–151.6: the signal parts, in pin order from left to
+    right: R7 on BOOT, R9 on SENSOR_VCC, R6 on nRST, R8 on XOUT, the +1V1
+    caps C2, C3, C18 and C19, then C4 and R4 on VREG_AVDD.
+  L1 keeps its place above U1.
+- Hand-soldering rules, held by every row above: 2.4 mm pitch along a row,
+  1.45 mm or more between rows, so 0402 courtyards keep 0.5 mm or more of
+  gap, and all parts sit at 0° or 180° so an iron comes in from the same
+  side. The 12 parts of the O₂ front-end keep their 2.36 mm pitch because
+  that block has no room to grow.
 - The 10 test pads are on B.Cu. They are bare copper, so they add nothing to
   the assembly, and the bottom face is otherwise empty.
 - Every top part is 1.2 mm or less tall, and L1 is 1.0 mm, so all fit the

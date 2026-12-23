@@ -40,12 +40,13 @@ KiCad frame mapping (same as the [fwair card](../fwair/pcb/placement-plan.md)):
 | SOT-23-5 LDO / ESD | 1.2 | 5.05 | 0.25 |
 | VSSOP-8 O₂ front-end (OPA2391) | 1.1 | 4.95 | 0.35 |
 | Space below PCB | 1.55 | — | — |
-| Bottom-side 0402 passives | 0.5 | 2.55 (bottom) | 1.05 to floor |
-| U1 core inductor L1 | 1.0 | 2.05 (bottom) | 0.55 to floor |
+| 0402 passives, all on top | 0.5 | 4.35 | 0.95 |
+| U1 core inductor L1, now on top | 1.0 | 4.85 | 0.45 |
 
-All top-side parts fit under the lid with the stock 1.5 mm roof. The STCC4
-and the LDO have the smallest margin, 0.25 mm. Do not place any part higher
-than 1.2 mm on the top face.
+All parts sit on the top face and fit under the lid with the stock 1.5 mm
+roof. The STCC4 and the LDO have the smallest margin, 0.25 mm. Do not place
+any part higher than 1.2 mm on the top face. The bottom face carries no part:
+only the ten test pads.
 
 ## Placement
 
@@ -61,10 +62,13 @@ Coordinates are case-frame centers. KiCad coordinates are in brackets.
 | D2 | Status LED 0603 | 4.8, 22.7 (129.8, 134.3) | 1.6 × 0.8 × 0.8 | top |
 | U3 | STCC4 CO₂ sensor | 15.0, 6.2 (140.0, 150.8) | 4.0 × 3.0 × 1.2 | top |
 | U4 | SHT40 temperature/RH | 15.0, 9.6 (140.0, 147.4) | 1.5 × 1.5 × 0.5 | top |
-| U5 | O₂ analog front-end | 8.5, 15.0 (133.5, 142.0) | 3.0 × 3.0 × 1.1 | top |
+| U5 | O₂ analog front-end | 20.2, 9.7 (145.2, 147.3) | 3.0 × 3.0 × 1.1 | top |
 | J1 | O₂ pod cable pads | X = 6.0, 8.0, 10.0, 12.0; Y = 3.0 (131.0–137.0, 154.0) | 1.2 × 2.5 pads | top |
-| L1 | 3.3 µH core inductor | 24.95, 28.55 (149.95, 128.45) | 2.0 × 1.6 × 1.0 | bottom |
-| — | Remaining passives | same as fwair card Rev A | — | both |
+| L1 | 3.3 µH core inductor | 24.95, 28.55 (149.95, 128.45) | 2.0 × 1.6 × 1.0 | top |
+| — | Remaining passives | fwair card Rev A values | — | top |
+
+All parts are on top, because the card is assembled and soldered by hand on
+one face. Test pads TP1 to TP10 are bare copper on the bottom face.
 
 Two 1.0 mm wide thermal-relief slots cut through the PCB at Y = 12.0–13.0
 (KiCad Y = 144.0–145.0), from X = 3.2–10.8 and X = 19.2–26.8. The ends are
@@ -242,34 +246,33 @@ no top part may be taller than 1.2 mm.
 - U5 OPA2391DGKR is the other stock risk. The README note gives 122 pieces.
   Check it again before ordering, or use an OPA2333 or TLV333 dual op-amp.
 
-## One-side layout (proposal)
+## One-side layout
 
-The routed board has 23 parts on B.Cu and 47 on F.Cu. One-sided assembly
-needs every part on F.Cu. The 23 B.Cu parts sit under the 7 × 7 mm RP2354A,
-so they cannot flip in place: the top face around U1 has only 1.3 mm strips
-free, between U1, the USB-C plug, the crystal block and the O₂ analog row.
+Every assembled part is on F.Cu, so the card can be soldered by hand on one
+face. The earlier two-sided layout put 23 parts under the 7 × 7 mm RP2354A,
+where the top face had only 1.3 mm strips free between U1, the USB-C plug, the
+crystal block and the O₂ analog row.
 
-`pcb/build_one_side.py` (`make one-side`) writes
-`pcb/build/o2-co2-card-1side.kicad_pcb`, an unrouted placement:
-
-- The O₂ front-end moves south of the thermal slots, beside the J1 pads:
+- The O₂ front-end sits south of the thermal slots, beside the J1 pads:
   U5 at (145.2, 147.3), R12–R18 and C25–C29 in three rows at y = 149.9,
-  151.3 and 152.7, x = 144 to 150. This keeps it 0.3 mm clear of the STCC4
+  151.3 and 152.7, x = 144 to 150. That keeps it 0.3 mm clear of the STCC4
   courtyard and 0.5 mm clear of the H2 boss.
-- The two analog rows that frees, plus U5's old place, take the 22 passives
+- The two analog rows that frees, plus U5's old place, hold the 22 passives
   that were on B.Cu: three rows at y = 138.45, 141.2 and 142.7, x = 131 to
   151.2. L1 keeps its place above U1.
-- The 10 test pads move to B.Cu. They are bare copper, so they add nothing
-  to the assembly. The bottom face then holds only the pads.
+- The 10 test pads are on B.Cu. They are bare copper, so they add nothing to
+  the assembly, and the bottom face is otherwise empty.
 - Every top part is 1.2 mm or less tall, and L1 is 1.0 mm, so all fit the
-  1.45 mm gap under the lid. The bottom face is flat.
+  1.45 mm gap under the lid.
 
-DRC on the one-side board: 0 clearance, 0 courtyard and 0 text violations.
-It reports 153 unconnected items, because the routing is dropped: the parts
-moved, so every track and pour has to be drawn again in the GUI. This board
-cannot be ordered before that routing and a full `make check` pass.
+The board holds no copper yet. The two-sided board was routed, but the parts
+moved, so every track and pour has to be drawn again in the GUI. Until that
+is done, DRC reports 153 unconnected items and `make check` prints that the
+board is an unrouted placement. No GND pour exists either: add the front and
+back fills after routing, with the sensor rule areas from
+[README.md](README.md#card-design-summary).
 
-Costs to weigh before routing it:
+Costs to weigh while routing it:
 
 - The decoupling sits 3 to 5 mm from U1 instead of directly under it. Keep
   the via stubs short and check the core-supply ripple.
@@ -280,14 +283,17 @@ Costs to weigh before routing it:
 
 ## Layout gates before ordering
 
-1. Confirm STCC4 and SHT40 footprints and the no-copper rule under the SHT40.
-2. Confirm the ES1 bias circuit, load placement, and TIA values with the
+1. Route the one-side board and add the GND fills on F.Cu and B.Cu, with the
+   rule areas under the SHT40 and the STCC4 cap. `make check` stays strict
+   once the board holds a track, and the unconnected count must reach zero.
+2. Confirm STCC4 and SHT40 footprints and the no-copper rule under the SHT40.
+3. Confirm the ES1 bias circuit, load placement, and TIA values with the
    vendor, then choose U5 and the ADC.
-3. Check the lid vent and exposed-end slots air path in a printed shell and
+4. Check the lid vent and exposed-end slots air path in a printed shell and
    in the target laptop.
-4. Confirm the cable notch in the end cover and the strain relief at J1.
-5. Measure STCC4 and SHT40 self-heating next to U1/LDO on the assembled card.
-6. The card KiCad project is in [pcb/](pcb/): `o2-co2-card.kicad_pcb`,
+5. Confirm the cable notch in the end cover and the strain relief at J1.
+6. Measure STCC4 and SHT40 self-heating next to U1/LDO on the assembled card.
+7. The card KiCad project is in [pcb/](pcb/): `o2-co2-card.kicad_pcb`,
    `o2-co2-card.kicad_sch`, and `o2-co2-card.kicad_sym`. `build_board.py`
    starts from the routed [fwair card](../fwair/pcb/fwair-21voc-card.kicad_pcb)
    block, swaps the 21VOC relief and J3 for the slots, sensors, and O₂
@@ -297,7 +303,7 @@ Costs to weigh before routing it:
    `make check` runs ERC, DRC with schematic parity, the BOM, and the 3D model
    check; `make fab` writes gerbers, drill data, and the assembly files to
    `pcb/build/fab/`.
-7. The CO₂ I²C pair runs from GPIO16/GPIO17 (U1 pins 27 and 28), which have a
+8. The CO₂ I²C pair runs from GPIO16/GPIO17 (U1 pins 27 and 28), which have a
    clear south escape. GPIO4/GPIO5 on the left column stay unused: one 0.4 mm
    escape channel is the only exit from that corner, and the +3V3 via, the
    crystal tracks, and the bottom-side caps fill it.

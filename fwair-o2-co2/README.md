@@ -20,12 +20,11 @@ cable.
   done by hand in the GUI); `pcb/build_schematic.py` generates the
   schematic and symbol library from the board. `pcb/Makefile` holds the
   check and fabrication targets.
-- [Board review](board-review.md): the checks that pass, the problems
-  found in the routed board, and how to repeat them.
-- [One-side layout](card-plan.md#one-side-layout-proposal): `pcb/build_one_side.py`
-  (`make one-side`) moves every part to F.Cu for single-sided assembly and
-  leaves the test pads on B.Cu. The output is an unrouted placement; the
-  routing must be drawn again.
+- [Board review](board-review.md): the checks that pass on the earlier
+  two-sided routed board, the problems it found, and how to repeat them.
+- [One-side layout](card-plan.md#one-side-layout): every assembled part is on
+  F.Cu, so the card is soldered on one face. The ten test pads are bare copper
+  on B.Cu.
 - [OpenSCAD card fit model](mechanical/card-fit.scad). The model uses the
   Framework reference 30 × 32 × 6.8 mm card and a 26 × 30 × 0.8 mm PCB. It
   places the RP2354A block, the STCC4 and SHT40 sensors at the vented exposed
@@ -33,11 +32,14 @@ cable.
 - [Expansion card clearance study](clearance.scad): a section through the
   case and the bare O₂ sensor that shows the height conflict.
 
-The PCB is fully routed. DRC reports no clearance, hole, edge, or parity
-violations under the JLCPCB rule set in `pcb/o2-co2-card.kicad_dru`, and no
-unconnected pads. The CO₂ I²C pair runs from GPIO16/GPIO17 (U1 pins 27 and 28)
-to the sensor test pads. GPIO4/GPIO5 on the left column stay unused: the 0.4 mm
-QFN escape channel in that corner takes one track only.
+The board is a one-side placement and is not routed yet: it holds no track
+and no zone, so DRC reports 153 unconnected items and `make check` names it an
+unrouted placement. The parts have moved, so the old routing cannot be reused.
+Route it in the GUI, add the GND fills, then `make check` turns strict again
+and the unconnected count must reach zero. The CO₂ I²C pair runs from
+GPIO16/GPIO17 (U1 pins 27 and 28) to the sensor test pads. GPIO4/GPIO5 on the
+left column stay unused: the 0.4 mm QFN escape channel in that corner takes
+one track only.
 
 Checks and fabrication outputs:
 
@@ -63,8 +65,8 @@ SCD41 are in stock and are more accurate, but they are 6.5 mm tall and do not
 fit the card. The O₂ cell is not a JLCPCB part at all. The full comparison is
 in [card-plan.md](card-plan.md#sensor-choice-and-stock-checked-23-december-2026).
 
-The placement file lists 57 parts and includes L1 on the bottom side. The
-test pads and the mounting holes are not in it. The bench test pads are TP1
+The placement file lists 57 parts, all on the top side. The test pads and the
+mounting holes are not in it. The bench test pads are TP1
 +3V3, TP2 GND, TP3 VBUS, TP4 SENSOR_VCC, TP5 nRST, TP6 BOOT_PAD, TP7 SWCLK,
 TP8 SWDIO, TP9 CO2_SDA, and TP10 CO2_SCL. The reference designators must not
 end in a letter: kicad-cli then treats the part as unannotated and refuses

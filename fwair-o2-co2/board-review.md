@@ -5,6 +5,11 @@ Reviewed on 23 December 2026. Files: `pcb/o2-co2-card.kicad_pcb`,
 `pcb/o2-co2.pretty/`, and the datasheets listed in
 [card-plan.md](card-plan.md#sources).
 
+Note: the review covers the two-sided routed board (commit `26c0954`). The
+board is now a one-side placement with no routing, so the DRC, routing and GND
+pour findings below describe the earlier layout. The schematic findings still
+hold. Re-run `make check` and this review after the routing is drawn.
+
 ## Checks that pass
 
 - `cd pcb && make check` gives 0 ERC violations, 0 DRC violations, 0
@@ -18,9 +23,9 @@ Reviewed on 23 December 2026. Files: `pcb/o2-co2-card.kicad_pcb`,
   case X 3.2-10.8 and 19.2-26.8 at Y 12.0-13.0, 1.0 mm wide, with 0.5 mm
   round ends. This matches the slot table in `card-plan.md`. The rails are
   1.2 mm and the center bridge is 8.4 mm.
-- Part positions match the placement table in `card-plan.md`: U3 at 140.0,
-  150.8; U4 at 140.0, 147.4; U5 at 133.5, 142.0; J1 pads at 131-137, y 154.0;
-  U1 at 148.6, 133.68; L1 on the bottom side.
+- Part positions matched the two-sided placement table of that time: U3 at
+  140.0, 150.8; U4 at 140.0, 147.4; U5 at 133.5, 142.0; J1 pads at 131-137,
+  y 154.0; U1 at 148.6, 133.68; L1 on the bottom side.
 - Pin maps match the datasheets. STCC4: 1 SCL, 2 SDA_C, 3 ADDR (GND, so
   0x64), 4 VSS, 5 SDA, 6 VDDIO, 7 VDD, 8 SCL_C. SHT40: 1 SDA, 2 SCL, 3 VDD,
   4 VSS. RP2354A: pin 27 GPIO16 (CO2_SDA), pin 28 GPIO17 (CO2_SCL), pin 40

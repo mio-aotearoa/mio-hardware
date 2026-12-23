@@ -57,11 +57,15 @@ top_parts = [
     ["U5 O2 AFE", [20.2, 9.7], [3.0, 3.0, 1.1]],
 ];
 
-// USB-C plug envelope at the insertion end (case frame).
-// Same position as the P1 footprint on the fwair card (KiCad 140.0, 129.0).
-plug_ctr = [15.0, 28.0];
-plug_size = [8.6, 4.0, 2.2];
-plug_z0 = 1.315;
+// USB-C plug at the insertion end (case frame). The Molex 1054440001 drawing
+// gives an 8.25 x 2.40 mm shell, 6.84 mm long, and 9.18 mm from the mating
+// face to the rear. The footprint (KiCad 140.0, 129.0) puts the PCB edge at
+// case Y = 30.0, so the shell runs from Y = 28.38 to 35.22 and stands 3.2 mm
+// past the 32 mm card body. The stock base has a plug opening 8.49 x 2.2 mm;
+// widen it to 8.3 x 2.5 mm for this plug.
+plug_ctr = [15.0, 31.8];
+plug_size = [8.25, 6.84, 2.40];
+plug_z0 = 2.25;
 
 // J1: four solder pads for the O2 pod cable at the exposed end.
 o2_pads_x = [6.0, 8.0, 10.0, 12.0];

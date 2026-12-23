@@ -54,7 +54,7 @@ Coordinates are case-frame centers. KiCad coordinates are in brackets.
 
 | Ref | Part / envelope | Center X, Y (KiCad X, Y) | Size X × Y × Z | Side |
 | --- | --- | --- | --- | --- |
-| P1 | USB-C plug, Molex 105444 | 15.0, 28.0 (140.0, 129.0) | 8.6 × 4.0 × 2.2 | edge notch |
+| P1 | USB-C plug, Molex 105444 | 15.0, 31.8 (140.0, 129.0) | 8.25 × 6.84 × 2.40 | edge notch |
 | U1 | RP2354A | 23.6, 23.32 (148.6, 133.68) | 7.0 × 7.0 × 0.9 | top |
 | Y1 | 12 MHz crystal | 16.8, 21.0 (141.8, 136.0) | 3.2 × 2.5 × 0.8 | top |
 | U2 | AP2112K-3.3 LDO | 6.2, 25.6 (131.2, 131.4) | 2.9 × 2.8 × 1.2 | top |
@@ -69,6 +69,14 @@ Coordinates are case-frame centers. KiCad coordinates are in brackets.
 
 All parts are on top, because the card is assembled and soldered by hand on
 one face. Test pads TP1 to TP10 are bare copper on the bottom face.
+
+P1 is the Molex 1054440001 board-edge plug. Its shell is 8.25 × 2.40 mm and
+6.84 mm long, and the whole part is 9.18 mm from the mating face to the rear.
+The footprint puts the PCB edge 2.92 mm ahead of the rear end, so the shell
+stands 6.26 mm past the PCB edge and 3.2 mm past the 32 mm card body. The
+card therefore enters the laptop through this plug, and the case needs a
+matching opening: the stock reference base has 8.49 × 2.2 mm, which is 0.2 mm
+too short for the 2.40 mm shell.
 
 Two 1.0 mm wide thermal-relief slots cut through the PCB at Y = 12.0–13.0
 (KiCad Y = 144.0–145.0), from X = 3.2–10.8 and X = 19.2–26.8. The ends are

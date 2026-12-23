@@ -57,13 +57,15 @@ hold. Re-run `make check` and this review after the routing is drawn.
   stock part: the resistors, the capacitors, the LDO, U5, the LED, the crystal
   and the ESD diode. The five local WRL parts still show. `make models`
   reports this case and passes. On a stock KiCad 10 it finds every model.
-- The P1 body follows the Molex 1054440001 drawing where the text is clear:
-  steel shell 8.25 × 2.40 mm, black housing 8.30 × 2.50 mm. It sits on the
-  footprint outline: the shell ends 0.5 mm past the PCB tip and covers the
-  edge, and the housing covers the 1.96 mm behind it. The drawing's length
-  numbers (6.84, 9.18, 12.00) have no view labels in the text copy, so the
-  depth is not taken from them. Measure a real plug to confirm the depth
-  and the nose length.
+- The P1 body follows the Molex 1054440001 drawing: steel shell 8.25 × 2.40
+  mm and 6.84 mm long, rear body 8.30 × 2.50 mm, and 9.18 mm from the mating
+  face to the rear end. With the PCB edge 2.92 mm ahead of the rear end, the
+  shell stands 6.26 mm past the PCB edge, so it passes through the card end.
+  The earlier body was only 1.86 mm deep, which left the plug inside the card
+  and made it look flat. Measure a real plug to confirm the nose length; the
+  figure with the cap adds 12.00 mm numbers that this body does not model.
+  The stock reference base has a plug opening 8.49 × 2.2 mm, which is 0.2 mm
+  too short for the 2.40 mm shell: widen it to 8.3 × 2.5 mm.
 - The placement file lists 57 parts (23 bottom, 34 top) and includes L1. The
   test pads TP1 to TP10 carry the nets that `README.md` lists.
 

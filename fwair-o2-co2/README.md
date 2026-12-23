@@ -92,6 +92,9 @@ reference circuit before connecting the bare cell.
   compensation bus (`SDA_C`, `SCL_C`), with no pull-ups on that bus. Place
   both near the same lid vent and thermally isolate them from the MCU and the
   laptop chassis with the PCB thermal-relief slots.
+- Pour GND on the front and back copper. Rule areas keep the pour and all
+  traces off the SHT40 body, and keep the pour off the STCC4 cap, so the two
+  sensors do not couple to the board.
 - For the bare ES1 cell, keep a three-electrode potentiostat, a low-offset
   transimpedance stage, and an ADC on the card. J1 is a 4-pad cable pigtail to
   the passive cell carrier in the external pod. Confirm the vendor's bias and

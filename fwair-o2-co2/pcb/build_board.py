@@ -266,6 +266,48 @@ def add_sht40_inner_keepout(board):
     board.Add(zone)
 
 
+# The card carries a GND pour on both outer layers. The pour must not fill
+# under the STCC4 cap, because copper there couples the thermal-conductivity
+# sensor to the board. Tracks and vias stay allowed in that area.
+STCC4_AT = (140.0, 150.8)
+
+
+def add_gnd_pours(board):
+    outline = pcbnew.SHAPE_POLY_SET()
+    board.GetBoardPolygonOutlines(outline, True)
+    gnd = board.FindNet("GND")
+    for layer in (pcbnew.F_Cu, pcbnew.B_Cu):
+        zone = pcbnew.ZONE(board)
+        zone.SetNet(gnd)
+        zone.SetLayer(layer)
+        zone.SetOutline(outline)
+        zone.SetLocalClearance(mm(0.2))
+        zone.SetMinThickness(mm(0.2))
+        zone.SetThermalReliefGap(mm(0.3))
+        zone.SetThermalReliefSpokeWidth(mm(0.4))
+        zone.SetPadConnection(pcbnew.ZONE_CONNECTION_THERMAL)
+        zone.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)
+        zone.SetZoneName("GND pour %s" % board.GetLayerName(layer))
+        board.Add(zone)
+
+    zone = pcbnew.ZONE(board)
+    zone.SetNet(gnd)
+    zone.SetIsRuleArea(True)
+    zone.SetDoNotAllowZoneFills(True)
+    zone.SetDoNotAllowTracks(False)
+    zone.SetDoNotAllowVias(False)
+    zone.SetDoNotAllowPads(False)
+    zone.SetDoNotAllowFootprints(False)
+    outline = zone.Outline()
+    outline.NewOutline()
+    for x, y in ((STCC4_AT[0] - 1.5, STCC4_AT[1] - 2.0), (STCC4_AT[0] + 1.5, STCC4_AT[1] - 2.0),
+                 (STCC4_AT[0] + 1.5, STCC4_AT[1] + 2.0), (STCC4_AT[0] - 1.5, STCC4_AT[1] + 2.0)):
+        outline.Append(mm(x), mm(y))
+    zone.SetLayerSet(pcbnew.LSET.AllCuMask())
+    zone.SetZoneName("STCC4 no pour")
+    board.Add(zone)
+
+
 def add_keepout(board, net, name, x0, y0, x1, y1):
     zone = pcbnew.ZONE(board)
     zone.SetNet(net)
@@ -354,6 +396,7 @@ def main():
             pad.SetNet(nets[netname])
 
     add_sht40_inner_keepout(board)
+    add_gnd_pours(board)
     for name, x0, y0, x1, y1 in KEEPOUTS:
         add_keepout(board, nets["GND"], name, x0, y0, x1, y1)
 

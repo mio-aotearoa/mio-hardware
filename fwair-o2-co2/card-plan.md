@@ -88,11 +88,10 @@ enter through the end face.
 - The STCC4 and SHT40 sit 3.4 mm apart at the exposed end. U1 is 19.2 mm
   away (center to center), with the thermal slots in between. Keep the MCU,
   crystal, LDO, and LED on the far side of the slots.
-- Remove copper under the SHT40 except its pads (datasheet rule). The board
-  carries no copper pour, so this applies to traces: no trace on any layer
-  under the SHT40 body except its four pad stubs. Keep traces off the STCC4
-  cap as well. No traces across the sensor island unless needed for the two
-  I²C lines and 3V3/GND.
+- The card has a GND pour on the front and back copper. Rule areas keep all
+  copper, the pour included, off the SHT40 body except its four pad stubs
+  (datasheet rule), and keep the pour off the STCC4 cap. No traces across the
+  sensor island unless needed for the two I²C lines and 3V3/GND.
 - When the card is inserted, the lid faces the laptop interior. The 21VOC
   card also vents through the lid. For room-air readings, prefer the slots in
   the exposed end cap and test the air path in the target laptop model.

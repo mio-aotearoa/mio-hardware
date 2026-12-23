@@ -34,6 +34,8 @@ Reviewed on 23 December 2026. Files: `pcb/o2-co2-card.kicad_pcb`,
   inner track and space 0.09 mm, pad-to-track 0.1 mm, SMD pad-to-pad 0.15 mm,
   copper-to-routed-edge 0.2 mm, via hole 0.2 mm with 0.35 mm pad,
   hole-to-hole 0.2 / 0.45 / 0.5 mm.
+- A GND pour fills F.Cu and B.Cu, with island removal on. A fill keepout
+  covers the STCC4 cap and the SHT40 rule areas stop the fill there too.
 - The placement file lists 57 parts (23 bottom, 34 top) and includes L1. The
   test pads TP1 to TP10 carry the nets that `README.md` lists.
 
@@ -95,11 +97,16 @@ slots with square corners.
 Change: the slots keep the 1.0 mm width and the same length, but the ends are
 round with a 0.5 mm radius. `card-fit.scad` draws the same shape.
 
-### 6. No copper pour
+### 6. GND pour
 
-The board has no zones and no GND pour. All GND is tracks. The base fwair
-card is the same, so this is a design choice, not a defect. The plan text now
-says so instead of asking for planes that do not exist.
+The board had no zones and no GND pour, so all GND was tracks. The base fwair
+card is the same, and the zones were never added.
+
+Change: a GND zone on F.Cu and B.Cu, filled with thermal reliefs. A rule area
+stops the fill under the STCC4 cap, because copper there couples the
+thermal-conductivity sensor to the board. The SHT40 rule areas already stop
+the fill under that sensor. Island removal is set to always, so the fill has
+no floating copper. DRC stays clean.
 
 ### Note: U1 thermal via ring
 

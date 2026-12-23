@@ -21,6 +21,11 @@ Tracks that cross the new slots and the removed sensor nets are deleted so
 the router can reconnect them. The script writes o2-co2-card.kicad_pcb as an
 unrouted placement: it reads the fwair base board, not the routed card, so
 running it discards the hand routing. Route in the GUI, then run make check.
+
+The card board is now the one-side layout: every part on F.Cu, the test pads
+on B.Cu. This script still builds the earlier two-sided placement, so running
+it on the current board puts 23 parts back on B.Cu. Keep it for a return to
+two-sided assembly only.
 """
 
 from __future__ import annotations

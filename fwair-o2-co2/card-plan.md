@@ -300,9 +300,11 @@ Costs to weigh while routing it:
    front-end, and keeps the new copper in the open sensor area.
    `build_schematic.py` generates the schematic from the board. The routing
    is done by hand in the GUI, so running `build_board.py` again discards it.
-   `make check` runs ERC, DRC with schematic parity, the BOM, and the 3D model
-   check; `make fab` writes gerbers, drill data, and the assembly files to
-   `pcb/build/fab/`.
+   That script builds the earlier two-sided placement, so do not run it on the
+   one-side board.
+   `make check` runs ERC, DRC with schematic parity, the BOM, the 3D model
+   check, and the one-side check; `make fab` writes gerbers, drill data, and
+   the assembly files to `pcb/build/fab/`.
 8. The CO₂ I²C pair runs from GPIO16/GPIO17 (U1 pins 27 and 28), which have a
    clear south escape. GPIO4/GPIO5 on the left column stay unused: one 0.4 mm
    escape channel is the only exit from that corner, and the +3V3 via, the

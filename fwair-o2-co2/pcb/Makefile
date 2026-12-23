@@ -7,9 +7,9 @@ FAB   := $(BUILD)/fab
 BOARD := o2-co2-card
 LAYERS := F.Cu,In1.Cu,In2.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts
 
-.PHONY: check erc drc bom models fab preflight clean
+.PHONY: check erc drc bom models side fab preflight clean
 
-check: erc drc bom models
+check: erc drc bom models side
 	@echo "check passed"
 
 erc:
@@ -33,6 +33,11 @@ drc:
 		echo "board is an unrouted placement:"; \
 		grep -c '^\[unconnected_items\]' $(BUILD)/$(BOARD)-drc.rpt | sed 's/^/  unconnected items: /'; \
 	fi
+
+# The card is soldered on one face, so every part belongs on F.Cu. The test
+# pads are bare copper and may sit on either face.
+side:
+	@python3 check_one_side.py
 
 # Every placed part must have a 3D body for the KiCad 3D viewer. The STEP
 # export names each model file it cannot find, so it finds a broken path.

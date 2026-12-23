@@ -16,10 +16,10 @@ cable.
   and [PCB](pcb/o2-co2-card.kicad_pcb). The 4-layer, 0.8 mm board reuses the
   fwair card Rev A RP2354A and USB-C block. It adds the thermal slots, STCC4
   U3, SHT40 U4, O2 front-end U5, J1 pod pads, and the sensor passives.
-  `pcb/build_board.py` builds the unrouted placement (the routing is
-  done by hand in the GUI); `pcb/build_schematic.py` generates the
-  schematic and symbol library from the board. `pcb/Makefile` holds the
-  check and fabrication targets.
+  `pcb/build_board.py` rebuilds the earlier two-sided placement from the
+  fwair card, so it must not run on the one-side board; `pcb/build_schematic.py`
+  generates the schematic and symbol library from the board. `pcb/Makefile`
+  holds the check and fabrication targets.
 - [Board review](board-review.md): the checks that pass on the earlier
   two-sided routed board, the problems it found, and how to repeat them.
 - [One-side layout](card-plan.md#one-side-layout): every assembled part is on
@@ -45,7 +45,7 @@ Checks and fabrication outputs:
 
 ```sh
 cd pcb
-make check   # ERC, DRC with schematic parity, BOM, 3D model files
+make check   # ERC, DRC with schematic parity, BOM, 3D models, one-side check
 make fab     # gerbers, drill, schematic PDF, BOM, placement, zip -> build/fab/
 ```
 
@@ -129,15 +129,15 @@ $KI_PY fwair-o2-co2/pcb/build_board.py
 $KI_PY fwair-o2-co2/pcb/build_schematic.py
 ```
 
-`build_board.py` reads the routed fwair card board and writes
-`o2-co2-card.kicad_pcb` as an unrouted placement. The 3D bodies for the
-STCC4, SHT40, RP2350A, L1, and the USB-C plug P1 are in
-`pcb/o2-co2.3dshapes/`; the KiCad libraries have no model for those parts.
-It does not read the routed card, so running it discards the routing of this
-board. `build_schematic.py`
-reads the routed card and writes the schematic. Route by hand in the GUI, then
-run `make check`; DRC checks the slot cutouts, hole clearance, and the sensor
-copper keepouts.
+`build_board.py` reads the routed fwair card board and writes the card as an
+unrouted **two-sided** placement. Do not run it on the current board: it would
+put the parts back on both faces and drop the one-side layout. Use it only if
+you go back to two-sided assembly. The 3D bodies for the STCC4, SHT40,
+RP2350A, L1, and the USB-C plug P1 are in `pcb/o2-co2.3dshapes/`; the KiCad
+libraries have no model for those parts. `build_schematic.py` reads the card
+board and writes the schematic. Route by hand in the GUI, then run `make
+check`; DRC checks the slot cutouts, hole clearance, the sensor copper
+keepouts, and that every part is on F.Cu.
 
 Every placed part has a 3D body, so the KiCad 3D viewer shows the whole card.
 The five local WRL bodies serve U3, U4, U1, L1, and P1; the other parts use

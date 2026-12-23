@@ -168,8 +168,10 @@ openscad -D 'show_shell=false' fwair-o2-co2/mechanical/card-fit.scad
 ```
 
 The STL files are nominal fit models; they are not a finished enclosure.
-The base is the stock Framework reference base. The pod in the model is a
-size envelope only.
+The base is the stock Framework reference base, except that the model cuts a
+rectangular 8.3 × 2.5 mm opening through the plug end wall: the stock
+round-ended slot cuts 1 mm into the corners of the 8.25 × 2.40 mm shell. The
+pod in the model is a size envelope only.
 
 Open [clearance.scad](clearance.scad) in OpenSCAD for a section through the
 case and the bare O₂ sensor. It illustrates the height conflict using the

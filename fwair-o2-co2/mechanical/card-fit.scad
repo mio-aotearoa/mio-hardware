@@ -61,11 +61,16 @@ top_parts = [
 // gives an 8.25 x 2.40 mm shell, 6.84 mm long, and 9.18 mm from the mating
 // face to the rear. The footprint (KiCad 140.0, 129.0) puts the PCB edge at
 // case Y = 30.0, so the shell runs from Y = 28.38 to 35.22 and stands 3.2 mm
-// past the 32 mm card body. The stock base has a plug opening 8.49 x 2.2 mm;
-// widen it to 8.3 x 2.5 mm for this plug.
+// past the 32 mm card body. The shell is centred on the board mid-plane, so it
+// spans Z = 2.25 to 4.65. The stock base has a round-ended plug slot 8.49 mm
+// wide and 2.63 mm tall, centred at Z = 3.515: at the top of this shell it
+// leaves only 7.19 mm of width, so it cuts 1 mm into the shell corners. The
+// base view cuts a rectangular 8.3 x 2.5 mm opening through that end wall.
 plug_ctr = [15.0, 31.8];
 plug_size = [8.25, 6.84, 2.40];
 plug_z0 = 2.25;
+plug_open = [8.3, 2.5];
+plug_wall_depth = 1.7; // from the outer face to just inside the end wall
 
 // J1: four solder pads for the O2 pod cable at the exposed end.
 o2_pads_x = [6.0, 8.0, 10.0, 12.0];
@@ -210,10 +215,22 @@ module o2_cable() {
 print_part = ""; // [assembly, base, lid]
 show_shell = true;
 
+// Stock Framework reference base, opened at the exposed end, with the plug
+// end wall cut to clear the 8.25 x 2.40 mm shell.
+module case_base(make_printable) {
+    difference() {
+        expansion_card_base(open_end = true, make_printable = make_printable,
+                            pcb_mount = "boss");
+        translate([plug_ctr[0] - plug_open[0] / 2,
+                   base[1] - plug_wall_depth,
+                   plug_z0 + (plug_size[2] - plug_open[1]) / 2])
+            cube([plug_open[0], plug_wall_depth + 1.0, plug_open[1]]);
+    }
+}
+
 module assembly() {
     if (show_shell)
-        color([0.72, 0.75, 0.78])
-            expansion_card_base(open_end = true, make_printable = false, pcb_mount = "boss");
+        color([0.72, 0.75, 0.78]) case_base(false);
     color([0.80, 0.83, 0.86]) card_lid();
     card_pcb();
     card_components();
@@ -222,8 +239,7 @@ module assembly() {
 }
 
 if (print_part == "base") {
-    // Stock Framework reference base, opened at the exposed end.
-    expansion_card_base(open_end = true, make_printable = true, pcb_mount = "boss");
+    case_base(true);
 } else if (print_part == "lid") {
     // Ventilated lid, flipped so its outer face rests on the bed at Z = 0.
     mirror([0, 0, 1]) translate([0, 0, -base[2]]) card_lid();

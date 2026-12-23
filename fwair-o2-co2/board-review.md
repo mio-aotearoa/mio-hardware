@@ -64,9 +64,11 @@ hold. Re-run `make check` and this review after the routing is drawn.
   The earlier body was only 1.86 mm deep, which left the plug inside the card
   and made it look flat. Measure a real plug to confirm the nose length; the
   figure with the cap adds 12.00 mm numbers that this body does not model.
-  The stock reference base has a plug opening 8.49 × 2.2 mm, which is 0.2 mm
-  too short for the 2.40 mm shell: widen it to 8.3 × 2.5 mm.
-- The placement file lists 57 parts (23 bottom, 34 top) and includes L1. The
+  The stock reference base has a round-ended 8.49 × 2.63 mm slot centred at
+  Z = 3.515, so it cuts 1 mm into the corners of this shell. The base view of
+  `mechanical/card-fit.scad` now cuts a rectangular 8.3 × 2.5 mm opening
+  through the end wall; the stock reference module is unchanged.
+- The placement file lists 57 parts, all on the top face, and includes L1. The
   test pads TP1 to TP10 carry the nets that `README.md` lists.
 
 ## What the review found and what changed

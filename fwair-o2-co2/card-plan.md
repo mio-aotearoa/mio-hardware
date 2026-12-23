@@ -20,7 +20,7 @@ mounting bosses.
 | Interior (floor to lid underside) | X 1.5–28.5, Y 0–30.5, Z 1.5–5.3 |
 | PCB | X 2–28, Y 0–30, Z 3.05–3.85 |
 | Mounting holes H1, H2 | (3.7, 10.5), (26.3, 10.5), Ø2.2 |
-| USB-C plug P1 | center (15.0, 28.0), 8.6 × 4.0 × 2.2 mm |
+| USB-C plug P1 | center (15.0, 31.8), 8.25 × 6.84 × 2.40 mm, Z 2.25–4.65 |
 
 Y = 0 is the exposed end (outside the laptop when inserted). Y = 32 is the
 USB-C plug end. F.Cu faces the lid (+Z).
@@ -75,8 +75,11 @@ P1 is the Molex 1054440001 board-edge plug. Its shell is 8.25 × 2.40 mm and
 The footprint puts the PCB edge 2.92 mm ahead of the rear end, so the shell
 stands 6.26 mm past the PCB edge and 3.2 mm past the 32 mm card body. The
 card therefore enters the laptop through this plug, and the case needs a
-matching opening: the stock reference base has 8.49 × 2.2 mm, which is 0.2 mm
-too short for the 2.40 mm shell.
+matching opening. The stock reference base has a round-ended slot 8.49 mm wide
+and 2.63 mm tall, centred at Z = 3.515. At the top of this shell that slot
+leaves 7.19 mm of width, so it cuts 1 mm into the shell corners. The base view
+of the fit model cuts a rectangular 8.3 × 2.5 mm opening through the end wall;
+print it and check the plug before you rely on it.
 
 Two 1.0 mm wide thermal-relief slots cut through the PCB at Y = 12.0–13.0
 (KiCad Y = 144.0–145.0), from X = 3.2–10.8 and X = 19.2–26.8. The ends are
@@ -352,8 +355,9 @@ openscad -D 'show_shell=false' fwair-o2-co2/mechanical/card-fit.scad
 ```
 
 The STL files are nominal fit models; they are not a finished enclosure.
-The base is the stock Framework reference base. The pod in the model is a
-size envelope only.
+The base is the stock Framework reference base, with a 8.3 × 2.5 mm
+rectangular plug opening cut through the end wall (see the P1 note above).
+The pod in the model is a size envelope only.
 
 ## Sources
 

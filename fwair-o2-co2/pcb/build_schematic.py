@@ -59,7 +59,7 @@ for _ref in ("R2", "R3"):
 LCSC["R4"] = "C25105"
 for _ref in ("R1", "R6"):
     LCSC[_ref] = "C25905"
-for _ref in ("R5", "R7", "R8"):
+for _ref in ("R5", "R7", "R8", "R17"):
     LCSC[_ref] = "C11702"
 LCSC["R9"] = "C17168"
 

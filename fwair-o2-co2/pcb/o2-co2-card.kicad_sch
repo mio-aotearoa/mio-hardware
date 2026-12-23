@@ -1057,7 +1057,7 @@
 (property "Footprint" "Resistor_SMD:R_0402_1005Metric" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
 (property "Datasheet" "" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
 (property "Description" "" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
-(property "LCSC" "" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
+(property "LCSC" "C11702" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
 			(symbol "R17_0_1"
 				(rectangle (start -7.62 -2.54) (end 7.62 2.54) (stroke (width 0.254) (type default)) (fill (type none)))
 			)
@@ -3398,7 +3398,7 @@
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric" (at 519.43 220.98 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "Datasheet" "" (at 519.43 220.98 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "Description" "" (at 519.43 220.98 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "LCSC" "" (at 519.43 220.98 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "LCSC" "C11702" (at 519.43 220.98 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
 		(pin "1" (uuid "be12d818-e3f3-5ff1-894d-f1c0aebb5e9c"))
 		(pin "2" (uuid "7321ff00-e86e-570c-86ed-2b7c57f47a49"))
 		(instances

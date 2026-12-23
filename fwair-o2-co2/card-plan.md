@@ -4,8 +4,9 @@ This is the card design for the Framework expansion card envelope. The card
 holds the RP2354A USB block, the STCC4 CO₂ sensor, the SHT40 compensation
 sensor, and the O₂
 analog front-end. The bare ES1-O2 cell does not fit in the card; it sits in
-an external pod on a 4-wire cable. The numbers below come from
-[card-fit.scad](mechanical/card-fit.scad) and the source datasheets.
+an external pod on a 4-wire cable. The fit numbers below come from
+[card-fit.scad](mechanical/card-fit.scad). The ES1 body, tab, and pin sizes in
+that model are read from the dimension drawing in its datasheet.
 
 ## Envelope and frames
 
@@ -118,8 +119,8 @@ USB-C plug P1 ── ESD/logic ── RP2354A U1 ── USB CDC to laptop
 
 | Part pin | Connect to |
 | --- | --- |
-| STCC4 pin 1 SCL | RP2354A GP17 (U1 pin 28), 2.2 kΩ pull-up to 3V3 |
-| STCC4 pin 5 SDA | RP2354A GP16 (U1 pin 27), 2.2 kΩ pull-up to 3V3 |
+| STCC4 pin 1 SCL | RP2354A GP17 (U1 pin 28), 2.2 kΩ pull-up to SENSOR_VCC |
+| STCC4 pin 5 SDA | RP2354A GP16 (U1 pin 27), 2.2 kΩ pull-up to SENSOR_VCC |
 | STCC4 pin 3 ADDR | GND → address 0x64 |
 | STCC4 pin 2 SDA_C | SHT40 pin 1 SDA |
 | STCC4 pin 8 SCL_C | SHT40 pin 2 SCL |
@@ -128,8 +129,10 @@ USB-C plug P1 ── ESD/logic ── RP2354A U1 ── USB CDC to laptop
 | SHT40 pin 3 VDD | SENSOR_VCC (3V3 via R9), 100 nF to GND |
 | SHT40 pin 4 VSS | GND |
 
-No pull-ups on the SHT40 bus; the STCC4 drives SCL_C. STCC4 supply current
-is 950 µA average and 4.2 mA maximum at 3.3 V. SHT40 average current is
+No pull-ups on the SHT40 bus; the STCC4 drives SCL_C and has 10 kΩ pull-ups on
+that bus, and the datasheet does not recommend extra ones. The STCC4 expects
+the SHT4x at I²C address 0x44. STCC4 supply current is 950 µA average in
+continuous mode and 4.2 mA peak maximum at 3.3 V. SHT40 average current is
 0.4 µA. Add one 100 nF capacitor at each sensor.
 
 ### O2 channel
@@ -138,7 +141,7 @@ is 950 µA average and 4.2 mA maximum at 3.3 V. SHT40 average current is
   (working electrode), 2 CELL_R (reference), 3 CELL_C (counter), 4 GUARD/GND.
   A 4-wire cable exits through the open exposed end. Check the end cover for
   a cable notch.
-- U5 reserves one dual low-offset op-amp (VSSOP-8, ≤0.9 mm high) for the
+- U5 reserves one dual low-offset op-amp (VSSOP-8, about 1.1 mm high) for the
   potentiostat and transimpedance stage. Reserve room around it for the bias
   divider, the 100 Ω load, and the feedback resistor and capacitor. Guard the
   CELL_R and CELL_W traces with GND copper. The layout uses OPA2391 (VSSOP-8
@@ -172,7 +175,7 @@ is 950 µA average and 4.2 mA maximum at 3.3 V. SHT40 average current is
 | ES1 overall over the card height | 2.5 |
 | ES1 overall over the interior height | 5.5 |
 | Floor-seated body top Z (floor 1.5 + body 5.8) | 7.3 (0.5 above the card top) |
-| Body on a 0.8 mm carrier, pins through it | 11.6 top Z |
+| Body above the pins, on a 0.8 mm carrier (1.5 + 0.8 + 3.5 + 5.8) | 11.6 top Z |
 
 Options considered:
 
@@ -191,10 +194,14 @@ Options considered:
 ## Card BOM change from fwair Rev A
 
 Add: U3 STCC4, U4 SHT40, two 100 nF decoupling capacitors, two 2.2 kΩ I²C
-pull-ups, U5 dual op-amp and its passive network (values after the vendor
-circuit check), J1 pads (copper only, no part), and the O₂ pod PCB, ES1 cell,
-cable, and pod housing. Remove: the 21VOC J3 wire pads and the 0 Ω sensor
-power link R9 (or keep R9 as the 3V3 sensor-current measurement link).
+pull-ups, U5 dual op-amp (OPA2391DGKR) and its passive network, J1 pads
+(copper only, no part), and the O₂ pod PCB, ES1 cell, cable, and pod housing.
+Remove: the 21VOC J3 wire pads. The board keeps R9 as a 0 Ω link, so
+SENSOR_VCC is 3V3 until you fit a shunt there to measure sensor current.
+The O₂ network on the board is provisional: R12/R13 10 kΩ give VBIAS 1.65 V,
+R14 18 kΩ and R15 10 kΩ give VRE 1.18 V, R16 is the 100 Ω load, R18 30 kΩ with
+C28 10 nF is the TIA feedback, and R17 1 kΩ with C27 100 nF filter the ADC
+input. Gate 2 below still applies to these values.
 Confirm STCC4 and SHT40 land patterns from their datasheets before layout.
 
 ## Layout gates before ordering
@@ -211,7 +218,8 @@ Confirm STCC4 and SHT40 land patterns from their datasheets before layout.
    starts from the routed [fwair card](../fwair/pcb/fwair-21voc-card.kicad_pcb)
    block, swaps the 21VOC relief and J3 for the slots, sensors, and O₂
    front-end, and keeps the new copper in the open sensor area.
-   `build_schematic.py` generates the schematic from the board.
+   `build_schematic.py` generates the schematic from the board. The routing
+   is done by hand in the GUI, so running `build_board.py` again discards it.
    `make check` runs ERC, DRC with schematic parity, and the BOM; `make fab`
    writes gerbers, drill data, and the assembly files to `pcb/build/fab/`.
 7. The CO₂ I²C pair runs from GPIO16/GPIO17 (U1 pins 27 and 28), which have a

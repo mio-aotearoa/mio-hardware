@@ -45,6 +45,10 @@ make fab     # gerbers, drill, schematic PDF, BOM, placement, zip -> build/fab/
 target stops on a failed routing check; `ALLOW_UNROUTED=1` skips that gate for
 review files only.
 
+Seventeen of the 28 assembly BOM rows carry an LCSC part number. Eleven do
+not: U3, U4, U5, C23-C29, R10-R16, and R18. Choose those parts before you order
+assembly, or pick them in the JLCPCB BOM tool.
+
 ## Measurement limits
 
 | Channel | Candidate | Specified range | Interface |
@@ -55,9 +59,11 @@ review files only.
 The STCC4 infers CO₂ from thermal conductivity and assumes an air-like gas
 mixture. If O₂ or another background gas varies, the reported CO₂ can shift
 even at constant actual CO₂. Treat its CO₂ output as valid only within the
-ambient-air conditions verified on the bench. Compare against an independent
+ambient-air conditions verified on the bench. The built-in automatic self
+calibration assumes the sensor sees fresh air of about 400 ppm at least once
+per week (datasheet §1.1.2). Compare against an independent
 optical CO₂ reference before using the two readings in variable-O₂ air.
-[Sensirion STCC4 datasheet, §§1.1 and 2.5](https://sensirion.com/media/documents/6AED4B15/684A889C/CD_DS_STCC4_D1_3.pdf)
+[Sensirion STCC4 datasheet D1, §§1.1.1 and 2.5](https://sensirion.com/media/documents/6AED4B15/69295E41/CD_DS_STCC4_D1.pdf)
 
 The ES1-O₂ is a biased cell. Its datasheet lists a −400 to −600 mV bias,
 a 100 Ω recommended load, and a −40 to −55 µA current in air. Use the exact
@@ -87,18 +93,22 @@ study.
 
 ## Rebuild the card board and schematic
 
-Run from the repository root with KiCad's pcbnew Python module:
+Run from the repository root with a Python that can import KiCad's `pcbnew`
+module. KiCad ships one: on macOS it is
+`/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/3.9/bin/python3.9`.
 
 ```sh
-python3 fwair-o2-co2/pcb/build_board.py
-python3 fwair-o2-co2/pcb/build_schematic.py
+KI_PY=/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/3.9/bin/python3.9
+$KI_PY fwair-o2-co2/pcb/build_board.py
+$KI_PY fwair-o2-co2/pcb/build_schematic.py
 ```
 
 `build_board.py` reads the routed fwair card board and writes
-`o2-co2-card.kicad_pcb`. To re-route, export Specctra DSN from the board, run
-FreeRouting (`-de board.dsn -do board.ses`), and import the SES back into the
-board. Check the result with DRC after every route: FreeRouting does not see
-the slot cutouts, hole clearance, or the sensor copper keepouts.
+`o2-co2-card.kicad_pcb` as an unrouted placement. It does not read the routed
+card, so running it discards the routing of this board. `build_schematic.py`
+reads the routed card and writes the schematic. Route by hand in the GUI, then
+run `make check`; DRC checks the slot cutouts, hole clearance, and the sensor
+copper keepouts.
 
 ## Generate views and print files
 

@@ -249,3 +249,25 @@ openscad -D 'show_shell=false' fwair-o2-co2/mechanical/card-fit.scad
 The STL files are nominal fit models; they are not a finished enclosure.
 The base is the stock Framework reference base. The pod in the model is a
 size envelope only.
+
+## Sources
+
+The numbers in this plan come from these documents. Check them again before
+ordering, because vendors change parts and datasheets.
+
+| Fact used | Source |
+| --- | --- |
+| Card 30 × 32 × 6.8 mm, walls 1.5 mm, PCB 26 × 30 × 0.8 mm at Z 3.05, bosses at 3.7/10.5 | [Framework ExpansionCards reference](https://github.com/FrameworkComputer/ExpansionCards) |
+| USB-C plug Molex 105444, 0.8 mm PCB | [Molex 105444 series](https://www.molex.com/en-us/products/part-detail/1054440011) |
+| RP2354A QFN-60 pin numbers (GP16 = 27, GP17 = 28, GP26/ADC0 = 40) | [RP2350 datasheet](https://pip-assets.raspberrypi.com/categories/1214-rp2350/documents/RP-008373-DS-3-rp2350-datasheet.pdf) |
+| 12 MHz crystal, 10 pF load | [Abracon ABM8-272-T3](https://abracon.com/datasheets/ABM8-272-T3.pdf) |
+| CO₂ range 400–5,000 ppm, address 0x64, pin map, 950 µA / 4.2 mA, 10 kΩ on SDA_C/SCL_C, SHT4x at 0x44, ASC 400 ppm weekly | [Sensirion STCC4 datasheet D1](https://sensirion.com/media/documents/6AED4B15/69295E41/CD_DS_STCC4_D1.pdf) |
+| SHT40 pins, 0.4 µA average, 1.5 × 1.5 × 0.5 mm, no copper under the sensor | [Sensirion SHT4x datasheet](https://sensirion.com/media/documents/33FD6951/6A7C10A0/HT_DS_Datasheet_SHT4x_V7.3.pdf) |
+| 2.2 kΩ I²C pull-ups, STCC4 + SHT40 wiring | [SparkFun STCC4/SHT40 schematic](https://cdn.sparkfun.com/assets/3/a/7/a/2/SparkFun_Qwiic_CO2_Sensor_STCC4.pdf) |
+| O₂ bias −400 to −600 mV, 100 Ω load, −40 to −55 µA in air, 0–25 % vol., 5.8 mm body | [EC Sense ES1-O₂-25-01 datasheet](https://ecsense.com/wp-content/uploads/2021/01/ES1-O2-25-01-Oxygen-Gas-Sensor_Datasheet_V1.4_20250228.pdf) |
+| OPA2391 dual, VSSOP-8, 45 µV offset, 1.7–5.5 V, 24 µA | [TI OPA2391 datasheet](https://www.ti.com/lit/ds/symlink/opa2391.pdf) |
+
+Two numbers come from a drawing image or a live listing, not a text table.
+Confirm them before ordering. The ES1 pin length (3.5 mm), tab width, pin
+pitch, and the C/S/R contact labels are read from the datasheet dimension
+drawing. The JLCPCB stock count is a dated snapshot.

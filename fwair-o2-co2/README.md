@@ -20,6 +20,8 @@ cable.
   done by hand in the GUI); `pcb/build_schematic.py` generates the
   schematic and symbol library from the board. `pcb/Makefile` holds the
   check and fabrication targets.
+- [Board review](board-review.md): the checks that pass, the problems
+  found in the routed board, and how to repeat them.
 - [OpenSCAD card fit model](mechanical/card-fit.scad). The model uses the
   Framework reference 30 × 32 × 6.8 mm card and a 26 × 30 × 0.8 mm PCB. It
   places the RP2354A block, the STCC4 and SHT40 sensors at the vented exposed

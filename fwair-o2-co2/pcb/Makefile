@@ -7,9 +7,9 @@ FAB   := $(BUILD)/fab
 BOARD := o2-co2-card
 LAYERS := F.Cu,In1.Cu,In2.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts
 
-.PHONY: check erc drc bom fab preflight clean
+.PHONY: check erc drc bom models fab preflight clean
 
-check: erc drc bom
+check: erc drc bom models
 	@echo "check passed"
 
 erc:
@@ -22,6 +22,20 @@ drc:
 	@mkdir -p $(BUILD)
 	kicad-cli pcb drc --severity-error --schematic-parity -o $(BUILD)/$(BOARD)-drc.rpt $(BOARD).kicad_pcb
 	@! grep -q '^\[' $(BUILD)/$(BOARD)-drc.rpt || (echo "DRC errors found"; exit 1)
+
+# Every placed part must have a 3D body for the KiCad 3D viewer. The STEP
+# export names each model file it cannot find, so it finds a broken path.
+models:
+	@mkdir -p $(BUILD)
+	@kicad-cli pcb export step -o $(BUILD)/$(BOARD)-models.step $(BOARD).kicad_pcb \
+		> $(BUILD)/$(BOARD)-models.log 2>&1 || true
+	@if grep -q 'File not found' $(BUILD)/$(BOARD)-models.log; then \
+		echo "3D model files missing:"; \
+		grep 'File not found' $(BUILD)/$(BOARD)-models.log; \
+		exit 1; \
+	else \
+		echo "3D models: all found"; \
+	fi
 
 bom:
 	@mkdir -p $(BUILD)

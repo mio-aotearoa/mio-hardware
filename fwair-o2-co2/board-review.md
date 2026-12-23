@@ -38,9 +38,16 @@ Reviewed on 23 December 2026. Files: `pcb/o2-co2-card.kicad_pcb`,
   covers the STCC4 cap and the SHT40 rule areas stop the fill there too.
 - Every placed part has a 3D body. The STCC4, SHT40, RP2350A, L1, and
   USB-C plug P1 bodies are simple WRL boxes in `pcb/o2-co2.3dshapes/`,
-  because the KiCad libraries have no model for those parts. J1, the test
-  pads, and the mounting holes have no body, as they are bare copper or
-  holes.
+  because the KiCad libraries have no model for those parts. The other parts
+  use the stock KiCad models through `${KICAD10_3DMODEL_DIR}`. The local
+  footprints in `pcb/o2-co2.pretty/` now carry the same model path, so a part
+  re-placed from the library keeps its body. J1, the test pads, and the
+  mounting holes have no body, as they are bare copper or holes.
+- To confirm the bodies load, run `cd pcb && make models`. It exports the
+  board to STEP and names each model file it cannot find. The VRML export does
+  not report a missing model, so it cannot serve as the check. With KiCad
+  10.0.9 and the `kicad-packages3d` library installed, `make models` finds all
+  of them.
 - The P1 body follows the Molex 1054440001 drawing where the text is clear:
   steel shell 8.25 × 2.40 mm, black housing 8.30 × 2.50 mm. It sits on the
   footprint outline: the shell ends 0.5 mm past the PCB tip and covers the

@@ -242,5 +242,16 @@
 			)
 		)
 	)
+	(model "${KIPRJMOD}/o2-co2.3dshapes/AOTA_B201610S3R3.wrl"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
 	(embedded_fonts no)
 )

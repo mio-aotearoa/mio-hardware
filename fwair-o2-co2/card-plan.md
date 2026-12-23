@@ -213,6 +213,35 @@ the TIA feedback, and R17 1 kΩ with C27 100 nF filter the ADC input. Gate 2
 below still applies to these values.
 Confirm STCC4 and SHT40 land patterns from their datasheets before layout.
 
+## Sensor choice and stock (checked 23 December 2026)
+
+The card height sets the CO₂ choice. Only 1.45 mm is free above the PCB, and
+no top part may be taller than 1.2 mm.
+
+| Part | JLCPCB # | Stock at JLCPCB | Size (mm) | CO₂ principle and accuracy | Fits the card |
+| --- | --- | --- | --- | --- | --- |
+| STCC4-D-R3 (U3) | C49191471 | pre-order, no stock count on the page | 4.0 × 3.0 × 1.2 | thermal conductivity, ±(100 ppm + 10 %) | yes |
+| SCD40-D-R1 | C3037696 | 758, $15.58 | 10.1 × 10.1 × 6.5 | photoacoustic, ±(50 ppm + 5 %) | no, too tall |
+| SCD41-D-R1 | C3659362 | 215, $21.09 | 10.1 × 10.1 × 6.5 | photoacoustic, ±(50 ppm + 5 %) | no, too tall |
+
+- The SCD40 and SCD41 are the better sensors: they measure CO₂ by light
+  absorption and do not shift when O₂ changes. They are 6.5 mm tall, so they
+  do not fit on the card. They need a taller pod if you move to them.
+- The STCC4 is the only CO₂ sensor that fits the card envelope. Keep it. It
+  measures by thermal conductivity, so its reading depends on the background
+  gas. The air-only limit in [README.md](README.md#measurement-limits) still
+  applies.
+- STCC4 stock is the risk. LCSC does not list C49191471. Pre-order U3 with
+  the board order, or buy it from Mouser or DigiKey (about 450 and 2,900
+  pieces on the same date) and hand-place it. It is an 8-pin 4 × 3 mm part
+  and needs reflow.
+- The O₂ cell is not a JLCPCB part. The O₂ entries in the JLCPCB gas sensor
+  list are only the Aosong AOF1010 (C3012649, 5 V UART) and the AO-07
+  (C3012640, two pieces). Both are too large. Buy the ES1-O2 from EC Sense or
+  a distributor; JLC never places it, because it sits in the pod.
+- U5 OPA2391DGKR is the other stock risk. The README note gives 122 pieces.
+  Check it again before ordering, or use an OPA2333 or TLV333 dual op-amp.
+
 ## Layout gates before ordering
 
 1. Confirm STCC4 and SHT40 footprints and the no-copper rule under the SHT40.
@@ -229,8 +258,9 @@ Confirm STCC4 and SHT40 land patterns from their datasheets before layout.
    front-end, and keeps the new copper in the open sensor area.
    `build_schematic.py` generates the schematic from the board. The routing
    is done by hand in the GUI, so running `build_board.py` again discards it.
-   `make check` runs ERC, DRC with schematic parity, and the BOM; `make fab`
-   writes gerbers, drill data, and the assembly files to `pcb/build/fab/`.
+   `make check` runs ERC, DRC with schematic parity, the BOM, and the 3D model
+   check; `make fab` writes gerbers, drill data, and the assembly files to
+   `pcb/build/fab/`.
 7. The CO₂ I²C pair runs from GPIO16/GPIO17 (U1 pins 27 and 28), which have a
    clear south escape. GPIO4/GPIO5 on the left column stay unused: one 0.4 mm
    escape channel is the only exit from that corner, and the +3V3 via, the

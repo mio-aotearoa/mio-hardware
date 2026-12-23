@@ -844,5 +844,16 @@
 		(zone_connect 2)
 		(uuid "871ba950-cf56-45cc-908d-5e5922899e96")
 	)
+	(model "${KIPRJMOD}/o2-co2.3dshapes/RP2350A_QFN60.wrl"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
 	(embedded_fonts no)
 )

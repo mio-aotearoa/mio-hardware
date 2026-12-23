@@ -39,7 +39,7 @@ Checks and fabrication outputs:
 
 ```sh
 cd pcb
-make check   # ERC, DRC with schematic parity, BOM
+make check   # ERC, DRC with schematic parity, BOM, 3D model files
 make fab     # gerbers, drill, schematic PDF, BOM, placement, zip -> build/fab/
 ```
 
@@ -51,6 +51,13 @@ All 26 assembly BOM rows carry an LCSC part number. U3 (STCC4-D-R3), U4
 (SHT40-AD1B-R3), and U5 (OPA2391DGKR) come from the JLCPCB Extended library,
 so they add a one-time setup fee. Check the stock before you order: on
 23 December 2026 the OPA2391DGKR listing showed 122 pieces.
+
+U3 is a pre-order part: on 23 December 2026 the JLCPCB page gave no stock
+count, and LCSC does not list it. Order it early, or buy it from Mouser or
+DigiKey and hand-place it (8-pin 4 × 3 mm, needs reflow). The SCD40 and
+SCD41 are in stock and are more accurate, but they are 6.5 mm tall and do not
+fit the card. The O₂ cell is not a JLCPCB part at all. The full comparison is
+in [card-plan.md](card-plan.md#sensor-choice-and-stock-checked-23-december-2026).
 
 The placement file lists 57 parts and includes L1 on the bottom side. The
 test pads and the mounting holes are not in it. The bench test pads are TP1
@@ -125,6 +132,11 @@ board. `build_schematic.py`
 reads the routed card and writes the schematic. Route by hand in the GUI, then
 run `make check`; DRC checks the slot cutouts, hole clearance, and the sensor
 copper keepouts.
+
+Every placed part has a 3D body, so the KiCad 3D viewer shows the whole card.
+The five local WRL bodies serve U3, U4, U1, L1, and P1; the other parts use
+the stock KiCad models. J1, the test pads, and the mounting holes are bare
+copper or holes, so they have no body. `make models` checks the model files.
 
 ## Generate views and print files
 

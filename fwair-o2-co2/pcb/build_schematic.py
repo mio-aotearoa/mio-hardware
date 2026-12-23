@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import glob
 import math
+import re
 import sys
 import uuid
 from pathlib import Path
@@ -39,15 +40,22 @@ ROOT_UUID = "1c7b5e42-9f60-4d3a-8e17-5a2c4d9b6f01"
 LCSC = {
     "U1": "C41378174",
     "U2": "C23380830",
+    "U3": "C49191471",  # STCC4-D-R3, Sensirion (Extended)
+    "U4": "C2848306",  # SHT40-AD1B-R3, Sensirion (Extended)
+    "U5": "C44383322",  # OPA2391DGKR, TI (Extended)
     "L1": "C42411119",
     "Y1": "C20625731",
     "P1": "C134082",
     "D1": "C85364",
     "D2": "C2286",
 }
-for _ref in ("C8", "C9", "C10", "C11", "C12", "C13", "C14", "C15", "C16", "C17", "C18", "C19", "C22"):
+for _ref in (
+    "C8", "C9", "C10", "C11", "C12", "C13", "C14", "C15", "C16", "C17", "C18", "C19",
+    "C22", "C23", "C24", "C26", "C27", "C29",
+):
     LCSC[_ref] = "C60474"
-for _ref in ("C5", "C6"):
+LCSC["C28"] = "C15195"  # 10 nF 50 V X7R 0402, Samsung (Basic)
+for _ref in ("C5", "C6", "C25"):
     LCSC[_ref] = "C325464"
 for _ref in ("C1", "C2", "C3", "C4"):
     LCSC[_ref] = "C6119770"
@@ -62,6 +70,13 @@ for _ref in ("R1", "R6"):
 for _ref in ("R5", "R7", "R8", "R17"):
     LCSC[_ref] = "C11702"
 LCSC["R9"] = "C17168"
+for _ref in ("R10", "R11"):
+    LCSC[_ref] = "C25879"  # 2.2 kOhm 1 % 0402 (Basic)
+for _ref in ("R12", "R13", "R15"):
+    LCSC[_ref] = "C25744"  # 10 kOhm 1 % 0402 (Basic)
+LCSC["R14"] = "C25762"  # 18 kOhm 1 % 0402
+LCSC["R16"] = "C25076"  # 100 Ohm 1 % 0402 (Basic)
+LCSC["R18"] = "C25776"  # 30 kOhm 1 % 0402
 
 
 # Deterministic UUIDs: the schematic is generated from the board, so every
@@ -98,6 +113,9 @@ class SymbolInfo:
         self.footprint = footprint
         self.pins = pins  # (pin number, net name; empty = unconnected)
         self.in_bom = in_bom
+        # The library symbol needs the designator prefix only; a bare "R" for
+        # every part made kicad-cli report "annotation errors" on export.
+        self.prefix = re.match(r"[A-Za-z]+", ref).group(0)
         self.on_board = True
         self.in_pos_files = ref != "J1"
         self.lib_id = f"o2-co2:{ref}"
@@ -129,7 +147,7 @@ class SymbolInfo:
         lines.append("\t\t\t(on_board yes)")
         lines.append(f"\t\t\t(in_pos_files {'yes' if self.in_pos_files else 'no'})")
         lines.append("\t\t\t(duplicate_pin_numbers_are_jumpers no)")
-        lines.append(prop_block("Reference", "U" if len(self.pins) > 2 else "R", 0, self.half_h + 1.27))
+        lines.append(prop_block("Reference", self.prefix, 0, self.half_h + 1.27))
         lines.append(prop_block("Value", self.value, 0, -self.half_h - 1.27))
         lines.append(prop_block("Footprint", self.footprint, 0, 0, hide=True))
         lines.append(prop_block("Datasheet", "", 0, 0, hide=True))
@@ -180,7 +198,7 @@ def main() -> None:
             if net:
                 pin_nets[num] = net
         pins = list(pin_nets.items())
-        in_bom = not (ref.startswith("TP_") or ref in {"J1", "H1", "H2"})
+        in_bom = not (ref.startswith("TP") or ref in {"J1", "H1", "H2"})
         symbols.append(SymbolInfo(ref, value, footprint, pins, in_bom))
     # Place U1 in the left-center area and the other parts in a grid on the right.
     # All instance positions and symbol pin offsets are on the 1.27 mm grid.

@@ -102,9 +102,11 @@ NEW_COMPONENTS = {
 
 # Bench test pads. They sit at the exposed end, left of the O2 pod pads, so
 # the 1.0 mm pads and their 2.1 mm courtyards do not overlap other parts.
+# Reference designators must not end in a letter: kicad-cli then counts the
+# part as unannotated and refuses to export a BOM. The net name is on the pad.
 NEW_TESTPADS = {
-    "TP_CO2_SDA": ("CO2_SDA", 151.6, 139.8),
-    "TP_CO2_SCL": ("CO2_SCL", 151.5, 141.9),
+    "TP9": ("CO2_SDA", 151.6, 139.8),
+    "TP10": ("CO2_SCL", 151.5, 141.9),
 }
 
 NET_PADS = {
@@ -241,6 +243,16 @@ def add_keepout(board, net, name, x0, y0, x1, y1):
 
 def main():
     board = pcbnew.LoadBoard(str(SRC))
+
+    # The base card's inductor footprint has no attribute line.  KiCad then
+    # treats it as an unknown-type part and leaves L1 out of the position file,
+    # so the assembly house would not place it.
+    for fp in board.GetFootprints():
+        pads = [p for p in fp.Pads()]
+        if fp.GetAttributes() == 0 and pads and all(
+            p.GetAttribute() == pcbnew.PAD_ATTRIB_SMD for p in pads
+        ):
+            fp.SetAttributes(pcbnew.FP_SMD)
 
     nets = {}
     needed = {n for m in NET_PADS.values() for n in m.values()} | set(U1_NETS.values())

@@ -351,7 +351,7 @@
 		(at 151.5 141.9)
 		(descr "SMD rectangular pad as test Point, square 1.0mm side length")
 		(tags "test point SMD pad rectangle square")
-		(property "Reference" "TP_CO2_SCL"
+		(property "Reference" "TP10"
 			(at 0 -1.448 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -469,7 +469,7 @@
 		(at 151.6 139.8)
 		(descr "SMD rectangular pad as test Point, square 1.0mm side length")
 		(tags "test point SMD pad rectangle square")
-		(property "Reference" "TP_CO2_SDA"
+		(property "Reference" "TP9"
 			(at 0 -1.448 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -882,7 +882,7 @@
 		(at 151.5 152.2)
 		(descr "SMD rectangular pad as test Point, square 1.0mm side length")
 		(tags "test point SMD pad rectangle square")
-		(property "Reference" "TP_SWCLK"
+		(property "Reference" "TP7"
 			(at 0 -1.448 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -1128,7 +1128,7 @@
 		(at 128.5 139.8)
 		(descr "SMD rectangular pad as test Point, square 1.0mm side length")
 		(tags "test point SMD pad rectangle square")
-		(property "Reference" "TP_VBUS"
+		(property "Reference" "TP3"
 			(at 0 -1.448 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -1246,7 +1246,7 @@
 		(at 151.5 154.3)
 		(descr "SMD rectangular pad as test Point, square 1.0mm side length")
 		(tags "test point SMD pad rectangle square")
-		(property "Reference" "TP_SENSOR_VCC"
+		(property "Reference" "TP4"
 			(at 0 -1.448 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -3441,7 +3441,7 @@
 		(at 128.5 141.9)
 		(descr "SMD rectangular pad as test Point, square 1.0mm side length")
 		(tags "test point SMD pad rectangle square")
-		(property "Reference" "TP_3V3"
+		(property "Reference" "TP1"
 			(at 0 -1.448 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -3559,7 +3559,7 @@
 		(at 151.5 150.1)
 		(descr "SMD rectangular pad as test Point, square 1.0mm side length")
 		(tags "test point SMD pad rectangle square")
-		(property "Reference" "TP_SWDIO"
+		(property "Reference" "TP8"
 			(at 0 -1.448 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -3677,7 +3677,7 @@
 		(at 128.5 154.3)
 		(descr "SMD rectangular pad as test Point, square 1.0mm side length")
 		(tags "test point SMD pad rectangle square")
-		(property "Reference" "TP_RUN"
+		(property "Reference" "TP5"
 			(at 0 -1.448 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -7236,7 +7236,7 @@
 		(at 128.5 150.1)
 		(descr "SMD rectangular pad as test Point, square 1.0mm side length")
 		(tags "test point SMD pad rectangle square")
-		(property "Reference" "TP_GND"
+		(property "Reference" "TP2"
 			(at 0 -1.448 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -7482,7 +7482,7 @@
 		(at 128.5 152.2)
 		(descr "SMD rectangular pad as test Point, square 1.0mm side length")
 		(tags "test point SMD pad rectangle square")
-		(property "Reference" "TP_BOOT"
+		(property "Reference" "TP6"
 			(at 0 -1.448 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -8534,6 +8534,7 @@
 	)
 	(footprint "fwair:IND-SMD_L2.0-W1.6_AOTA-B201610S3R3-101-T"
 		(layer "B.Cu")
+		(attr smd)
 		(uuid "645d8719-47bf-4994-9f6b-b89569b2a984")
 		(at 149.95 128.449999)
 		(property "Reference" "L1"

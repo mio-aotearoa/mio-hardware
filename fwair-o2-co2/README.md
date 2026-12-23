@@ -45,9 +45,17 @@ make fab     # gerbers, drill, schematic PDF, BOM, placement, zip -> build/fab/
 target stops on a failed routing check; `ALLOW_UNROUTED=1` skips that gate for
 review files only.
 
-Seventeen of the 28 assembly BOM rows carry an LCSC part number. Eleven do
-not: U3, U4, U5, C23-C29, R10-R16, and R18. Choose those parts before you order
-assembly, or pick them in the JLCPCB BOM tool.
+All 26 assembly BOM rows carry an LCSC part number. U3 (STCC4-D-R3), U4
+(SHT40-AD1B-R3), and U5 (OPA2391DGKR) come from the JLCPCB Extended library,
+so they add a one-time setup fee. Check the stock before you order: on
+23 December 2026 the OPA2391DGKR listing showed 122 pieces.
+
+The placement file lists 57 parts and includes L1 on the bottom side. The
+test pads and the mounting holes are not in it. The bench test pads are TP1
++3V3, TP2 GND, TP3 VBUS, TP4 SENSOR_VCC, TP5 nRST, TP6 BOOT_PAD, TP7 SWCLK,
+TP8 SWDIO, TP9 CO2_SDA, and TP10 CO2_SCL. The reference designators must not
+end in a letter: kicad-cli then treats the part as unannotated and refuses
+the BOM export.
 
 ## Measurement limits
 

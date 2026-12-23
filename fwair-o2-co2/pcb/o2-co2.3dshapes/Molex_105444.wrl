@@ -1,0 +1,70 @@
+#VRML V2.0 utf8
+# Molex 1054440001 USB-C plug, board-edge (splint) type for a 0.8 mm PCB.
+# Sizes from the Molex sales drawing 1054440001 (shell 8.25 x 2.40 mm, body
+# 8.30 x 2.50 mm) and the Connector_USB:USB_C_Plug_Molex_105444 footprint
+# outline (8.6 x 3.42 mm courtyard; PCB edge at local y = -0.96; shield pads
+# at local y = 0.88).
+# Local x = board x. Local y runs forward (toward the mating end) as negative.
+# Local z = 0 at the board top face, +z up. KiCad reads VRML with Y opposite
+# to the board y axis, so the file's Y = -local y.
+# Lengths are mm / 2.54, because KiCad reads VRML in 0.1 inch units.
+    Transform {
+      translation 0.000000 0.208661 0.285433
+      children [
+        Shape {
+          appearance Appearance { material Material {
+            diffuseColor 0.62 0.63 0.66
+            specularColor 0.55 0.56 0.58
+            shininess 0.7 } }
+          geometry Box { size 3.248031 0.732283 0.059055 }
+        }
+      ]
+    }
+    Transform {
+      translation 0.000000 0.208661 -0.600394
+      children [
+        Shape {
+          appearance Appearance { material Material {
+            diffuseColor 0.62 0.63 0.66
+            specularColor 0.55 0.56 0.58
+            shininess 0.7 } }
+          geometry Box { size 3.248031 0.732283 0.059055 }
+        }
+      ]
+    }
+    Transform {
+      translation -1.594488 0.208661 -0.157480
+      children [
+        Shape {
+          appearance Appearance { material Material {
+            diffuseColor 0.62 0.63 0.66
+            specularColor 0.55 0.56 0.58
+            shininess 0.7 } }
+          geometry Box { size 0.059055 0.732283 0.826772 }
+        }
+      ]
+    }
+    Transform {
+      translation 1.594488 0.208661 -0.157480
+      children [
+        Shape {
+          appearance Appearance { material Material {
+            diffuseColor 0.62 0.63 0.66
+            specularColor 0.55 0.56 0.58
+            shininess 0.7 } }
+          geometry Box { size 0.059055 0.732283 0.826772 }
+        }
+      ]
+    }
+    Transform {
+      translation 0.000000 -0.385827 -0.157480
+      children [
+        Shape {
+          appearance Appearance { material Material {
+            diffuseColor 0.06 0.06 0.07
+            specularColor 0.55 0.56 0.58
+            shininess 0.7 } }
+          geometry Box { size 3.267717 0.771654 0.984252 }
+        }
+      ]
+    }

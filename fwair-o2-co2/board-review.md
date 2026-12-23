@@ -36,10 +36,18 @@ Reviewed on 23 December 2026. Files: `pcb/o2-co2-card.kicad_pcb`,
   hole-to-hole 0.2 / 0.45 / 0.5 mm.
 - A GND pour fills F.Cu and B.Cu, with island removal on. A fill keepout
   covers the STCC4 cap and the SHT40 rule areas stop the fill there too.
-- Every placed part has a 3D body. The STCC4, SHT40, RP2350A, and L1 bodies
-  are simple WRL boxes in `pcb/o2-co2.3dshapes/`, because the KiCad libraries
-  have no model for those packages. J1, the test pads, and the mounting holes
-  have no body, as they are bare copper or holes.
+- Every placed part has a 3D body. The STCC4, SHT40, RP2350A, L1, and
+  USB-C plug P1 bodies are simple WRL boxes in `pcb/o2-co2.3dshapes/`,
+  because the KiCad libraries have no model for those parts. J1, the test
+  pads, and the mounting holes have no body, as they are bare copper or
+  holes.
+- The P1 body follows the Molex 1054440001 drawing where the text is clear:
+  steel shell 8.25 × 2.40 mm, black housing 8.30 × 2.50 mm. It sits on the
+  footprint outline: the shell ends 0.5 mm past the PCB tip and covers the
+  edge, and the housing covers the 1.96 mm behind it. The drawing's length
+  numbers (6.84, 9.18, 12.00) have no view labels in the text copy, so the
+  depth is not taken from them. Measure a real plug to confirm the depth
+  and the nose length.
 - The placement file lists 57 parts (23 bottom, 34 top) and includes L1. The
   test pads TP1 to TP10 carry the nets that `README.md` lists.
 

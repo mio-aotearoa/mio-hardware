@@ -404,9 +404,13 @@ def main():
     for name, x0, y0, x1, y1 in KEEPOUTS:
         add_keepout(board, nets["GND"], name, x0, y0, x1, y1)
 
-    # 3D bodies for the two parts the KiCad libraries have no model for.
+    # 3D bodies for the parts the KiCad libraries have no model for.
     # The local library footprints carry the STCC4 and SHT40 models already.
-    for ref, name in (("U1", "RP2350A_QFN60.wrl"), ("L1", "AOTA_B201610S3R3.wrl")):
+    for ref, name in (
+        ("U1", "RP2350A_QFN60.wrl"),
+        ("L1", "AOTA_B201610S3R3.wrl"),
+        ("P1", "Molex_105444.wrl"),
+    ):
         fp = next((f for f in board.GetFootprints() if f.GetReference() == ref), None)
         if fp is None:
             continue

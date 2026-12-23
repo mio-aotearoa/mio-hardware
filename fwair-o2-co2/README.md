@@ -118,8 +118,9 @@ $KI_PY fwair-o2-co2/pcb/build_schematic.py
 
 `build_board.py` reads the routed fwair card board and writes
 `o2-co2-card.kicad_pcb` as an unrouted placement. The 3D bodies for the
-STCC4, SHT40, RP2350A, and L1 are in `pcb/o2-co2.3dshapes/`; the KiCad
-libraries have no model for those packages. It does not read the routed
+STCC4, SHT40, RP2350A, L1, and the USB-C plug P1 are in
+`pcb/o2-co2.3dshapes/`; the KiCad libraries have no model for those parts.
+It does not read the routed
 card, so running it discards the routing of this board. `build_schematic.py`
 reads the routed card and writes the schematic. Route by hand in the GUI, then
 run `make check`; DRC checks the slot cutouts, hole clearance, and the sensor

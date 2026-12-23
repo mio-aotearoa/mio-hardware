@@ -6170,6 +6170,17 @@
 			(uuid "69682357-2696-46e1-8310-f8c56b335428")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/o2-co2.3dshapes/Molex_105444.wrl"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Package_SO:VSSOP-8_3x3mm_P0.65mm"
 		(layer "F.Cu")

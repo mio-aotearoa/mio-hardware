@@ -22,6 +22,10 @@ cable.
   check and fabrication targets.
 - [Board review](board-review.md): the checks that pass, the problems
   found in the routed board, and how to repeat them.
+- [One-side layout](card-plan.md#one-side-layout-proposal): `pcb/build_one_side.py`
+  (`make one-side`) moves every part to F.Cu for single-sided assembly and
+  leaves the test pads on B.Cu. The output is an unrouted placement; the
+  routing must be drawn again.
 - [OpenSCAD card fit model](mechanical/card-fit.scad). The model uses the
   Framework reference 30 × 32 × 6.8 mm card and a 26 × 30 × 0.8 mm PCB. It
   places the RP2354A block, the STCC4 and SHT40 sensors at the vented exposed

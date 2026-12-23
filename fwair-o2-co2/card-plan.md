@@ -242,6 +242,42 @@ no top part may be taller than 1.2 mm.
 - U5 OPA2391DGKR is the other stock risk. The README note gives 122 pieces.
   Check it again before ordering, or use an OPA2333 or TLV333 dual op-amp.
 
+## One-side layout (proposal)
+
+The routed board has 23 parts on B.Cu and 47 on F.Cu. One-sided assembly
+needs every part on F.Cu. The 23 B.Cu parts sit under the 7 × 7 mm RP2354A,
+so they cannot flip in place: the top face around U1 has only 1.3 mm strips
+free, between U1, the USB-C plug, the crystal block and the O₂ analog row.
+
+`pcb/build_one_side.py` (`make one-side`) writes
+`pcb/build/o2-co2-card-1side.kicad_pcb`, an unrouted placement:
+
+- The O₂ front-end moves south of the thermal slots, beside the J1 pads:
+  U5 at (145.2, 147.3), R12–R18 and C25–C29 in three rows at y = 149.9,
+  151.3 and 152.7, x = 144 to 150. This keeps it 0.3 mm clear of the STCC4
+  courtyard and 0.5 mm clear of the H2 boss.
+- The two analog rows that frees, plus U5's old place, take the 22 passives
+  that were on B.Cu: three rows at y = 138.45, 141.2 and 142.7, x = 131 to
+  151.2. L1 keeps its place above U1.
+- The 10 test pads move to B.Cu. They are bare copper, so they add nothing
+  to the assembly. The bottom face then holds only the pads.
+- Every top part is 1.2 mm or less tall, and L1 is 1.0 mm, so all fit the
+  1.45 mm gap under the lid. The bottom face is flat.
+
+DRC on the one-side board: 0 clearance, 0 courtyard and 0 text violations.
+It reports 153 unconnected items, because the routing is dropped: the parts
+moved, so every track and pour has to be drawn again in the GUI. This board
+cannot be ordered before that routing and a full `make check` pass.
+
+Costs to weigh before routing it:
+
+- The decoupling sits 3 to 5 mm from U1 instead of directly under it. Keep
+  the via stubs short and check the core-supply ripple.
+- The O₂ front-end sits on the sensor island, about 5 mm from the STCC4. The
+  OPA2391 draws about 1 mA. Check the STCC4 self-heating after assembly.
+- The test pads face the floor, so the card must come out of the laptop to
+  probe them.
+
 ## Layout gates before ordering
 
 1. Confirm STCC4 and SHT40 footprints and the no-copper rule under the SHT40.

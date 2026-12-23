@@ -7,7 +7,7 @@ FAB   := $(BUILD)/fab
 BOARD := o2-co2-card
 LAYERS := F.Cu,In1.Cu,In2.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts
 
-.PHONY: check erc drc bom models fab preflight clean
+.PHONY: check erc drc bom models one-side fab preflight clean
 
 check: erc drc bom models
 	@echo "check passed"
@@ -48,6 +48,11 @@ models:
 	else \
 		echo "3D models: all found"; \
 	fi
+
+# Unrouted one-side placement: every part on F.Cu, test pads on B.Cu.
+# It writes build/o2-co2-card-1side.kicad_pcb; see build_one_side.py.
+one-side:
+	@python3 build_one_side.py
 
 bom:
 	@mkdir -p $(BUILD)

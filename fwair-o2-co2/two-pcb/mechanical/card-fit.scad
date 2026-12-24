@@ -7,7 +7,7 @@
 // Case frame: X = 0..30 (width), Y = 0..32 (Y = 0 is the exposed end,
 // Y = 32 is the USB-C plug end), Z = 0..6.8 (Z = 0 card floor, Z = 6.8 lid top).
 // Main PCB occupies X = 2..28, Y = 0..30, Z = 3.05..3.85. F.Cu faces the lid.
-use <../../magnetic-charging/design/framework_expansion_card_reference.scad>
+use <../../../magnetic-charging/design/framework_expansion_card_reference.scad>
 
 // Framework reference dimensions.
 base = [30.0, 32.0, 6.8];

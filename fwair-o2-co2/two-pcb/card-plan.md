@@ -13,7 +13,7 @@ below come from [card-fit.scad](mechanical/card-fit.scad) and the official
 
 ## Envelope and frames
 
-The model uses the [Framework reference card](../magnetic-charging/design/framework_expansion_card_reference.scad):
+The model uses the [Framework reference card](../../magnetic-charging/design/framework_expansion_card_reference.scad):
 30 × 32 × 6.8 mm card body, 26 × 30 × 0.8 mm PCB, 1.5 mm floor and lid, M2
 mounting bosses.
 
@@ -28,7 +28,7 @@ mounting bosses.
 Y = 0 is the exposed end (outside the laptop when inserted). Y = 32 is the
 USB-C plug end. F.Cu faces the lid (+Z).
 
-KiCad frame mapping (same as the [fwair card](../fwair/pcb/placement-plan.md)):
+KiCad frame mapping (same as the [fwair card](../../fwair/pcb/placement-plan.md)):
 `Kx = case_x + 125`, `Ky = 157 − case_y`. H1 and H2 map to (128.7, 146.5) and
 (151.3, 146.5).
 
@@ -136,7 +136,7 @@ flush at `Z = −1.95 mm`.
   the exposed end cap and test the air path in the target laptop model.
 - The STCC4 infers CO₂ from thermal conductivity. The lid vent and front
   U-cutout reduce heat, not cross-sensitivity to changing O₂. Keep the
-  ambient-air validity limit from the [README](README.md#measurement-limits).
+  ambient-air validity limit from the [README](../README.md#measurement-limits).
 
 ## Electrical blocks
 
@@ -315,7 +315,7 @@ no top part may be taller than 1.2 mm.
 - The STCC4 is the only CO₂ sensor that fits the card envelope. Keep it. It
   measures by thermal conductivity, so its reading depends on the background
   gas. The air-only limit in [README.md](README.md#measurement-limits) still
-  applies.
+  applies. (See [README.md](../README.md#measurement-limits).)
 - STCC4 stock is the risk. LCSC does not list C49191471. Pre-order U3 with
   the board order, or buy it from Mouser or DigiKey (about 450 and 2,900
   pieces on the same date) and hand-place it. It is an 8-pin 4 × 3 mm part

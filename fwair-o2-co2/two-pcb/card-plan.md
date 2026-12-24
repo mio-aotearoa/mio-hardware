@@ -314,8 +314,8 @@ no top part may be taller than 1.2 mm.
   do not fit on the card. They need a taller pod if you move to them.
 - The STCC4 is the only CO₂ sensor that fits the card envelope. Keep it. It
   measures by thermal conductivity, so its reading depends on the background
-  gas. The air-only limit in [README.md](README.md#measurement-limits) still
-  applies. (See [README.md](../README.md#measurement-limits).)
+  gas. The air-only limit in [README.md](../README.md#measurement-limits) still
+  applies.
 - STCC4 stock is the risk. LCSC does not list C49191471. Pre-order U3 with
   the board order, or buy it from Mouser or DigiKey (about 450 and 2,900
   pieces on the same date) and hand-place it. It is an 8-pin 4 × 3 mm part
@@ -423,17 +423,17 @@ Run from the repository root:
 
 ```sh
 # Check the fit model and print the height budget.
-openscad -o /tmp/o2-co2-card.csg fwair-o2-co2/mechanical/card-fit.scad
+openscad -o /tmp/o2-co2-card.csg fwair-o2-co2/two-pcb/mechanical/card-fit.scad
 
 # Print base and ventilated lid (put STLs in a git-ignored folder).
-mkdir -p fwair-o2-co2/mechanical/stl
-openscad -o fwair-o2-co2/mechanical/stl/o2-co2-base.stl \
-    -D 'print_part="base"' fwair-o2-co2/mechanical/card-fit.scad
-openscad -o fwair-o2-co2/mechanical/stl/o2-co2-lid.stl \
-    -D 'print_part="lid"' fwair-o2-co2/mechanical/card-fit.scad
+mkdir -p fwair-o2-co2/two-pcb/mechanical/stl
+openscad -o fwair-o2-co2/two-pcb/mechanical/stl/o2-co2-base.stl \
+    -D 'print_part="base"' fwair-o2-co2/two-pcb/mechanical/card-fit.scad
+openscad -o fwair-o2-co2/two-pcb/mechanical/stl/o2-co2-lid.stl \
+    -D 'print_part="lid"' fwair-o2-co2/two-pcb/mechanical/card-fit.scad
 
 # View the interior with the shell hidden.
-openscad -D 'show_shell=false' fwair-o2-co2/mechanical/card-fit.scad
+openscad -D 'show_shell=false' fwair-o2-co2/two-pcb/mechanical/card-fit.scad
 ```
 
 The STL files are nominal fit models; they are not a finished enclosure.

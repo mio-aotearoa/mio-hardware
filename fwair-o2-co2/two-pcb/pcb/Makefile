@@ -1,5 +1,5 @@
 # Checks and generated fabrication outputs for the O2/CO2 card and O2 bridge.
-# Generated files go to build/ and are not committed (see ../../.gitignore).
+# Generated files go to build/ and are not committed (see ../../../.gitignore).
 # The release flow is: make check, then make fab.
 
 BUILD := build

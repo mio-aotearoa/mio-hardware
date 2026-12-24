@@ -47,7 +47,8 @@ LCSC = {
     "Y1": "C20625731",  # ABM8-272-T3, Abracon (owned)
     "P1": "C54829850",  # PTCMW-H16B-023, YWF (owned, 0.8 mm straddle plug)
     "D1": "C2844720",   # TPD2EUSB30DRTR-TP, Tech Public (owned, SOT-723)
-    "J1": "TAOBAO_1.27_2x5P_H2.15_BE",  # 1.27mm 2x5P H=2.15mm bottom-entry SMD socket (BD050 / M50-315)
+    # J1 (1.27mm 2x5P H=2.15mm bottom-entry SMD socket) is sourced on Taobao (BD050 / M50-315);
+    # leave LCSC empty so JLCPCB BOM import does not reject a non-LCSC string.
 }
 for _ref in (
     "C8", "C9", "C10", "C11", "C12", "C13", "C14", "C15", "C16", "C17", "C18", "C19",

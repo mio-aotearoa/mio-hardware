@@ -116,6 +116,8 @@ Confirm the bias polarity, load placement, and current span against the
 reference circuit before connecting the bare cell.
 [EC Sense ES1-O₂-25-01 datasheet, technical specifications and dimensions](https://ecsense.com/wp-content/uploads/2021/01/ES1-O2-25-01-Oxygen-Gas-Sensor_Datasheet_V1.4_20250228.pdf)
 
+![EC Sense ES1-O2-25-01 bare O2 sensor](images/es1-o2-25-01.png)
+
 ## Card design summary
 
 - Reuse the RP2354A USB architecture from [fwair](../fwair/pcb/placement-plan.md).

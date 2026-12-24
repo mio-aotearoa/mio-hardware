@@ -52,16 +52,16 @@ VIA_COST = 18.0      # in 0.05 mm grid steps
 
 POWER_NETS = {"VBUS", "+3V3", "+1V1", "SENSOR_VCC", "VREG_LX"}
 
-# SHT40 at (140.0, 147.4) - datasheet forbids copper under body on all layers except pad stubs
-SHT40_AT = (140.0, 147.4)
+# SHT40 at (130.0, 150.2) - datasheet forbids copper under body on all layers except pad stubs
+SHT40_AT = (130.0, 150.2)
 SHT40_POLY = [
     (0.75, -0.55), (0.45, -0.55), (0.45, -0.25), (0.75, -0.25), (0.75, 0.25),
     (0.45, 0.25), (0.45, 0.55), (0.75, 0.55), (0.75, 0.75), (-0.75, 0.75),
     (-0.75, 0.55), (-0.45, 0.55), (-0.45, 0.25), (-0.75, 0.25), (-0.75, -0.25),
     (-0.45, -0.25), (-0.45, -0.55), (-0.75, -0.55), (-0.75, -0.75), (0.75, -0.75),
 ]
-# STCC4 at (140.0, 150.8) rotated 90 deg -> 4.0 (X) x 3.0 (Y) mm
-STCC4_AT = (140.0, 150.8)
+# STCC4 at (130.0, 154.1) at 0 deg -> 3.0 (X) x 4.0 (Y) mm
+STCC4_AT = (130.0, 154.1)
 
 _POLY_KEEP = []
 
@@ -258,10 +258,9 @@ class GridRouter:
         in_notch = (X > 135.55) & (X < 144.45) & (Y < 133.36)
         on_tongue = (X >= 136.775) & (X <= 143.225) & (Y >= 132.36)
         outside |= in_notch & (~on_tongue)
-        # Thermal slots
-        slot1 = (X >= 128.2) & (X <= 135.8) & (Y >= 144.0) & (Y <= 145.0)
-        slot2 = (X >= 144.2) & (X <= 151.8) & (Y >= 144.0) & (Y <= 145.0)
-        outside |= slot1 | slot2
+        # Recessed ES1-O2-25-01 front U-cutout (X in 133.00..145.90, Y >= 144.10)
+        u_cutout = (X > 133.00) & (X < 145.90) & (Y > 144.10)
+        outside |= u_cutout
 
         for arr in (self.occ_sig, self.occ_pwr, self.occ_via):
             arr[:, outside] = -1
@@ -306,6 +305,12 @@ class GridRouter:
         sht_via = (np.abs(X - sx) <= 0.75 + VIA_D / 2.0 + 0.08) & (np.abs(Y - sy) <= 0.75 + VIA_D / 2.0 + 0.08)
         for l in range(self.nl):
             self.occ_via[l][sht_via] = -1
+
+        # Block vias inside STCC4's no-pour zone (3.0 x 4.0 mm) so GND vias never land in the In1.Cu cutout
+        stx, sty = STCC4_AT
+        stc_via = (np.abs(X - stx) <= 1.50 + VIA_D / 2.0 + 0.08) & (np.abs(Y - sty) <= 2.00 + VIA_D / 2.0 + 0.08)
+        for l in range(self.nl):
+            self.occ_via[l][stc_via] = -1
 
         # Block vias and foreign tracks on JP1's copper bridge (NetTie-2_SMD_Pad0.5mm at 132.40, 143.10)
         jp1_via = (np.abs(X - 132.40) <= 0.90 + VIA_D / 2.0) & (np.abs(Y - 143.10) <= 0.35 + VIA_D / 2.0)
@@ -434,12 +439,32 @@ class GridRouter:
                 self.commit_segment(p.x, p.y, p.x, bus_y, PWR_W, 0, "SENSOR_VCC", svcc_id)
             self.commit_segment(s_pads[0].x, bus_y, s_pads[-1].x, bus_y, PWR_W, 0, "SENSOR_VCC", svcc_id)
 
-        # Pre-stitch 4 tight GND pads (C4.2, C13.2, C23.2, U1.47) before routing so they never get boxed in
+        # Pre-escape R10.2 (CO2_SDA) and R11.2 (CO2_SCL) between the Y=139.25 SENSOR_VCC
+        # and Y=140.80 +3V3 F.Cu buses so neither pull-up ever boxes the other in.
+        for ref, net_name, vx in (
+            ("R10", "CO2_SDA", 143.20),
+            ("R11", "CO2_SCL", 145.60),
+        ):
+            nid = self.net_ids.get(net_name)
+            if nid is None:
+                continue
+            for pad in self.pads:
+                if pad.ref == ref and pad.num == "2":
+                    vy = 140.10
+                    self.commit_segment(pad.x, pad.y, vx, vy, SIG_W, 0, net_name, nid)
+                    self.commit_via(vx, vy, net_name, nid)
+                    tips[(ref, "2")] = (vx, vy, (1, 2))
+                    break
+
+        # Pre-stitch tight GND pads before routing so they never get boxed in
         gnd_id = self.net_ids["GND"]
         pre_gnd = {
             ("C4", "2"):  (144.88, 142.45),
+            ("C11", "2"): (147.28, 142.30),
             ("C13", "2"): (132.88, 142.30),
             ("C23", "2"): (147.80, 139.95),
+            ("C24", "2"): (150.40, 140.10),
+            ("R13", "2"): (148.35, 155.85),
             ("U1", "47"): (151.00, 129.55),
         }
         for pad in self.pads:
@@ -775,7 +800,7 @@ class GridRouter:
         for pad in gnd_pads:
             if pad.ref == "U1" and pad.num == "61":
                 continue
-            if (pad.ref, pad.num) in (("C4", "2"), ("C13", "2"), ("C23", "2"), ("U1", "47")):
+            if (pad.ref, pad.num) in (("C4", "2"), ("C11", "2"), ("C13", "2"), ("C23", "2"), ("C24", "2"), ("R13", "2"), ("U1", "47")):
                 stitched += 1
                 continue
             t = getattr(self, "fanout_tips", {}).get((pad.ref, pad.num))
@@ -887,7 +912,7 @@ def add_keepouts_and_gnd_pours(board):
     z_sht.SetZoneName("SHT40 no copper inner")
     board.Add(z_sht)
 
-    # 2. STCC4 no-pour keepout (rotated 90 deg -> 4.0 mm X by 3.0 mm Y)
+    # 2. STCC4 no-pour keepout (0 deg -> 3.0 mm X by 4.0 mm Y)
     z_stc = pcbnew.ZONE(board)
     z_stc.SetNet(gnd)
     z_stc.SetIsRuleArea(True)
@@ -898,7 +923,7 @@ def add_keepouts_and_gnd_pours(board):
     z_stc.SetDoNotAllowFootprints(False)
     ol = z_stc.Outline()
     ol.NewOutline()
-    for dx, dy in ((-2.0, -1.5), (2.0, -1.5), (2.0, 1.5), (-2.0, 1.5)):
+    for dx, dy in ((-1.5, -2.0), (1.5, -2.0), (1.5, 2.0), (-1.5, 2.0)):
         ol.Append(mm(STCC4_AT[0] + dx), mm(STCC4_AT[1] + dy))
     z_stc.SetLayerSet(pcbnew.LSET.AllCuMask())
     z_stc.SetZoneName("STCC4 no pour")
@@ -935,6 +960,8 @@ def add_keepouts_and_gnd_pours(board):
         for p in fp.Pads():
             if ref == "P1" and p.GetNumber() == "SH":
                 p.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
+            elif ref == "J1" and p.GetNumber() == "4":
+                p.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
             elif p.GetNetname() == "GND" and ref.startswith(("C", "R")):
                 p.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
 
@@ -960,16 +987,18 @@ def main():
         if p.net_name:
             nets.setdefault(p.net_name, []).append(p)
 
-    # Route critical short/sensitive nets first; route +1V1 and +3V3 east pins before O2_ADC/ADC_AVDD block them
+    # Route critical short/sensitive nets first; route VBUS before B.Cu crosses P1,
+    # and +1V1 / SWCLK before CO2 I2C walls off U1 south pads.
     priority = [
         "VREG_LX",
-        "USB_DP_CONN", "USB_DM_CONN", "USB_DP", "USB_DM", "CC1",
+        "USB_DP_CONN", "USB_DM_CONN", "USB_DP", "USB_DM", "CC1", "VBUS",
         "XIN", "XTAL3", "XOUT",
         "SHT_SDA", "SHT_SCL",
         "O2_WE_CELL", "O2_WE", "O2_TIA_MID", "O2_TIA", "O2_RE", "O2_CE", "O2_VBIAS", "O2_VRE",
-        "VREG_AVDD", "O2_ADC", "ADC_AVDD",
-        "SWCLK", "CO2_SCL", "CO2_SDA", "nRST", "SWDIO", "BOOT", "BOOT_PAD",
-        "+1V1", "VBUS", "SENSOR_VCC", "+3V3",
+        "VREG_AVDD", "ADC_AVDD", "+1V1",
+        "SWCLK", "CO2_SDA", "CO2_SCL", "O2_ADC",
+        "nRST", "SWDIO", "BOOT", "BOOT_PAD",
+        "SENSOR_VCC", "+3V3",
     ]
     todo = [n for n in priority if n in nets]
     for n in sorted(nets):

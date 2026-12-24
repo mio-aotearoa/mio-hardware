@@ -1,15 +1,18 @@
-# Checks and generated fabrication outputs for the O2/CO2 card.
+# Checks and generated fabrication outputs for the O2/CO2 card and O2 bridge.
 # Generated files go to build/ and are not committed (see ../../.gitignore).
 # The release flow is: make check, then make fab.
 
 BUILD := build
 FAB   := $(BUILD)/fab
 BOARD := o2-co2-card
+BRIDGE_DIR := o2-bridge
+BRIDGE := o2-bridge
 LAYERS := F.Cu,In1.Cu,In2.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts
+BRIDGE_LAYERS := F.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts
 
-.PHONY: check erc drc bom models side fab preflight clean
+.PHONY: check erc drc bom models side bridge-check fab preflight clean
 
-check: erc drc bom models side
+check: erc drc bom models side bridge-check
 	@echo "check passed"
 
 erc:
@@ -34,16 +37,12 @@ drc:
 		grep -c '^\[unconnected_items\]' $(BUILD)/$(BOARD)-drc.rpt | sed 's/^/  unconnected items: /'; \
 	fi
 
-# The card is soldered on one face, so every part belongs on F.Cu. The test
+# The main card is soldered on one face, so every part belongs on F.Cu. The test
 # pads are bare copper and may sit on either face.
 side:
 	@python3 check_one_side.py
 
-# Every placed part must have a 3D body for the KiCad 3D viewer. The STEP
-# export names each model file it cannot find, so it finds a broken path.
-# The project names .step, as KiCad 10 ships. Some systems compress the stock
-# library to .stpZ (Nix, Gentoo with the stpz flag), so the check repeats on a
-# copy with .step rewritten to .stpZ and only fails when both names miss.
+# Every placed part must have a 3D body for the KiCad 3D viewer.
 models:
 	@mkdir -p $(BUILD)
 	@kicad-cli pcb export step -o $(BUILD)/$(BOARD)-models.step $(BOARD).kicad_pcb \
@@ -76,8 +75,30 @@ bom:
 		--exclude-dnp \
 		-o $(BUILD)/$(BOARD)-bom.csv $(BOARD).kicad_sch
 
-# A board must be routed and pass DRC before it can be ordered.
-preflight: drc
+bridge-check:
+	@mkdir -p $(BUILD)
+	kicad-cli sch erc --severity-error -o $(BUILD)/$(BRIDGE)-erc.rpt $(BRIDGE_DIR)/$(BRIDGE).kicad_sch
+	@! grep -q '^\[' $(BUILD)/$(BRIDGE)-erc.rpt || (echo "Bridge ERC errors found"; exit 1)
+	kicad-cli pcb drc --severity-error --schematic-parity -o $(BUILD)/$(BRIDGE)-drc.rpt $(BRIDGE_DIR)/$(BRIDGE).kicad_pcb
+	@! grep -q '^\[' $(BUILD)/$(BRIDGE)-drc.rpt || (echo "Bridge DRC errors found"; exit 1)
+	kicad-cli sch export bom \
+		--fields "Reference,Value,Footprint,MPN" \
+		--labels "Designator,Comment,Footprint,MPN" \
+		--group-by "Value,Footprint,MPN" \
+		--sort-field Reference \
+		--ref-range-delimiter "" \
+		--exclude-dnp \
+		-o $(BUILD)/$(BRIDGE)-bom.csv $(BRIDGE_DIR)/$(BRIDGE).kicad_sch
+	@kicad-cli pcb export step -o $(BUILD)/$(BRIDGE)-models.step $(BRIDGE_DIR)/$(BRIDGE).kicad_pcb \
+		> $(BUILD)/$(BRIDGE)-models.log 2>&1 || true
+	@if grep -q 'File not found' $(BUILD)/$(BRIDGE)-models.log; then \
+		echo "Bridge 3D model files missing:"; \
+		grep 'File not found' $(BUILD)/$(BRIDGE)-models.log; \
+		exit 1; \
+	fi
+
+# Both boards must be routed and pass DRC before they can be ordered.
+preflight: drc bridge-check
 	@if ! grep -q '(segment\|(arc' $(BOARD).kicad_pcb; then \
 		echo "STOP: $(BOARD).kicad_pcb has no routed copper."; \
 		exit 1; \
@@ -99,11 +120,29 @@ fab: $(if $(filter 1,$(ALLOW_UNROUTED)),,preflight)
 		--labels "Designator,Comment,Footprint,LCSC Part #" \
 		--group-by "Value,Footprint,LCSC" \
 		--sort-field Reference \
+		--ref-range-delimiter "" \
 		--exclude-dnp \
 		-o $(FAB)/assembly/$(BOARD)-bom.csv $(BOARD).kicad_sch
 	kicad-cli pcb export pos --side both --format csv --units mm --smd-only \
 		--exclude-dnp -o $(FAB)/assembly/$(BOARD)-pos.csv $(BOARD).kicad_pcb
 	(cd $(FAB) && zip -qr $(BOARD)-fabrication.zip gerbers drill)
+	@mkdir -p $(FAB)/bridge/gerbers $(FAB)/bridge/drill $(FAB)/bridge/assembly
+	kicad-cli pcb export gerbers --layers "$(BRIDGE_LAYERS)" -o $(FAB)/bridge/gerbers $(BRIDGE_DIR)/$(BRIDGE).kicad_pcb
+	kicad-cli pcb export drill \
+		--format excellon --excellon-separate-th \
+		--generate-map --map-format gerberx2 \
+		--generate-report --report-path $(FAB)/bridge/drill/drill-report.txt \
+		-o $(FAB)/bridge/drill $(BRIDGE_DIR)/$(BRIDGE).kicad_pcb
+	kicad-cli sch export pdf -o $(FAB)/bridge/assembly/$(BRIDGE)-schematic.pdf $(BRIDGE_DIR)/$(BRIDGE).kicad_sch
+	kicad-cli sch export bom \
+		--fields "Reference,Value,Footprint,MPN" \
+		--labels "Designator,Comment,Footprint,MPN" \
+		--group-by "Value,Footprint,MPN" \
+		--sort-field Reference \
+		--ref-range-delimiter "" \
+		--exclude-dnp \
+		-o $(FAB)/bridge/assembly/$(BRIDGE)-bom.csv $(BRIDGE_DIR)/$(BRIDGE).kicad_sch
+	(cd $(FAB)/bridge && zip -qr ../$(BRIDGE)-fabrication.zip gerbers drill)
 	@echo "wrote fabrication files under $(FAB)/"
 
 clean:

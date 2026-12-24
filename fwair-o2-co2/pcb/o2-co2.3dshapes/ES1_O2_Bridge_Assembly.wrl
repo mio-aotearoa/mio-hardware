@@ -1,0 +1,86 @@
+#VRML V2.0 utf8
+# Recessed ES1-O2-25-01 O2 sensor + 16.0 x 3.8 x 1.6 mm F.Cu bridge PCB + 3x Mill-Max 0627 sockets.
+# Origin at bridge center on main PCB F.Cu (z = 0). VRML units = mm / 2.54; VRML Y = -KiCad local Y.
+# Bridge PCB: 16.0 x 3.8 x 1.6 mm, z = 0..+1.60 mm (center z = +0.80 mm = +0.314961)
+Transform {
+  translation 0 0 0.314961
+  children [
+    Shape {
+      appearance Appearance { material Material { diffuseColor 0.06 0.32 0.18 specularColor 0.1 0.2 0.1 shininess 0.3 } }
+      geometry Box { size 6.299213 1.496063 0.629921 }
+    }
+  ]
+}
+# 3x Mill-Max 0627-0-15-15-21-27-10-0 receptacles (overall 2.36 mm, z = 0..+2.36 -> center +1.18 mm = +0.464567)
+Transform {
+  translation -1.000000 0 0.464567
+  rotation 1 0 0 1.570796
+  children [
+    Shape {
+      appearance Appearance { material Material { diffuseColor 0.85 0.68 0.20 specularColor 0.6 0.5 0.2 shininess 0.7 } }
+      geometry Cylinder { radius 0.255906 height 0.929134 }
+    }
+  ]
+}
+Transform {
+  translation 0 0 0.464567
+  rotation 1 0 0 1.570796
+  children [
+    Shape {
+      appearance Appearance { material Material { diffuseColor 0.85 0.68 0.20 specularColor 0.6 0.5 0.2 shininess 0.7 } }
+      geometry Cylinder { radius 0.255906 height 0.929134 }
+    }
+  ]
+}
+Transform {
+  translation 1.000000 0 0.464567
+  rotation 1 0 0 1.570796
+  children [
+    Shape {
+      appearance Appearance { material Material { diffuseColor 0.85 0.68 0.20 specularColor 0.6 0.5 0.2 shininess 0.7 } }
+      geometry Cylinder { radius 0.255906 height 0.929134 }
+    }
+  ]
+}
+# ES1-O2-25-01 main square body: 11.5 x 11.5 x 4.8 mm, KiCad local y = +4.00 (VRML y = -1.574803), z = 0..-4.80 (center -2.40 = -0.944882)
+Transform {
+  translation 0 -1.574803 -0.944882
+  children [
+    Shape {
+      appearance Appearance { material Material { diffuseColor 0.18 0.50 0.36 specularColor 0.2 0.25 0.2 shininess 0.35 } }
+      geometry Box { size 4.527559 4.527559 1.889764 }
+    }
+  ]
+}
+# ES1-O2-25-01 side tabs: 12.5 x 5.0 x 1.5 mm at sensor base (z = 0..-1.50 -> center -0.75 = -0.295276)
+Transform {
+  translation 0 -1.574803 -0.295276
+  children [
+    Shape {
+      appearance Appearance { material Material { diffuseColor 0.16 0.46 0.32 specularColor 0.2 0.25 0.2 shininess 0.35 } }
+      geometry Box { size 4.921260 1.968504 0.590551 }
+    }
+  ]
+}
+# ES1-O2-25-01 circular inlet boss: D=6.0 mm, h=1.0 mm (z = -4.80..-5.80 -> center -5.30 = -2.086614)
+Transform {
+  translation 0 -1.574803 -2.086614
+  rotation 1 0 0 1.570796
+  children [
+    Shape {
+      appearance Appearance { material Material { diffuseColor 0.16 0.46 0.32 specularColor 0.2 0.25 0.2 shininess 0.35 } }
+      geometry Cylinder { radius 1.181102 height 0.393701 }
+    }
+  ]
+}
+# ES1-O2-25-01 white gas membrane: D=5.0 mm at z = -5.80 mm (-2.283465)
+Transform {
+  translation 0 -1.574803 -2.283465
+  rotation 1 0 0 1.570796
+  children [
+    Shape {
+      appearance Appearance { material Material { diffuseColor 0.94 0.94 0.92 } }
+      geometry Cylinder { radius 0.984252 height 0.019685 }
+    }
+  ]
+}

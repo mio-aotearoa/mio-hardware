@@ -6,7 +6,8 @@ card floor `Z = 0`, staying ~0.85–1.05 mm above the Framework laptop's
 ~2.8–3.0 mm rubber feet). The card holds the RP2354A USB block, the STCC4 CO₂
 sensor, the SHT40 compensation sensor, the O₂ analog front-end (`TLV2333`), and
 the EC Sense `ES1-O2-25-01` O₂ cell recessed through a front PCB U-cutout via a
-16.0 × 3.8 × 1.6 mm `F.Cu` socket bridge (`pcb/o2-bridge/`). The fit numbers
+0.60 mm thick `F.Cu` socket bridge (`pcb/o2-bridge/`) carrying a Taobao-available
+`1.27 mm 2×5P H = 2.15 mm` bottom-entry SMD female header. The fit numbers
 below come from [card-fit.scad](mechanical/card-fit.scad) and the official
 `ES1-O2-25-01` datasheet (V1.4, Page 3).
 
@@ -44,19 +45,20 @@ KiCad frame mapping (same as the [fwair card](../fwair/pcb/placement-plan.md)):
 | 0603 `C7` 10 µF (`C96446`) | 0.90–1.00 | 3.85 → 4.75–4.85 | 0.45–0.55 mm to lid underside |
 | VSSOP-8 O₂ front-end (`TLV2333`, right wing) | 1.10 | 3.85 → 4.95 | 0.35 mm to lid underside |
 | `PTCMW-H16B-023` rear housing (straddle) | 3.65 ± 0.15 | 1.625 → 5.275–5.35 | +0.35 mm w/ 0.40 mm lid relief pocket |
-| `o2-bridge` PCB (flat on `F.Cu`) | 1.60 | 3.85 → 5.45 | inside 0.95 mm lid relief pocket |
-| 3× `Mill-Max 0627` sockets (trimmed pins ≤ 2.35 mm) | 2.36 | 3.85 → 6.21 | **0.59 mm** solid lid roof to bay roof (`Z = 6.80`) |
+| `o2-bridge` PCB (0.60 mm FR4 flat on `F.Cu`) | 0.60 | 3.85 → 4.45 | 0.85 mm clear under stock lid (`Z = 5.30`) |
+| `1.27 mm 2×5P` bottom-entry SMD socket (`H = 2.15 mm`) | 2.15 | 4.45 → 6.60 | insulated LCP top (`0.20 mm` to bay roof; live trimmed pins at `Z = 6.05`) |
 | 0402 passives, all on `F.Cu` | 0.50 | 3.85 → 4.35 | 0.95 mm to lid underside |
 | U1 core inductor L1, on `F.Cu` | 1.00 | 3.85 → 4.85 | 0.45 mm to lid underside |
 | `ES1-O2-25-01` square body (11.5 × 11.5 mm) | 4.80 | +3.85 → −0.95 | cradled by 1.0 mm shroud floor (`Z = −1.95..−0.95`) |
 | `ES1-O2-25-01` `Ø6.0 mm` circular inlet boss | 1.00 | −0.95 → **−1.95** | flush with bottom shroud (`−2.05 mm` max tol) |
 | **Total protrusion below card floor (`Z = 0`)** | **1.95** | **0.00 → −1.95** | **~0.85–1.05 mm** above ~2.8–3.0 mm rubber feet |
 
-All assembled main-board parts sit on `F.Cu`. The `o2-bridge` PCB flat-solders
-onto `J1` on `F.Cu` across the front U-cutout, and the `ES1-O2-25-01` sensor
-plugs upward from underneath through the U-cutout into the 3× `Mill-Max 0627`
-zero-profile receptacles (with `0.05 mm` Kapton tape recommended on the lid
-pocket underside for extra insulation over the socket barrels).
+All assembled main-board parts sit on `F.Cu`. The `0.60 mm` `o2-bridge` PCB
+flat-solders onto `J1` on `F.Cu` across the front U-cutout, and the
+`ES1-O2-25-01` sensor plugs upward from underneath through three `Ø0.70 mm`
+NPTH holes into the `1.27 mm 2×5P H = 2.15 mm` dual-entry SMD female header
+(live pins sit recessed 0.55 mm inside the insulated LCP housing, 0.75 mm below
+the aluminum bay roof).
 
 ## Placement
 
@@ -110,9 +112,10 @@ wings anchored by `H1` / `H2` and tied structurally across the top by the
 
 The lid has a 3 × 3 vent grille centered at `case (5.00, 5.00)` (KiCad `130.0,
 152.0`): Ø1.4 mm holes at 2.0 mm pitch (X = 3, 5, 7; Y = 3, 5, 7) directly
-covering `STCC4` (Y = 2.90) and `SHT40` (Y = 6.80), plus a 0.95 mm internal
-relief pocket over `o2-bridge` and its 3 socket barrels (leaving 0.59 mm solid
-plastic cap below the bay roof). The `ES1-O2-25-01` inlet points straight down
+covering `STCC4` (Y = 2.90) and `SHT40` (Y = 6.80), plus a localized 1.35 mm
+internal relief pocket over the `6.6 × 3.0 mm` insulated LCP `1.27 mm` header
+(leaving 0.15 mm thin ceiling or flush Kapton window; the 0.60 mm bridge PCB
+stays completely under the stock 1.50 mm lid). The `ES1-O2-25-01` inlet points straight down
 into open under-laptop air through a Ø6.40 mm aperture in the bottom shroud
 flush at `Z = −1.95 mm`.
 
@@ -154,7 +157,7 @@ USB-C plug P1 ── ESD/logic ── RP2354A U1 ── USB CDC to laptop
            │
            └── O2 AFE U5 (right wing) ── ADC0/GP26
                   │
-             J1 F.Cu bridge land ── o2-bridge PCB (3× Mill-Max 0627) ── recessed ES1-O2-25-01
+             J1 F.Cu bridge land ── o2-bridge PCB (1.27mm 2×5P H2.15 BE) ── recessed ES1-O2-25-01
 ```
 
 ### STCC4 and SHT40 (from the STCC4 datasheet Table 5 and the SparkFun schematic)
@@ -184,13 +187,14 @@ continuous mode and 4.2 mA peak maximum at 3.3 V. SHT40 average current is
   `2` (`O2_RE`), and `3` (`O2_CE`) sit on the right wing at `X = 146.70`
   (`Y = 147.30, 146.10, 144.90`, `1.00 × 0.85 mm`), and pad `4` (`GND`
   mechanical anchor, `1.00 × 2.80 mm`) sits on the left wing at `(132.20,
-  146.10)`. The separate `16.0 × 3.8 × 1.6 mm` 2-layer `o2-bridge` PCB
-  flat-solders onto `J1` using PTH-linked dual-side pads (no castellated-hole
-  surcharge) and carries 3× `Mill-Max 0627-0-15-15-21-27-10-0` zero-profile
-  press-fit receptacles (`1.30 mm` PTH, `2.54 mm` pitch, `C / S / R`
-  left-to-right looking down at `F.Cu`). Trim the sensor's 3.5 mm pins to
-  **~2.35 mm** so they sit flush with the top of the `0627` barrels at
-  `Z = +6.21 mm`. Never solder directly to sensor pins.
+  146.10)`. The separate `0.60 mm` 2-layer `o2-bridge` PCB (16.0 mm wing span,
+  8.4 × 6.0 mm center island) flat-solders onto `J1` using PTH-linked dual-side
+  pads (no castellated-hole surcharge) and carries one Taobao/LCSC-available
+  **`1.27 mm 2×5P H = 2.15 mm` dual-entry / bottom-entry SMD female header**
+  (pins 1, 5, 9 of Row 1 over three `Ø0.70 mm` NPTH holes = exact `2.54 mm`
+  `C / S / R` pitch). Trim the sensor's 3.5 mm pins to **~2.20 mm** so they
+  engage 1.60 mm inside the socket while staying recessed 0.55 mm below the
+  insulated LCP top (`Z = +6.05 mm`). Never solder directly to sensor pins.
 - U5 is a TI `TLV2333IDGKR` (`C527573`, VSSOP-8, 1.1 mm max, zero-drift
   15 µV max offset, 17 µA/ch, 1.8–5.5 V; pin-compatible alternate:
   `OPA2391DGKR` `C44383322`). Op-amp A is the potentiostat and op-amp B is the
@@ -231,8 +235,8 @@ continuous mode and 4.2 mA peak maximum at 3.3 V. SHT40 average current is
 | `ES1-O2-25-01` square body (11.5 × 11.5 mm) | 4.80 (`Z = +3.85 → −0.95`) |
 | `ES1-O2-25-01` circular inlet boss (`Ø6.0 mm`) | 1.00 (`Z = −0.95 → −1.95`) |
 | 1.0 mm bottom protective shroud around square body | 0.00 extra Z (flush at `Z = −1.95`) |
-| `o2-bridge` PCB (`1.6 mm` FR4 on `F.Cu`) | `Z = +3.85 → +5.45` |
-| `Mill-Max 0627` zero-profile socket (`2.36 mm` overall) | `Z = +3.85 → +6.21` (0.59 mm lid wall above) |
+| `o2-bridge` PCB (`0.60 mm` FR4 on `F.Cu`) | `Z = +3.85 → +4.45` (clears stock lid) |
+| `1.27 mm 2×5P H = 2.15 mm` bottom-entry SMD header | `Z = +4.45 → +6.60` (LCP insulator; pins at `+6.05`) |
 | Total card height (`+6.80` to `−1.95`) | **8.75** (**1.95 mm** below `Z = 0`) |
 | Framework laptop rubber-feet desk gap (typical) | ~2.8–3.0 (~0.85–1.05 mm safety margin) |
 
@@ -276,16 +280,19 @@ active parts** remain to order for the PCB:
 - **Assembly rules:** No-clean solder paste ONLY — **never wash or
   ultrasonically clean** boards populated with `STCC4` or `SHT40`. Solder
   straddle-mount `P1` post-reflow if ordering single-sided SMT.
-- **O₂ bridge & sensor BOM:**
-  - `o2-bridge` PCB (`pcb/o2-bridge/`, 16.0 × 3.8 × 1.6 mm, 2-layer FR4): order
-    as a **1 × 3 V-cut / mouse-bite panel (`16.0 × 11.4 mm` ≥ JLCPCB's 10 × 10 mm
-    minimum board size)** on JLCPCB's standard 1.6 mm 2-layer tier.
-  - 3× `Mill-Max 0627-0-15-15-21-27-10-0` zero-profile open-bottom press-fit
-    pin receptacles (accepts `Ø0.381–0.559 mm` pins, `1.30 mm` PTH, `2.36 mm`
-    overall length; DigiKey/Mouser/LCSC).
-  - EC Sense `01-ES1-O2-25-01` O₂ cell (trim 3.5 mm pins to ~2.35 mm before
-    inserting into the `0627` sockets — never solder directly to sensor pins).
-  - 2× M2 screws, small square of `0.05 mm` Kapton tape for the lid socket
+- **O₂ bridge & sensor BOM (100% Taobao / domestic-friendly):**
+  - `o2-bridge` PCB (`pcb/o2-bridge/`, 0.60 mm thick 2-layer FR4, 16.0 mm wing
+    span × 6.0 mm center island): order on JLCPCB's standard 0.6 mm 2-layer tier
+    as a **1 × 2 V-cut / mouse-bite panel (`16.0 × 12.0 mm` ≥ JLCPCB's 10 × 10 mm
+    minimum board size)**.
+  - 1× **`1.27 mm 2×5P H = 2.15 mm` (2.0–2.2 mm) dual-entry / bottom-entry SMD
+    female header** — search Taobao for `1.27 2*5P 双排 贴片排母 塑高2.1mm 下插`
+    (or `双面插`, confirm open bottom & `H ≤ 2.2 mm`, `D = 4.5–5.0 mm` lead
+    span; global drop-ins: GCT `BD050-10-A-0-0500-L-D`, Harwin `M50-3150545`).
+  - EC Sense `01-ES1-O2-25-01` bare O₂ cell (Taobao in stock; trim 3.5 mm pins
+    to ~2.20 mm before plugging into `o2-bridge` — never solder directly to
+    sensor pins).
+  - 2× M2 screws, small square of `0.05 mm` Kapton tape for the lid header
     pocket, and 3D-printed card base (with bottom shroud) + ventilated lid.
 
 Run `make bom` and `make bridge-check` in `pcb/` to export both exact BOM CSVs
@@ -316,8 +323,8 @@ no top part may be taller than 1.2 mm.
 - The O₂ cell is not a JLCPCB part. The O₂ entries in the JLCPCB gas sensor
   list are only the Aosong AOF1010 (C3012649, 5 V UART) and the AO-07
   (C3012640, two pieces). Both are too large. Buy the ES1-O2 from EC Sense or
-  a distributor; JLC never places it, because it plugs into the 3× Mill-Max
-  0627 sockets on `o2-bridge` after assembly.
+  a distributor; JLC never places it, because it plugs into the `1.27 mm 2×5P`
+  bottom-entry header on `o2-bridge` after assembly.
 - U5 was switched from `OPA2391DGKR` (`C44383322`, only 122 pcs / $3.47) to
   pin-compatible TI `TLV2333IDGKR` (`C527573`, 644 pcs live on LCSC/JLC at
   $1.80, plus good Taobao stock; zero-drift 15 µV max offset, 17 µA/ch).
@@ -453,7 +460,7 @@ ordering, because vendors change parts and datasheets.
 | SHT40 pins, 0.4 µA average, 1.5 × 1.5 × 0.5 mm, no copper under the sensor | [Sensirion SHT4x datasheet](https://sensirion.com/media/documents/33FD6951/6A7C10A0/HT_DS_Datasheet_SHT4x_V7.3.pdf) |
 | I²C pull-ups, STCC4 + SHT40 wiring | [SparkFun STCC4/SHT40 schematic](https://cdn.sparkfun.com/assets/3/a/7/a/2/SparkFun_Qwiic_CO2_Sensor_STCC4.pdf) |
 | O₂ bias −400 to −600 mV, 100 Ω load, −40 to −55 µA in air, 0–25 % vol., 4.8 mm body + 1.0 mm Ø6 boss | [EC Sense ES1-O₂-25-01 datasheet](https://ecsense.com/wp-content/uploads/2021/01/ES1-O2-25-01-Oxygen-Gas-Sensor_Datasheet_V1.4_20250228.pdf) |
-| Zero-profile open-bottom press-fit receptacle `0627-0-15-15-21-27-10-0`, 2.36 mm length, 1.30 mm PTH, 0.38–0.56 mm pins | [Mill-Max 0627 datasheet](https://www.mill-max.com/products/receptacle/0627) |
+| `1.27 mm 2×5P H = 2.15 mm` dual-entry / bottom-entry SMD female header (`D = 4.5–5.0 mm`, `Ø0.65 mm` min bottom hole, 0.40 mm pins) | [GCT BD050 drawing](https://gct.co/files/drawings/bd050.pdf) |
 | TI `TLV2333IDGKR` (`C527573`) dual zero-drift op-amp, VSSOP-8, 15 µV max offset, 1.8–5.5 V, 17 µA/ch | [TI TLV2333 datasheet](https://www.ti.com/lit/ds/symlink/tlv2333.pdf) |
 
 Two numbers come from a drawing image or a live listing, not a text table.

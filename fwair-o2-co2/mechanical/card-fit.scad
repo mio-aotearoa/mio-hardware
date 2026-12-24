@@ -30,19 +30,23 @@ hole_d = 2.2;
 
 // ---- Recessed ES1-O2-25-01 U-cutout & F.Cu socket bridge -------------------
 // Main PCB front U-cutout: case X = 8.00..20.90 (12.90 mm), Y = 0.00..12.90.
-// Bridge PCB (16.0 x 3.8 x 1.6 mm) sits flat on main PCB F.Cu (Z = 3.85..5.45)
-// centered at case (14.45, 10.90), holding 3x Mill-Max 0627-0-15-15-21-27-10-0
-// zero-profile press-fit receptacles (2.36 mm long, Z = 3.85..6.21 mm).
+// Bridge PCB (0.60 mm FR4, 16.0 x 3.8 mm wing arms + 8.4 x 6.0 mm center island)
+// sits flat on main PCB F.Cu (Z = 3.85..4.45), holding one Taobao/LCSC-available
+// 1.27 mm 2x5P H = 2.15 mm dual-entry / bottom-entry SMD female header
+// (GCT BD050 / Harwin M50-315 / Taobao "1.27 2*5P 贴片排母 H2.1 下插") whose
+// insulated LCP top sits at Z = 6.60 mm (0.20 mm below the 6.80 mm bay roof;
+// live trimmed ES1 pins at Z = 6.05 mm are recessed 0.55 mm inside the plastic).
 cutout_x0 = 8.00;
 cutout_x1 = 20.90;
 cutout_y1 = 12.90;
 cutout_r = 0.80;
 
 bridge_ctr = [14.45, 10.90];
-bridge_size = [16.0, 3.8, 1.6];
-socket_pitch = 2.54;
-socket_d = 1.30;
-socket_h = 2.36; // Mill-Max 0627 overall length (flush with B.Cu of bridge at Z = 3.85)
+bridge_wings = [16.0, 3.8, 0.6];
+bridge_island_ctr = [14.45, 10.25];
+bridge_island = [8.4, 6.0, 0.6];
+hdr_ctr = [14.45, 10.265]; // Row 1 (pins 1, 5, 9) sits on case Y = 10.90
+hdr_size = [6.59, 3.00, 2.15]; // 1.27mm 2x5P H=2.15mm dual-entry SMD socket
 
 // EC Sense ES1-O2-25-01 (Datasheet V1.4 Page 3):
 //   main square body: 11.5 x 11.5 x 4.8 mm (Z = -0.95..+3.85)
@@ -111,9 +115,9 @@ echo(pcb_to_lid_mm = lid_z - pcb_top);
 echo(stcc4_top_to_lid_mm = lid_z - (pcb_top + stcc4_size[2]));
 echo(sht40_top_to_lid_mm = lid_z - (pcb_top + sht40_size[2]));
 echo(rp2354a_top_to_lid_mm = lid_z - (pcb_top + 0.9));
-echo(bridge_top_z_mm = pcb_top + bridge_size[2]);
-echo(socket_top_z_mm = pcb_top + socket_h);
-echo(lid_wall_over_sockets_mm = base[2] - (pcb_top + socket_h));
+echo(bridge_top_z_mm = pcb_top + bridge_wings[2]);
+echo(socket_top_z_mm = pcb_top + bridge_wings[2] + hdr_size[2]);
+echo(bay_roof_over_socket_mm = base[2] - (pcb_top + bridge_wings[2] + hdr_size[2]));
 echo(es1_body_bottom_z_mm = pcb_top - es1_body[2]);
 echo(es1_inlet_bottom_z_mm = es1_bottom_z);
 
@@ -132,12 +136,12 @@ module card_lid() {
         // 0.40 mm internal relief pocket over PTCMW-H16B-023 rear housing (max Z = 5.35 mm)
         translate([plug_rear_ctr[0] - 4.5, plug_rear_ctr[1] - 2.0, lid_z - 0.1])
             cube([9.0, 4.0, 0.5]);
-        // 0.95 mm internal relief pocket over o2-bridge PCB & 3x Mill-Max 0627 sockets
-        // (sockets reach Z = 6.21 mm, leaving 0.55 mm solid lid roof to Z = 6.80 mm)
-        translate([bridge_ctr[0] - bridge_size[0] / 2 - 0.25,
-                   bridge_ctr[1] - bridge_size[1] / 2 - 0.25,
+        // Localized 1.35 mm internal relief pocket over the 6.59 x 3.00 mm insulated LCP
+        // bottom-entry header (reaches Z = 6.60 mm; 0.60 mm bridge PCB stays below Z = 5.30 mm)
+        translate([hdr_ctr[0] - hdr_size[0] / 2 - 0.30,
+                   hdr_ctr[1] - hdr_size[1] / 2 - 0.30,
                    lid_z - 0.1])
-            cube([bridge_size[0] + 0.50, bridge_size[1] + 0.50, 1.05]);
+            cube([hdr_size[0] + 0.60, hdr_size[1] + 0.60, 1.45]);
     }
 }
 
@@ -169,18 +173,24 @@ module card_pcb() {
 }
 
 module o2_bridge_and_sensor() {
-    // 16.0 x 3.8 x 1.6 mm bridge PCB sitting flat on main PCB F.Cu (Z = 3.85..5.45)
-    color([0.08, 0.38, 0.26])
-        translate([bridge_ctr[0] - bridge_size[0] / 2,
-                   bridge_ctr[1] - bridge_size[1] / 2,
+    // 0.60 mm bridge PCB sitting flat on main PCB F.Cu (Z = 3.85..4.45)
+    color([0.08, 0.38, 0.26]) {
+        translate([bridge_ctr[0] - bridge_wings[0] / 2,
+                   bridge_ctr[1] - bridge_wings[1] / 2,
                    pcb_top])
-            cube(bridge_size);
+            cube(bridge_wings);
+        translate([bridge_island_ctr[0] - bridge_island[0] / 2,
+                   bridge_island_ctr[1] - bridge_island[1] / 2,
+                   pcb_top])
+            cube(bridge_island);
+    }
 
-    // 3x Mill-Max 0627-0-15-15-21-27-10-0 zero-profile sockets (Z = 3.85..6.21)
-    color([0.86, 0.68, 0.22])
-        for (dx = [-socket_pitch, 0, socket_pitch])
-            translate([bridge_ctr[0] + dx, bridge_ctr[1], pcb_top])
-                cylinder(d = socket_d, h = socket_h, $fn = 24);
+    // 1.27 mm 2x5P H = 2.15 mm dual-entry / bottom-entry SMD female header (Z = 4.45..6.60)
+    color([0.12, 0.12, 0.14])
+        translate([hdr_ctr[0] - hdr_size[0] / 2,
+                   hdr_ctr[1] - hdr_size[1] / 2,
+                   pcb_top + bridge_wings[2]])
+            cube(hdr_size);
 
     // EC Sense ES1-O2-25-01 plugged upward into bridge sockets, gas inlet facing down
     color([0.18, 0.51, 0.35]) {

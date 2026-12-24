@@ -1,0 +1,31 @@
+#VRML V2.0 utf8
+# 1.27mm 2x5P low-profile H=2.15mm dual-entry SMD female header (GCT BD050 / Taobao 1.27mm 2x5P H2.1).
+# Body: 6.59 x 3.00 x 2.00 mm black LCP perched on 0.15 mm standoff -> Z = 0.15..2.15 mm (center z = 1.15 mm).
+Transform {
+  translation 0 0 0.452756
+  children [
+    Shape {
+      appearance Appearance { material Material { diffuseColor 0.12 0.12 0.14 specularColor 0.25 0.25 0.27 shininess 0.4 } }
+      geometry Box { size 2.594488 1.181102 0.787402 }
+    }
+  ]
+}
+# Gold gull-wing lead bands along north and south rows (Y = +/-2.1 mm, Z = 0.08 mm)
+Transform {
+  translation 0 0.826772 0.031496
+  children [
+    Shape {
+      appearance Appearance { material Material { diffuseColor 0.85 0.68 0.20 specularColor 0.6 0.5 0.2 shininess 0.7 } }
+      geometry Box { size 2.255906 0.275591 0.059055 }
+    }
+  ]
+}
+Transform {
+  translation 0 -0.826772 0.031496
+  children [
+    Shape {
+      appearance Appearance { material Material { diffuseColor 0.85 0.68 0.20 specularColor 0.6 0.5 0.2 shininess 0.7 } }
+      geometry Box { size 2.255906 0.275591 0.059055 }
+    }
+  ]
+}

@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
 """Generate o2-bridge.kicad_pcb, o2-bridge.kicad_sch, and o2-bridge.kicad_sym.
 
-The O2 bridge is a 16.0 x 3.8 x 1.6 mm 2-layer FR4 carrier that flat-solders
-onto J1 on the main card F.Cu across the recessed ES1-O2-25-01 U-cutout.
-It holds 3x Mill-Max 0627-0-15-15-21-27-10-0 zero-profile press-fit pin
-receptacles (1.30 mm finished PTH, 2.54 mm pitch, C / S / R left-to-right
-looking down at F.Cu with the sensor inlet facing down).
+The O2 bridge is a 0.60 mm thick 2-layer FR4 carrier (16.0 mm wing span,
+stepped 8.4 x 6.0 mm center island) that flat-solders onto J1 on the main card
+F.Cu across the recessed ES1-O2-25-01 U-cutout.
+
+It carries one Taobao/LCSC-available 1.27 mm 2x5P low-profile H=2.15 mm
+dual-entry / bottom-entry SMD female header (GCT BD050 / Harwin M50-315 /
+Taobao "1.27 2*5P 双排 贴片排母 塑高2.1mm 下插"). Using pins 1, 5, and 9 of Row 1
+gives the exact 2.54 mm C / S / R pitch for the ES1-O2-25-01 (D0.40 mm pins)
+entering from underneath through three D0.70 mm NPTH clearance holes.
 """
 
 from __future__ import annotations
 
 import glob
-import math
 import sys
 import uuid
 from pathlib import Path
@@ -31,8 +34,10 @@ SYM_OUT = HERE / "o2-bridge.kicad_sym"
 ROOT_UUID = "2d8c6f53-0a71-4e4b-9f28-6b3d5e0c7a01"
 UUID_NS = uuid.UUID("2d8c6f53-0a71-4e4b-9f28-6b3d5e0c7a02")
 
+# Wing centerline origin (maps to main board J1 at KiCad (139.45, 146.10))
 CX, CY = 100.0, 100.0
-W, H, R = 16.0, 3.8, 0.25
+# Center header island: X = -4.20..+4.20 (8.40 mm), Y = -2.35..+3.65 (6.00 mm)
+# Left/right wing arms: X = -8.00..-4.20 and +4.20..+8.00, Y = -1.90..+1.90 (3.80 mm)
 
 
 def uid(key: str) -> str:
@@ -51,7 +56,7 @@ def build_pcb() -> None:
     board = pcbnew.NewBoard(str(PCB_OUT))
     ds = board.GetDesignSettings()
     ds.SetCopperLayerCount(2)
-    ds.SetBoardThickness(mm(1.6))
+    ds.SetBoardThickness(mm(0.6))
 
     # Nets
     net_map = {}
@@ -60,11 +65,24 @@ def build_pcb() -> None:
         board.Add(n)
         net_map[name] = n
 
-    # Rounded rectangle outline: 16.0 x 3.8 mm centered at (100, 100), R=0.25 mm
-    x0, x1 = CX - W / 2.0, CX + W / 2.0
-    y0, y1 = CY - H / 2.0, CY + H / 2.0
-
-    def add_line(ax, ay, bx, by):
+    # Stepped outline (clean polygon, all corners routed with standard cutter)
+    outline = [
+        (CX - 8.00, CY - 1.90),
+        (CX - 4.20, CY - 1.90),
+        (CX - 4.20, CY - 2.35),
+        (CX + 4.20, CY - 2.35),
+        (CX + 4.20, CY - 1.90),
+        (CX + 8.00, CY - 1.90),
+        (CX + 8.00, CY + 1.90),
+        (CX + 4.20, CY + 1.90),
+        (CX + 4.20, CY + 3.65),
+        (CX - 4.20, CY + 3.65),
+        (CX - 4.20, CY + 1.90),
+        (CX - 8.00, CY + 1.90),
+    ]
+    for i in range(len(outline)):
+        ax, ay = outline[i]
+        bx, by = outline[(i + 1) % len(outline)]
         s = pcbnew.PCB_SHAPE(board)
         s.SetShape(pcbnew.SHAPE_T_SEGMENT)
         s.SetLayer(pcbnew.Edge_Cuts)
@@ -73,30 +91,7 @@ def build_pcb() -> None:
         s.SetEnd(pt(bx, by))
         board.Add(s)
 
-    def add_arc(cx, cy, r, a0_deg, a1_deg):
-        a0, a1 = math.radians(a0_deg), math.radians(a1_deg)
-        am = 0.5 * (a0 + a1)
-        s = pcbnew.PCB_SHAPE(board)
-        s.SetShape(pcbnew.SHAPE_T_ARC)
-        s.SetLayer(pcbnew.Edge_Cuts)
-        s.SetWidth(mm(0.1))
-        s.SetArcGeometry(
-            pt(cx + r * math.cos(a0), cy + r * math.sin(a0)),
-            pt(cx + r * math.cos(am), cy + r * math.sin(am)),
-            pt(cx + r * math.cos(a1), cy + r * math.sin(a1)),
-        )
-        board.Add(s)
-
-    add_line(x0 + R, y0, x1 - R, y0)
-    add_arc(x1 - R, y0 + R, R, 270, 360)
-    add_line(x1, y0 + R, x1, y1 - R)
-    add_arc(x1 - R, y1 - R, R, 0, 90)
-    add_line(x1 - R, y1, x0 + R, y1)
-    add_arc(x0 + R, y1 - R, R, 90, 180)
-    add_line(x0, y1 - R, x0, y0 + R)
-    add_arc(x0 + R, y0 + R, R, 180, 270)
-
-    # J1: mating pads to main board J1
+    # J1: mating pads to main board J1 (exact 1:1 match on wing arms)
     j1 = pcbnew.FootprintLoad(str(LIB_DIR), "O2_Bridge_Edge_Pads_16.0x3.8mm")
     j1.SetFPID(pcbnew.LIB_ID("o2-co2", "O2_Bridge_Edge_Pads_16.0x3.8mm"))
     j1.SetReference("J1")
@@ -107,21 +102,22 @@ def build_pcb() -> None:
         pad.SetNet(net_map[j1_nets[pad.GetNumber()]])
     board.Add(j1)
 
-    # J2 (C), J3 (S), J4 (R): Mill-Max 0627-0-15-15-21-27-10-0 at 2.54 mm pitch
-    sockets = [
-        ("J2", -2.54, "O2_CE"),
-        ("J3", 0.00, "O2_WE_CELL"),
-        ("J4", +2.54, "O2_RE"),
-    ]
-    for ref, dx, net_name in sockets:
-        fp = pcbnew.FootprintLoad(str(LIB_DIR), "MillMax_0627_0_15_15_21_27_10_0")
-        fp.SetFPID(pcbnew.LIB_ID("o2-co2", "MillMax_0627_0_15_15_21_27_10_0"))
-        fp.SetReference(ref)
-        fp.SetValue("0627-0-15-15-21-27-10-0")
-        fp.SetPosition(pt(CX + dx, CY))
-        for pad in fp.Pads():
-            pad.SetNet(net_map[net_name])
-        board.Add(fp)
+    # J2: 1.27mm 2x5P H=2.15mm bottom-entry SMD female header
+    # Placed at (CX, CY + 0.635) so Row 1 NPTH holes sit on exact CY (100.00):
+    #   Pin 1 (-2.54, 100.00) = C (O2_CE)
+    #   Pin 5 ( 0.00, 100.00) = S (O2_WE_CELL)
+    #   Pin 9 (+2.54, 100.00) = R (O2_RE)
+    j2 = pcbnew.FootprintLoad(str(LIB_DIR), "PinSocket_2x05_P1.27mm_H2.15_BottomEntry_SMD")
+    j2.SetFPID(pcbnew.LIB_ID("o2-co2", "PinSocket_2x05_P1.27mm_H2.15_BottomEntry_SMD"))
+    j2.SetReference("J2")
+    j2.SetValue("1.27mm_2x5P_H2.15_BE")
+    j2.SetPosition(pt(CX, CY + 0.635))
+    j2_nets = {"1": "O2_CE", "5": "O2_WE_CELL", "9": "O2_RE"}
+    for pad in j2.Pads():
+        num = pad.GetNumber()
+        if num in j2_nets:
+            pad.SetNet(net_map[j2_nets[num]])
+    board.Add(j2)
 
     def add_track(ax, ay, bx, by, w, layer, net_name):
         tr = pcbnew.PCB_TRACK(board)
@@ -132,21 +128,48 @@ def build_pcb() -> None:
         tr.SetNet(net_map[net_name])
         board.Add(tr)
 
-    # Route O2_CE (C) along top on F.Cu (Y = 98.55, clears J3/J4 pads at Y>=99.05 by 0.375 mm)
-    add_track(CX - 2.54, CY, CX - 2.54, CY - 1.45, 0.25, pcbnew.F_Cu, "O2_CE")
-    add_track(CX - 2.54, CY - 1.45, CX + 6.95, CY - 1.45, 0.25, pcbnew.F_Cu, "O2_CE")
-    add_track(CX + 6.95, CY - 1.45, CX + 7.25, CY - 1.20, 0.25, pcbnew.F_Cu, "O2_CE")
+    def add_via(vx, vy, net_name):
+        v = pcbnew.PCB_VIA(board)
+        v.SetPosition(pt(vx, vy))
+        v.SetWidth(mm(0.55))
+        v.SetDrill(mm(0.30))
+        v.SetLayerPair(pcbnew.F_Cu, pcbnew.B_Cu)
+        v.SetNet(net_map[net_name])
+        board.Add(v)
 
-    # Route O2_RE (R) straight right on F.Cu
-    add_track(CX + 2.54, CY, CX + 7.25, CY, 0.25, pcbnew.F_Cu, "O2_RE")
+    # Active SMD pad centers on F.Cu are at Y = CY + 0.635 - 1.975 = CY - 1.340:
+    #   Pin 1 (O2_CE):      (CX - 2.54, CY - 1.34)
+    #   Pin 5 (O2_WE_CELL): (CX + 0.00, CY - 1.34)
+    #   Pin 9 (O2_RE):      (CX + 2.54, CY - 1.34)
+    # J1 right wing pads (PTH on F.Cu & B.Cu):
+    #   J1.3 (O2_CE):       (CX + 7.25, CY - 1.20)
+    #   J1.2 (O2_RE):       (CX + 7.25, CY + 0.00)
+    #   J1.1 (O2_WE_CELL):  (CX + 7.25, CY + 1.20)
 
-    # Route O2_WE_CELL (S) along bottom on B.Cu (Y = 101.45, clears J4 pad at Y<=100.95 by 0.375 mm)
-    add_track(CX, CY, CX, CY + 1.45, 0.25, pcbnew.B_Cu, "O2_WE_CELL")
-    add_track(CX, CY + 1.45, CX + 6.95, CY + 1.45, 0.25, pcbnew.B_Cu, "O2_WE_CELL")
-    add_track(CX + 6.95, CY + 1.45, CX + 7.25, CY + 1.20, 0.25, pcbnew.B_Cu, "O2_WE_CELL")
+    # 1. O2_RE (Pin 9 -> J1.2): direct on F.Cu, zero vias
+    add_track(CX + 2.54, CY - 1.34, CX + 4.80, CY - 1.34, 0.25, pcbnew.F_Cu, "O2_RE")
+    add_track(CX + 4.80, CY - 1.34, CX + 6.14, CY + 0.00, 0.25, pcbnew.F_Cu, "O2_RE")
+    add_track(CX + 6.14, CY + 0.00, CX + 7.25, CY + 0.00, 0.25, pcbnew.F_Cu, "O2_RE")
 
-    # Silkscreen pin labels cleanly away from all pads
-    for txt, tx, ty in (("C", CX - 4.4, CY), ("R", CX + 4.3, CY - 1.0), ("S", CX + 4.3, CY + 1.0)):
+    # 2. O2_CE (Pin 1 -> via -> B.Cu along Y = CY - 1.20 -> J1.3)
+    # Via at (CX - 3.60, CY - 1.34) clears Pin 1 & D0.70 hole at (-2.54, 0.00) cleanly
+    add_track(CX - 2.54, CY - 1.34, CX - 3.60, CY - 1.34, 0.25, pcbnew.F_Cu, "O2_CE")
+    add_via(CX - 3.60, CY - 1.34, "O2_CE")
+    add_track(CX - 3.60, CY - 1.34, CX - 3.46, CY - 1.20, 0.25, pcbnew.B_Cu, "O2_CE")
+    add_track(CX - 3.46, CY - 1.20, CX + 7.25, CY - 1.20, 0.25, pcbnew.B_Cu, "O2_CE")
+
+    # 3. O2_WE_CELL (Pin 5 -> clean F.Cu escape through the 0.62 mm gap between Pad 3 & Pad 5
+    #    and 0.22 mm clear of Hole S -> via at (CX - 1.27, CY + 0.55) -> B.Cu to J1.1)
+    add_track(CX + 0.00, CY - 1.34, CX - 0.25, CY - 0.80, 0.15, pcbnew.F_Cu, "O2_WE_CELL")
+    add_track(CX - 0.25, CY - 0.80, CX - 0.65, CY - 0.40, 0.15, pcbnew.F_Cu, "O2_WE_CELL")
+    add_track(CX - 0.65, CY - 0.40, CX - 0.65, CY + 0.10, 0.15, pcbnew.F_Cu, "O2_WE_CELL")
+    add_track(CX - 0.65, CY + 0.10, CX - 1.27, CY + 0.55, 0.15, pcbnew.F_Cu, "O2_WE_CELL")
+    add_via(CX - 1.27, CY + 0.55, "O2_WE_CELL")
+    add_track(CX - 1.27, CY + 0.55, CX - 0.62, CY + 1.20, 0.25, pcbnew.B_Cu, "O2_WE_CELL")
+    add_track(CX - 0.62, CY + 1.20, CX + 7.25, CY + 1.20, 0.25, pcbnew.B_Cu, "O2_WE_CELL")
+
+    # Silkscreen markings well outside all pads
+    for txt, tx, ty in (("O2", CX - 5.3, CY), ("CSR", CX + 5.1, CY)):
         t = pcbnew.PCB_TEXT(board)
         t.SetText(txt)
         t.SetPosition(pt(tx, ty))
@@ -170,12 +193,10 @@ def build_schematic() -> None:
     parts = [
         ("J1", "MAIN_BOARD_PADS", "o2-co2:O2_Bridge_Edge_Pads_16.0x3.8mm", False, False, "",
          [("1", "O2_WE_CELL"), ("2", "O2_RE"), ("3", "O2_CE"), ("4", "GND")]),
-        ("J2", "0627-0-15-15-21-27-10-0", "o2-co2:MillMax_0627_0_15_15_21_27_10_0", True, True, "Mill-Max 0627-0-15-15-21-27-10-0",
-         [("1", "O2_CE")]),
-        ("J3", "0627-0-15-15-21-27-10-0", "o2-co2:MillMax_0627_0_15_15_21_27_10_0", True, True, "Mill-Max 0627-0-15-15-21-27-10-0",
-         [("1", "O2_WE_CELL")]),
-        ("J4", "0627-0-15-15-21-27-10-0", "o2-co2:MillMax_0627_0_15_15_21_27_10_0", True, True, "Mill-Max 0627-0-15-15-21-27-10-0",
-         [("1", "O2_RE")]),
+        ("J2", "1.27mm_2x5P_H2.15_BE", "o2-co2:PinSocket_2x05_P1.27mm_H2.15_BottomEntry_SMD", True, True,
+         "1.27mm 2x5P H=2.15mm Bottom-Entry SMD (BD050 / M50-315 / Taobao)",
+         [("1", "O2_CE"), ("2", ""), ("3", ""), ("4", ""), ("5", "O2_WE_CELL"),
+          ("6", ""), ("7", ""), ("8", ""), ("9", "O2_RE"), ("10", "")]),
     ]
 
     def lib_sym(ref, val, fp, in_bom, in_pos, mpn, pins, prefixed=True):
@@ -183,7 +204,7 @@ def build_schematic() -> None:
         hh = max(2.54, len(pins) * 1.27 + 1.27)
         lines = [
             f'\t\t(symbol "{sym_name}"',
-            "\t\t\t(pin_numbers)" if len(pins) > 1 else "\t\t\t(pin_numbers (hide yes))",
+            "\t\t\t(pin_numbers)",
             "\t\t\t(pin_names (offset 1.016) (hide yes))",
             "\t\t\t(exclude_from_sim no)",
             f"\t\t\t(in_bom {'yes' if in_bom else 'no'})",
@@ -221,9 +242,9 @@ def build_schematic() -> None:
         f'\t(uuid "{ROOT_UUID}")',
         '\t(paper "A4")',
         "\t(title_block",
-        '\t\t(title "ES1-O2-25-01 Recessed Socket Bridge")',
+        '\t\t(title "ES1-O2-25-01 Recessed Socket Bridge (1.27mm Bottom-Entry)")',
         '\t\t(date "2026-12-24")',
-        '\t\t(rev "Rev A")',
+        '\t\t(rev "Rev B")',
         '\t\t(company "fwair")',
         "\t)",
         "\t(lib_symbols",
@@ -232,21 +253,24 @@ def build_schematic() -> None:
         out.append(lib_sym(*p, prefixed=True))
     out.append("\t)")
 
-    placements = {"J1": (101.60, 76.20), "J2": (165.10, 50.80), "J3": (165.10, 76.20), "J4": (165.10, 101.60)}
+    placements = {"J1": (101.60, 76.20), "J2": (165.10, 76.20)}
     for ref, val, fp, in_bom, in_pos, mpn, pins in parts:
         ix, iy = placements[ref]
         top_y = (len(pins) - 1) * 1.27
         for i, (num, net) in enumerate(pins):
             px, py = ix - 7.62, iy - (top_y - i * 2.54)
-            wx, wy = px - 2.54, py
-            out.append(
-                f'\t(wire (pts (xy {px:.2f} {py:.2f}) (xy {wx:.2f} {wy:.2f})) '
-                f'(stroke (width 0) (type default)) (uuid "{uid(f"w:{ref}:{num}")}"))'
-            )
-            out.append(
-                f'\t(global_label "{net}" (shape passive) (at {wx:.2f} {wy:.2f} 180) (fields_autoplaced yes) '
-                f'(effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "{uid(f"l:{ref}:{num}")}"))'
-            )
+            if net:
+                wx, wy = px - 2.54, py
+                out.append(
+                    f'\t(wire (pts (xy {px:.2f} {py:.2f}) (xy {wx:.2f} {wy:.2f})) '
+                    f'(stroke (width 0) (type default)) (uuid "{uid(f"w:{ref}:{num}")}"))'
+                )
+                out.append(
+                    f'\t(global_label "{net}" (shape passive) (at {wx:.2f} {wy:.2f} 180) (fields_autoplaced yes) '
+                    f'(effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "{uid(f"l:{ref}:{num}")}"))'
+                )
+            else:
+                out.append(f'\t(no_connect (at {px:.2f} {py:.2f}) (uuid "{uid(f"nc:{ref}:{num}")}"))')
     for ref, val, fp, in_bom, in_pos, mpn, pins in parts:
         ix, iy = placements[ref]
         hh = max(2.54, len(pins) * 1.27 + 1.27)

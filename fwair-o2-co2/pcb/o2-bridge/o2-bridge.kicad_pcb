@@ -3,7 +3,7 @@
 	(generator "pcbnew")
 	(generator_version "10.0")
 	(general
-		(thickness 1.6)
+		(thickness 0.6)
 		(legacy_teardrops no)
 	)
 	(paper "A4")
@@ -87,116 +87,17 @@
 			(outputdirectory "")
 		)
 	)
-	(footprint "o2-co2:MillMax_0627_0_15_15_21_27_10_0"
+	(footprint "o2-co2:PinSocket_2x05_P1.27mm_H2.15_BottomEntry_SMD"
 		(layer "F.Cu")
-		(uuid "22308e5c-4b10-47e8-9ccc-ef69ec99c84a")
-		(at 100 100)
-		(descr "Mill-Max 0627-0-15-15-21-27-10-0 zero-profile open-bottom press-fit receptacle, 0.015-0.022 in pins, 1.30 mm PTH")
-		(tags "Mill-Max 0627 receptacle zero-profile")
-		(property "Reference" "J3"
-			(at 0 -1.6 0)
-			(layer "F.SilkS")
-			(hide yes)
-			(uuid "016271af-ae66-4f41-abf2-07a5a89cb23f")
-			(effects
-				(font
-					(size 1 1)
-					(thickness 0.15)
-				)
-			)
-		)
-		(property "Value" "0627-0-15-15-21-27-10-0"
-			(at 0 1.6 0)
-			(layer "F.Fab")
-			(uuid "d32fb514-e80d-4dc4-940a-f655b183b6b7")
-			(effects
-				(font
-					(size 1 1)
-					(thickness 0.15)
-				)
-			)
-		)
-		(property "Datasheet" "https://www.mill-max.com/products/receptacle/0627"
-			(at 0 0 0)
-			(layer "F.Fab")
-			(hide yes)
-			(uuid "293e012d-1dbc-4697-8be2-d7b481358dde")
-			(effects
-				(font
-					(size 1.27 1.27)
-					(thickness 0.15)
-				)
-			)
-		)
-		(property "Description" "Zero-profile open-bottom press-fit pin receptacle for 0.38-0.56 mm pins"
-			(at 0 0 0)
-			(layer "F.Fab")
-			(hide yes)
-			(uuid "59c7d712-fd16-4d3c-a894-0c3425638a31")
-			(effects
-				(font
-					(size 1.27 1.27)
-					(thickness 0.15)
-				)
-			)
-		)
-		(attr through_hole)
-		(duplicate_pad_numbers_are_jumpers no)
-		(fp_circle
-			(center 0 0)
-			(end 1.05 0)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(fill no)
-			(layer "F.CrtYd")
-			(uuid "a21657c3-c910-46cb-a8be-a2460e8c53e2")
-		)
-		(fp_circle
-			(center 0 0)
-			(end 0.7 0)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(fill no)
-			(layer "F.Fab")
-			(uuid "ec85a1cc-084b-4de9-925b-7231cdc1d589")
-		)
-		(pad "1" thru_hole circle
-			(at 0 0)
-			(size 1.9 1.9)
-			(drill 1.3)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "O2_WE_CELL")
-			(uuid "36fd1f23-36a5-470d-af37-87f83b9fd9ea")
-		)
-		(embedded_fonts no)
-		(model "${KIPRJMOD}/../o2-co2.3dshapes/MillMax_0627.wrl"
-			(offset
-				(xyz 0 0 0)
-			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
-			)
-		)
-	)
-	(footprint "o2-co2:MillMax_0627_0_15_15_21_27_10_0"
-		(layer "F.Cu")
-		(uuid "5b9c4972-8ea4-4847-9eea-28acf2590000")
-		(at 97.46 100)
-		(descr "Mill-Max 0627-0-15-15-21-27-10-0 zero-profile open-bottom press-fit receptacle, 0.015-0.022 in pins, 1.30 mm PTH")
-		(tags "Mill-Max 0627 receptacle zero-profile")
+		(uuid "367956c9-f058-4e95-af5a-db597426a8f2")
+		(at 100 100.635)
+		(descr "1.27mm 2x5P low-profile H=2.15mm dual-entry/bottom-entry SMD female header (GCT BD050 / Harwin M50-315 / Taobao 1.27mm 2x5P H2.1 SMT), 3x D0.70mm bottom-entry NPTH under pins 1, 5, 9 (2.54mm ES1-O2 pitch)")
+		(tags "1.27mm 2x5P H2.15 bottom-entry SMD socket BD050")
 		(property "Reference" "J2"
-			(at 0 -1.6 0)
+			(at 0 -3.5 0)
 			(layer "F.SilkS")
 			(hide yes)
-			(uuid "e7f95b7b-8e75-4d0c-ac85-47af9472d95b")
+			(uuid "b5053983-c3b4-45ed-bbf1-a54949211aaa")
 			(effects
 				(font
 					(size 1 1)
@@ -204,10 +105,10 @@
 				)
 			)
 		)
-		(property "Value" "0627-0-15-15-21-27-10-0"
-			(at 0 1.6 0)
+		(property "Value" "1.27mm_2x5P_H2.15_BE"
+			(at 0 3.5 0)
 			(layer "F.Fab")
-			(uuid "32ae4784-2c91-44d2-b0a9-34a7dcb933ec")
+			(uuid "bc8d6be4-caff-437c-a2f5-8535ce430130")
 			(effects
 				(font
 					(size 1 1)
@@ -215,11 +116,11 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.mill-max.com/products/receptacle/0627"
+		(property "Datasheet" "https://gct.co/files/drawings/bd050.pdf"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "a6115a8a-2a5d-4bf0-8f4e-ac5020e094b9")
+			(uuid "2975ca8c-7952-4297-b414-949503b67ce1")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -227,11 +128,11 @@
 				)
 			)
 		)
-		(property "Description" "Zero-profile open-bottom press-fit pin receptacle for 0.38-0.56 mm pins"
+		(property "Description" "1.27mm 2x5P H=2.15mm bottom-entry SMD female header"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "27a72466-9de1-4634-957d-7b74069174a3")
+			(uuid "7c06ed51-b511-404c-9b7b-736bad3b2d15")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -239,41 +140,116 @@
 				)
 			)
 		)
-		(attr through_hole)
+		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_circle
-			(center 0 0)
-			(end 1.05 0)
+		(fp_rect
+			(start -3.5 -2.9)
+			(end 3.5 2.9)
 			(stroke
 				(width 0.05)
 				(type solid)
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "b0ad800a-a8e9-4c1f-b19c-2e64e0d175bc")
+			(uuid "665eb37f-0f47-4385-b896-e0e5f4f985d6")
 		)
-		(fp_circle
-			(center 0 0)
-			(end 0.7 0)
+		(fp_rect
+			(start -3.3 -1.5)
+			(end 3.3 1.5)
 			(stroke
 				(width 0.1)
 				(type solid)
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "a4fa531e-9c05-47a0-959c-d150b5c52c61")
+			(uuid "bf4fd6ae-1370-47f8-961f-05e1542b9c9e")
 		)
-		(pad "1" thru_hole circle
-			(at 0 0)
-			(size 1.9 1.9)
-			(drill 1.3)
+		(pad "" np_thru_hole circle
+			(at -2.54 -0.635)
+			(size 0.7 0.7)
+			(drill 0.7)
 			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
+			(uuid "1d4c26cc-be93-43c0-8317-f047b8087c11")
+		)
+		(pad "" np_thru_hole circle
+			(at 0 -0.635)
+			(size 0.7 0.7)
+			(drill 0.7)
+			(layers "*.Cu" "*.Mask")
+			(uuid "5cafca57-0218-4062-8ee2-c151a63a148c")
+		)
+		(pad "" np_thru_hole circle
+			(at 2.54 -0.635)
+			(size 0.7 0.7)
+			(drill 0.7)
+			(layers "*.Cu" "*.Mask")
+			(uuid "255398f7-a5c1-4a9c-b332-424160c1ecbe")
+		)
+		(pad "1" smd rect
+			(at -2.54 -1.975)
+			(size 0.65 1.55)
+			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "O2_CE")
-			(uuid "8ea11350-7832-43d7-aa3d-4bc6581b5476")
+			(uuid "91212350-796a-4691-a001-6a4066122a23")
+		)
+		(pad "2" smd rect
+			(at -2.54 1.975)
+			(size 0.65 1.55)
+			(layers "F.Cu" "F.Mask" "F.Paste")
+			(uuid "9b9b3c32-ba7a-481c-80ce-6bcde91e370e")
+		)
+		(pad "3" smd rect
+			(at -1.27 -1.975)
+			(size 0.65 1.55)
+			(layers "F.Cu" "F.Mask" "F.Paste")
+			(uuid "7deb9270-a9d3-43eb-b73d-b88b242d1e78")
+		)
+		(pad "4" smd rect
+			(at -1.27 1.975)
+			(size 0.65 1.55)
+			(layers "F.Cu" "F.Mask" "F.Paste")
+			(uuid "54596e73-56c9-4477-85e7-c0f28880de83")
+		)
+		(pad "5" smd rect
+			(at 0 -1.975)
+			(size 0.65 1.55)
+			(layers "F.Cu" "F.Mask" "F.Paste")
+			(net "O2_WE_CELL")
+			(uuid "8d494ceb-cc6c-4521-b34c-95feb8dd9d17")
+		)
+		(pad "6" smd rect
+			(at 0 1.975)
+			(size 0.65 1.55)
+			(layers "F.Cu" "F.Mask" "F.Paste")
+			(uuid "a1035373-a695-46eb-991c-457cb1274743")
+		)
+		(pad "7" smd rect
+			(at 1.27 -1.975)
+			(size 0.65 1.55)
+			(layers "F.Cu" "F.Mask" "F.Paste")
+			(uuid "404ef395-b59d-4cc1-8e31-4319e5ea0546")
+		)
+		(pad "8" smd rect
+			(at 1.27 1.975)
+			(size 0.65 1.55)
+			(layers "F.Cu" "F.Mask" "F.Paste")
+			(uuid "3018f125-51f7-4f4f-8e0b-62ee77b112f5")
+		)
+		(pad "9" smd rect
+			(at 2.54 -1.975)
+			(size 0.65 1.55)
+			(layers "F.Cu" "F.Mask" "F.Paste")
+			(net "O2_RE")
+			(uuid "e76b8a07-be49-46fb-a873-5cd6df68c1d4")
+		)
+		(pad "10" smd rect
+			(at 2.54 1.975)
+			(size 0.65 1.55)
+			(layers "F.Cu" "F.Mask" "F.Paste")
+			(uuid "ec7a8c59-5018-4745-a059-02e19dfb43a8")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../o2-co2.3dshapes/MillMax_0627.wrl"
+		(model "${KIPRJMOD}/../o2-co2.3dshapes/PinSocket_2x05_P1.27mm_H2.15_SMD.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -287,7 +263,7 @@
 	)
 	(footprint "o2-co2:O2_Bridge_Edge_Pads_16.0x3.8mm"
 		(layer "F.Cu")
-		(uuid "6d30cad7-c8fc-4565-b380-bab94ea55bc0")
+		(uuid "b0734e6e-e658-481d-bb49-b041445b406c")
 		(at 100 100)
 		(descr "Mating dual-side PTH-linked solder pads on 16.0 x 3.8 mm O2 bridge PCB (mates to main board J1)")
 		(tags "O2 bridge edge pads")
@@ -295,7 +271,7 @@
 			(at 0 -2.4 0)
 			(layer "F.SilkS")
 			(hide yes)
-			(uuid "5a5f9f15-4b3d-4adf-82f8-f60e47743613")
+			(uuid "d2111326-153b-4883-b7e5-9109603e40da")
 			(effects
 				(font
 					(size 1 1)
@@ -306,7 +282,7 @@
 		(property "Value" "MAIN_BOARD_PADS"
 			(at 0 2.4 0)
 			(layer "F.Fab")
-			(uuid "a1f34e21-ac4d-4d10-bbd1-f14f7105a530")
+			(uuid "8ebb8f4e-8849-499b-aae5-23d40586a307")
 			(effects
 				(font
 					(size 1 1)
@@ -318,7 +294,7 @@
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "ae08b1e3-8e85-4b70-bddf-b1e80b62fe12")
+			(uuid "1432d376-9aac-49c8-8391-478c4eab33e8")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -330,7 +306,7 @@
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "b12aeaa6-d61d-441e-8ff1-b043f7e22914")
+			(uuid "13c6256e-fd89-4815-a241-4e6bbc13459f")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -347,7 +323,7 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "O2_WE_CELL")
-			(uuid "eb8b3748-ebc4-4609-b4f7-385801403661")
+			(uuid "31907bd4-bae0-4b50-a07c-461257270355")
 		)
 		(pad "2" thru_hole rect
 			(at 7.25 0)
@@ -356,7 +332,7 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "O2_RE")
-			(uuid "73d72aad-463f-4d91-835f-1edc89f1fa2d")
+			(uuid "e7dd57a4-199f-4c54-918a-10e1d6d77fd6")
 		)
 		(pad "3" thru_hole rect
 			(at 7.25 -1.2)
@@ -365,7 +341,7 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "O2_CE")
-			(uuid "91e2748a-f902-422a-8615-d6b2314bd373")
+			(uuid "bc5bd795-5d4c-4b25-8675-672cf236e34d")
 		)
 		(pad "4" thru_hole rect
 			(at -7.25 0)
@@ -374,281 +350,263 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "GND")
-			(uuid "5aadc49b-5f48-4ebf-b9c8-a941c3d120c3")
+			(uuid "4634a6c1-1f58-4d47-974c-4684026ed309")
 		)
 		(embedded_fonts no)
 	)
-	(footprint "o2-co2:MillMax_0627_0_15_15_21_27_10_0"
+	(gr_line
+		(start 92 98.1)
+		(end 95.8 98.1)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "628d56b5-9349-4ae5-a1c2-74e99aceadc0")
+	)
+	(gr_line
+		(start 92 101.9)
+		(end 92 98.1)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "6f38dcea-acee-4fd7-854d-4f26bd1a1d5c")
+	)
+	(gr_line
+		(start 95.8 97.65)
+		(end 104.2 97.65)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "a0cff030-c5f0-4594-a712-7e614cd9eb1b")
+	)
+	(gr_line
+		(start 95.8 98.1)
+		(end 95.8 97.65)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "6a764929-e51d-4e03-b8e8-da0d940436e5")
+	)
+	(gr_line
+		(start 95.8 101.9)
+		(end 92 101.9)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "9e4b130a-d3c5-4fb8-b326-8f1283c68fa1")
+	)
+	(gr_line
+		(start 95.8 103.65)
+		(end 95.8 101.9)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "a627f2f9-52bc-49e2-ae19-8f22cd271c0a")
+	)
+	(gr_line
+		(start 104.2 97.65)
+		(end 104.2 98.1)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "7b1d203c-4286-4193-a28d-87782b49f8ca")
+	)
+	(gr_line
+		(start 104.2 98.1)
+		(end 108 98.1)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "578e8b5d-5da0-40c4-82f6-5e6b73fbe1c5")
+	)
+	(gr_line
+		(start 104.2 101.9)
+		(end 104.2 103.65)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "6869697f-722a-457d-8592-01bdbb4bc094")
+	)
+	(gr_line
+		(start 104.2 103.65)
+		(end 95.8 103.65)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "a677df49-277e-4aeb-8b91-7d891b482c25")
+	)
+	(gr_line
+		(start 108 98.1)
+		(end 108 101.9)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "c04b8b07-1d4b-4f88-9934-012542397cc4")
+	)
+	(gr_line
+		(start 108 101.9)
+		(end 104.2 101.9)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "2be4db9e-3f52-402f-b41a-cb5061ff597f")
+	)
+	(gr_text "O2"
+		(at 94.7 100 0)
+		(layer "F.SilkS")
+		(uuid "360b87fa-1e00-4d10-9f5a-1a8614d37329")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "CSR"
+		(at 105.1 100 0)
+		(layer "F.SilkS")
+		(uuid "693b5853-8286-41dc-a882-0e0baa27afa7")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(segment
+		(start 99.35 99.6)
+		(end 99.35 100.1)
+		(width 0.15)
 		(layer "F.Cu")
-		(uuid "b460fc98-918d-4564-a998-8e68ed34471e")
-		(at 102.54 100)
-		(descr "Mill-Max 0627-0-15-15-21-27-10-0 zero-profile open-bottom press-fit receptacle, 0.015-0.022 in pins, 1.30 mm PTH")
-		(tags "Mill-Max 0627 receptacle zero-profile")
-		(property "Reference" "J4"
-			(at 0 -1.6 0)
-			(layer "F.SilkS")
-			(hide yes)
-			(uuid "0db71767-3ae8-4da9-86fb-f5bd2e681e21")
-			(effects
-				(font
-					(size 1 1)
-					(thickness 0.15)
-				)
-			)
-		)
-		(property "Value" "0627-0-15-15-21-27-10-0"
-			(at 0 1.6 0)
-			(layer "F.Fab")
-			(uuid "8ba9f4b3-d401-4951-b159-53195e980953")
-			(effects
-				(font
-					(size 1 1)
-					(thickness 0.15)
-				)
-			)
-		)
-		(property "Datasheet" "https://www.mill-max.com/products/receptacle/0627"
-			(at 0 0 0)
-			(layer "F.Fab")
-			(hide yes)
-			(uuid "d4ef8dd6-6159-4c9a-a82f-0b52e2a2d9d4")
-			(effects
-				(font
-					(size 1.27 1.27)
-					(thickness 0.15)
-				)
-			)
-		)
-		(property "Description" "Zero-profile open-bottom press-fit pin receptacle for 0.38-0.56 mm pins"
-			(at 0 0 0)
-			(layer "F.Fab")
-			(hide yes)
-			(uuid "50e7b61d-d097-4352-bedb-149e4628fc05")
-			(effects
-				(font
-					(size 1.27 1.27)
-					(thickness 0.15)
-				)
-			)
-		)
-		(attr through_hole)
-		(duplicate_pad_numbers_are_jumpers no)
-		(fp_circle
-			(center 0 0)
-			(end 1.05 0)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(fill no)
-			(layer "F.CrtYd")
-			(uuid "2c3dd7d3-6505-4ea4-90c4-1c4e6499246a")
-		)
-		(fp_circle
-			(center 0 0)
-			(end 0.7 0)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(fill no)
-			(layer "F.Fab")
-			(uuid "63142cfd-b848-4d28-a44d-0f8d2de20ed3")
-		)
-		(pad "1" thru_hole circle
-			(at 0 0)
-			(size 1.9 1.9)
-			(drill 1.3)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "O2_RE")
-			(uuid "2b179303-135a-4133-b5a5-cd1972e9a606")
-		)
-		(embedded_fonts no)
-		(model "${KIPRJMOD}/../o2-co2.3dshapes/MillMax_0627.wrl"
-			(offset
-				(xyz 0 0 0)
-			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
-			)
-		)
-	)
-	(gr_arc
-		(start 92 98.35)
-		(mid 92.073223 98.173223)
-		(end 92.25 98.1)
-		(stroke
-			(width 0.1)
-			(type default)
-		)
-		(layer "Edge.Cuts")
-		(uuid "1ecb294f-a116-407e-8c09-ebe578a215ea")
-	)
-	(gr_line
-		(start 92 101.65)
-		(end 92 98.35)
-		(stroke
-			(width 0.1)
-			(type default)
-		)
-		(layer "Edge.Cuts")
-		(uuid "a1140afe-64b7-4f45-98af-abd359c725df")
-	)
-	(gr_line
-		(start 92.25 98.1)
-		(end 107.75 98.1)
-		(stroke
-			(width 0.1)
-			(type default)
-		)
-		(layer "Edge.Cuts")
-		(uuid "4c58dd05-1077-4202-b8de-f9030b5bdd6e")
-	)
-	(gr_arc
-		(start 92.25 101.9)
-		(mid 92.073223 101.826776)
-		(end 92 101.65)
-		(stroke
-			(width 0.1)
-			(type default)
-		)
-		(layer "Edge.Cuts")
-		(uuid "bfab246d-9c3e-450b-813c-6e38967cb1be")
-	)
-	(gr_arc
-		(start 107.75 98.1)
-		(mid 107.926776 98.173223)
-		(end 108 98.35)
-		(stroke
-			(width 0.1)
-			(type default)
-		)
-		(layer "Edge.Cuts")
-		(uuid "db9ad779-eb62-4565-a55a-f304ba400816")
-	)
-	(gr_line
-		(start 107.75 101.9)
-		(end 92.25 101.9)
-		(stroke
-			(width 0.1)
-			(type default)
-		)
-		(layer "Edge.Cuts")
-		(uuid "f7fe2083-bca7-4064-870c-6637495c6aac")
-	)
-	(gr_line
-		(start 108 98.35)
-		(end 108 101.65)
-		(stroke
-			(width 0.1)
-			(type default)
-		)
-		(layer "Edge.Cuts")
-		(uuid "011e2e4e-6b55-40bf-bb10-a7ecafe01208")
-	)
-	(gr_arc
-		(start 108 101.65)
-		(mid 107.926776 101.826776)
-		(end 107.75 101.9)
-		(stroke
-			(width 0.1)
-			(type default)
-		)
-		(layer "Edge.Cuts")
-		(uuid "1ce22a95-afa9-4786-af2d-6f22e5dc089e")
-	)
-	(gr_text "C"
-		(at 95.6 100 0)
-		(layer "F.SilkS")
-		(uuid "760483a7-39fd-4fdd-a988-7c3f4b32abb8")
-		(effects
-			(font
-				(size 1 1)
-				(thickness 0.15)
-			)
-		)
-	)
-	(gr_text "R"
-		(at 104.3 99 0)
-		(layer "F.SilkS")
-		(uuid "e5893758-4992-4711-b019-0515d392fd71")
-		(effects
-			(font
-				(size 1 1)
-				(thickness 0.15)
-			)
-		)
-	)
-	(gr_text "S"
-		(at 104.3 101 0)
-		(layer "F.SilkS")
-		(uuid "48bc75f2-31c7-47fb-aa28-0f571da07eb8")
-		(effects
-			(font
-				(size 1 1)
-				(thickness 0.15)
-			)
-		)
-	)
-	(segment
-		(start 100 100)
-		(end 100 101.45)
-		(width 0.25)
-		(layer "B.Cu")
 		(net "O2_WE_CELL")
-		(uuid "029dc0e1-bc0c-4c67-b0ca-2af0396e0848")
+		(uuid "63bd6d0e-1392-4bbc-aaf3-6d2e5aad20dd")
 	)
 	(segment
-		(start 100 101.45)
-		(end 106.95 101.45)
-		(width 0.25)
-		(layer "B.Cu")
+		(start 99.35 100.1)
+		(end 98.73 100.55)
+		(width 0.15)
+		(layer "F.Cu")
 		(net "O2_WE_CELL")
-		(uuid "457bd78c-c136-4d51-877d-cee39ade8af2")
+		(uuid "6abb9876-5570-4e26-8423-5661ccba44c5")
 	)
 	(segment
-		(start 106.95 101.45)
+		(start 99.75 99.2)
+		(end 99.35 99.6)
+		(width 0.15)
+		(layer "F.Cu")
+		(net "O2_WE_CELL")
+		(uuid "7d51f9d4-6244-42a5-a872-3ba28c7ce146")
+	)
+	(segment
+		(start 100 98.66)
+		(end 99.75 99.2)
+		(width 0.15)
+		(layer "F.Cu")
+		(net "O2_WE_CELL")
+		(uuid "ea1fee8c-0fb9-4354-901b-c441a6e69a6b")
+	)
+	(via
+		(at 98.73 100.55)
+		(size 0.55)
+		(drill 0.3)
+		(layers "F.Cu" "B.Cu")
+		(net "O2_WE_CELL")
+		(uuid "0184f9c7-9823-426d-a202-5f9998d894b9")
+	)
+	(segment
+		(start 99.38 101.2)
 		(end 107.25 101.2)
 		(width 0.25)
 		(layer "B.Cu")
 		(net "O2_WE_CELL")
-		(uuid "78bceedc-ac5c-4af5-bafe-c1ba6f4d8fec")
+		(uuid "6bb31a08-c0ed-4160-bbd2-b3bb44536886")
 	)
 	(segment
-		(start 102.54 100)
+		(start 98.73 100.55)
+		(end 99.38 101.2)
+		(width 0.25)
+		(layer "B.Cu")
+		(net "O2_WE_CELL")
+		(uuid "e0f0690d-efdb-4e27-a9cc-2ef8c8a47c4e")
+	)
+	(segment
+		(start 102.54 98.66)
+		(end 104.8 98.66)
+		(width 0.25)
+		(layer "F.Cu")
+		(net "O2_RE")
+		(uuid "189359cc-f703-4650-935d-1c183bf42c3e")
+	)
+	(segment
+		(start 104.8 98.66)
+		(end 106.14 100)
+		(width 0.25)
+		(layer "F.Cu")
+		(net "O2_RE")
+		(uuid "7935b886-7943-46f6-b54c-15fe9701bcca")
+	)
+	(segment
+		(start 106.14 100)
 		(end 107.25 100)
 		(width 0.25)
 		(layer "F.Cu")
 		(net "O2_RE")
-		(uuid "c078f9c6-a6b3-4c76-8696-c007280ec7ee")
+		(uuid "8b56b759-1c47-4f8b-b9cc-5ff057d3f91f")
 	)
 	(segment
-		(start 97.46 98.55)
-		(end 106.95 98.55)
+		(start 97.46 98.66)
+		(end 96.4 98.66)
 		(width 0.25)
 		(layer "F.Cu")
 		(net "O2_CE")
-		(uuid "023dcf9e-2bd6-4126-984b-77ebffb46995")
+		(uuid "24ed5cbd-13b1-49a3-a591-b321b2de777f")
+	)
+	(via
+		(at 96.4 98.66)
+		(size 0.55)
+		(drill 0.3)
+		(layers "F.Cu" "B.Cu")
+		(net "O2_CE")
+		(uuid "8528094f-e81c-4ec7-81d9-4199a52c4364")
 	)
 	(segment
-		(start 106.95 98.55)
+		(start 96.54 98.8)
 		(end 107.25 98.8)
 		(width 0.25)
-		(layer "F.Cu")
+		(layer "B.Cu")
 		(net "O2_CE")
-		(uuid "141d5158-5da6-4ba4-aef0-cc53e3cd85d1")
+		(uuid "029285b8-5728-4fbe-8b20-37bd8f4ca1ca")
 	)
 	(segment
-		(start 97.46 100)
-		(end 97.46 98.55)
+		(start 96.4 98.66)
+		(end 96.54 98.8)
 		(width 0.25)
-		(layer "F.Cu")
+		(layer "B.Cu")
 		(net "O2_CE")
-		(uuid "4527f0e0-5208-4a2a-b44e-ee9533cbc7fe")
+		(uuid "7729427e-4103-4524-ac03-95a7577e04e5")
 	)
 	(embedded_fonts no)
 )

@@ -32,14 +32,12 @@ cable.
 - [Expansion card clearance study](clearance.scad): a section through the
   case and the bare O₂ sensor that shows the height conflict.
 
-The board is a one-side placement and is not routed yet: it holds no track
-and no zone, so DRC reports 153 unconnected items and `make check` names it an
-unrouted placement. The parts have moved, so the old routing cannot be reused.
-Route it in the GUI, add the GND fills, then `make check` turns strict again
-and the unconnected count must reach zero. The CO₂ I²C pair runs from
-GPIO16/GPIO17 (U1 pins 27 and 28) to the sensor test pads. GPIO4/GPIO5 on the
-left column stay unused: the 0.4 mm QFN escape channel in that corner takes
-one track only.
+The board is a fully routed 4-layer one-side placement (solid `In1.Cu` GND
+plane, `F.Cu`/`B.Cu` GND pours, `In2.Cu` signal/power layer, SHT40 & STCC4
+copper keepouts) passing strict `make check` with **0 ERC errors, 0 DRC errors
+or warnings, 0 unconnected items, and 0 schematic parity errors**. The CO₂ I²C
+pair runs from GPIO16/GPIO17 (U1 pins 27 and 28) to the sensor test pads.
+GPIO4/GPIO5 on the left column stay unused.
 
 Checks and fabrication outputs:
 
@@ -49,28 +47,29 @@ make check   # ERC, DRC with schematic parity, BOM, 3D models, one-side check
 make fab     # gerbers, drill, schematic PDF, BOM, placement, zip -> build/fab/
 ```
 
-`build/fab/` is not committed. Run `make fab` to regenerate it. The `fab`
-target stops on a failed routing check; `ALLOW_UNROUTED=1` skips that gate for
-review files only.
+`build/fab/` is not committed. Run `make fab` to regenerate it.
 
-All 26 assembly BOM rows carry an LCSC part number. U3 (STCC4-D-R3), U4
-(SHT40-AD1B-R3), and U5 (OPA2391DGKR) come from the JLCPCB Extended library,
-so they add a one-time setup fee. Check the stock before you order: on
-23 December 2026 the OPA2391DGKR listing showed 122 pieces.
+All 21 assembly BOM rows carry an LCSC part number (58 placed parts, all on
+`F.Cu`). Seventeen rows reuse parts already on hand from LCSC order
+`SO2612206381` (including `P1` YWF `PTCMW-H16B-023` `C54829850`, `U2` Diodes
+`AP2127K-3.3TRG1` `C156285`, `D1` `TPD2EUSB30DRTR-TP` `C2844720`, and `C7`
+0603 10 µF `C96446`). Only four active parts need to be ordered for the card
+PCB: `U3` (`STCC4-D-R3` `C49191471`), `U4` (`SHT40-AD1B-R3`/`-R2`
+`C2848306`/`C2909890`), `U5` (`TLV2333IDGKR` `C527573`), and `L1`
+(`AOTA-B201610S3R3-101-T` `C42411119`). Do **not** substitute `muRata
+LQM2MPN3R3NG0L` (`C98035`) for `L1` (multilayer ferrite fails RP2350 SMPS
+`Isat ≥ 1.5 A` / ±20% spec). Both `STCC4` and `SHT40` require **no-clean
+solder paste only — never board-wash or ultrasonically clean**. See
+[card-plan.md](card-plan.md#production-bom-and-sourcing) for the full table
+and off-board O₂ pod parts.
 
-U3 is a pre-order part: on 23 December 2026 the JLCPCB page gave no stock
-count, and LCSC does not list it. Order it early, or buy it from Mouser or
-DigiKey and hand-place it (8-pin 4 × 3 mm, needs reflow). The SCD40 and
-SCD41 are in stock and are more accurate, but they are 6.5 mm tall and do not
-fit the card. The O₂ cell is not a JLCPCB part at all. The full comparison is
-in [card-plan.md](card-plan.md#sensor-choice-and-stock-checked-23-december-2026).
-
-The placement file lists 57 parts, all on the top side. The test pads and the
-mounting holes are not in it. The bench test pads are TP1
-+3V3, TP2 GND, TP3 VBUS, TP4 SENSOR_VCC, TP5 nRST, TP6 BOOT_PAD, TP7 SWCLK,
-TP8 SWDIO, TP9 CO2_SDA, and TP10 CO2_SCL. The reference designators must not
-end in a letter: kicad-cli then treats the part as unannotated and refuses
-the BOM export.
+The placement file lists 58 parts, all on the top side. `J1`, `JP1` (cuttable
+`+3V3` → `SENSOR_VCC` net-tie), the ten bottom test pads (`TP1–TP10`), and the
+mounting holes (`H1`, `H2`) are excluded from the BOM and placement files. The
+bench test pads are TP1 +3V3, TP2 GND, TP3 VBUS, TP4 SENSOR_VCC, TP5 nRST,
+TP6 BOOT_PAD, TP7 SWCLK, TP8 SWDIO, TP9 CO2_SDA, and TP10 CO2_SCL. The
+reference designators must not end in a letter: `kicad-cli` then treats the
+part as unannotated and refuses the BOM export.
 
 ## Measurement limits
 
@@ -132,17 +131,19 @@ $KI_PY fwair-o2-co2/pcb/build_schematic.py
 `build_board.py` reads the routed fwair card board and writes the card as an
 unrouted **two-sided** placement. Do not run it on the current board: it would
 put the parts back on both faces and drop the one-side layout. Use it only if
-you go back to two-sided assembly. The 3D bodies for the STCC4, SHT40,
-RP2350A, L1, and the USB-C plug P1 are in `pcb/o2-co2.3dshapes/`; the KiCad
-libraries have no model for those parts. `build_schematic.py` reads the card
-board and writes the schematic. Route by hand in the GUI, then run `make
-check`; DRC checks the slot cutouts, hole clearance, the sensor copper
-keepouts, and that every part is on F.Cu.
+you go back to two-sided assembly. The 3D bodies for the STCC4, SHT40, RP2350A, L1, USB-C plug P1
+(`PTCMW_H16B_023.wrl`), and SOT-723 ESD diode D1 (`SOT_723.wrl`) are in
+`pcb/o2-co2.3dshapes/`; the KiCad libraries have no model for those parts.
+`build_schematic.py` reads the card board and writes the schematic.
+`route_board.py` routes the 4-layer one-side board and fills the `GND` pours;
+then `make check` verifies ERC, DRC (slot cutouts, hole clearance, sensor
+copper keepouts, schematic parity), BOM, 3D models, and that every assembled
+part is on `F.Cu`.
 
 Every placed part has a 3D body, so the KiCad 3D viewer shows the whole card.
-The five local WRL bodies serve U3, U4, U1, L1, and P1; the other parts use
-the stock KiCad models by their `.step` names, as KiCad 10 ships them. J1, the
-test pads, and the mounting holes are bare copper or holes, so they have no
+The six local WRL bodies serve U3, U4, U1, L1, P1, and D1; the other parts use
+the stock KiCad models by their `.step` names, as KiCad 10 ships them. J1, JP1,
+the test pads, and the mounting holes are bare copper or holes, so they have no
 body. `make models` checks that every model file exists. It warns when the
 local stock library is compressed to `.stpZ` (Nix, Gentoo with the `stpz`
 flag): there the names miss and the stock parts do not show in the 3D viewer,
@@ -168,10 +169,10 @@ openscad -D 'show_shell=false' fwair-o2-co2/mechanical/card-fit.scad
 ```
 
 The STL files are nominal fit models; they are not a finished enclosure.
-The base is the stock Framework reference base, except that the model cuts a
-rectangular 8.3 × 2.5 mm opening through the plug end wall: the stock
-round-ended slot cuts 1 mm into the corners of the 8.25 × 2.40 mm shell. The
-pod in the model is a size envelope only.
+The base is the stock Framework reference base with a rectangular 8.3 × 2.5 mm
+opening through the plug end wall, and the lid includes a 0.40 mm internal
+relief pocket above the `PTCMW-H16B-023` rear housing (3.65 ± 0.15 mm tall).
+The pod in the model is a size envelope only.
 
 Open [clearance.scad](clearance.scad) in OpenSCAD for a section through the
 case and the bare O₂ sensor. It illustrates the height conflict using the

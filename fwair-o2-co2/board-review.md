@@ -5,10 +5,15 @@ Reviewed on 23 December 2026. Files: `pcb/o2-co2-card.kicad_pcb`,
 `pcb/o2-co2.pretty/`, and the datasheets listed in
 [card-plan.md](card-plan.md#sources).
 
-Note: the review covers the two-sided routed board (commit `26c0954`). The
-board is now a one-side placement with no routing, so the DRC, routing and GND
-pour findings below describe the earlier layout. The schematic findings still
-hold. Re-run `make check` and this review after the routing is drawn.
+Note: the detailed checklist below is the historical review of the earlier
+two-sided routed board (commit `26c0954`). As of 24 December 2026, the board
+has been updated to the locked `SO2612206381` BOM (`P1` YWF `PTCMW-H16B-023`,
+`U2` Diodes `AP2127K-3.3`, `D1` `TPD2EUSB30DRTR-TP`, `C7` 0603, `U5` TI
+`TLV2333`, `ADC_AVDD` RC filter, `R16` moved to WE, `−535 mV` bias) and fully
+routed on 4 layers (`F.Cu`/`In1.Cu` solid GND plane/`In2.Cu`/`B.Cu`). Strict
+`make check` passes with **0 ERC errors, 0 DRC errors or warnings,
+0 unconnected items, and 0 schematic parity errors**, with all 58 placed
+components on `F.Cu`. See [card-plan.md](card-plan.md) for current specs.
 
 ## Checks that pass
 

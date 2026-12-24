@@ -46,31 +46,36 @@ slot_y0 = 12.0;
 slot_h = 1.0;
 slot_spans = [[3.2, 10.8], [19.2, 26.8]];
 
-// Reused fwair card Rev A MCU block and the new O2 analog front-end (top side).
+// Reused RP2354A MCU block (locked BOM from order SO2612206381) and O2 analog front-end (top side).
 // Each entry is [label, center XY, size XYZ].
 top_parts = [
     ["U1 RP2354A", [23.6, 23.32], [7.0, 7.0, 0.9]],
-    ["Y1 crystal", [16.8, 21.0], [3.2, 2.5, 0.8]],
-    ["U2 LDO", [6.2, 25.6], [2.9, 2.8, 1.2]],
-    ["D1 ESD", [11.9, 24.1], [2.9, 2.8, 1.2]],
-    ["D2 LED", [4.8, 22.7], [1.6, 0.8, 0.8]],
-    ["U5 O2 AFE", [20.2, 9.7], [3.0, 3.0, 1.1]],
+    ["L1 3.3uH", [24.45, 28.55], [2.0, 1.6, 1.0]],
+    ["Y1 crystal", [11.6, 18.2], [3.2, 2.5, 0.8]],
+    ["U2 AP2127K-3.3", [6.2, 25.6], [2.9, 2.8, 1.3]],
+    ["D1 TPD2EUSB30", [15.0, 20.65], [1.2, 0.8, 0.5]],
+    ["C7 0603 10uF", [6.0, 28.45], [1.6, 0.8, 0.9]],
+    ["U5 TLV2333", [20.2, 9.7], [3.0, 3.0, 1.1]],
 ];
 
-// USB-C plug at the insertion end (case frame). The Molex 1054440001 drawing
-// gives an 8.25 x 2.40 mm shell, 6.84 mm long, and 9.18 mm from the mating
-// face to the rear. The footprint (KiCad 140.0, 129.0) puts the PCB edge at
-// case Y = 30.0, so the shell runs from Y = 28.38 to 35.22 and stands 3.2 mm
-// past the 32 mm card body. The shell is centred on the board mid-plane, so it
-// spans Z = 2.25 to 4.65. The stock base has a round-ended plug slot 8.49 mm
-// wide and 2.63 mm tall, centred at Z = 3.515: at the top of this shell it
-// leaves only 7.19 mm of width, so it cuts 1 mm into the shell corners. The
-// base view cuts a rectangular 8.3 x 2.5 mm opening through that end wall.
-plug_ctr = [15.0, 31.8];
-plug_size = [8.25, 6.84, 2.40];
+// USB-C plug at the insertion end (case frame): YWF PTCMW-H16B-023 (LCSC C54829850,
+// Drawing P-TCM-007 Rev A0), straddle-mount for 0.80 mm PCB.
+// Mating shell: 8.25 x 2.40 mm, 8.19 mm long (case Y = 27.03..35.22, matching the
+// exact Framework mating face datum at Y = 35.22).
+// Rear housing: 8.55 x 3.65 (+/-0.15) mm, 3.39 mm long (case Y = 23.64..27.03,
+// Z = 1.625..5.275 nom / 1.55..5.35 max). The PCB has a centered 8.90 mm notch
+// down to Y = 23.64 with a 6.45 x 1.00 mm tongue, and the lid carries a 0.40 mm
+// internal relief pocket over the rear housing for guaranteed clearance.
+plug_ctr = [15.0, 31.125];
+plug_size = [8.25, 8.19, 2.40];
 plug_z0 = 2.25;
+plug_rear_ctr = [15.0, 25.335];
+plug_rear_size = [8.55, 3.39, 3.65];
+plug_rear_z0 = 3.45 - 3.65 / 2;
 plug_open = [8.3, 2.5];
 plug_wall_depth = 1.7; // from the outer face to just inside the end wall
+plug_notch = [8.90, 6.36]; // centered notch in PCB top edge (case Y = 23.64..30.0)
+plug_tongue = [6.45, 1.00]; // protruding tongue inside notch (case Y = 23.64..24.64)
 
 // J1: four solder pads for the O2 pod cable at the exposed end.
 o2_pads_x = [6.0, 8.0, 10.0, 12.0];
@@ -118,26 +123,37 @@ module card_lid() {
                 lid_z - 0.1
             ])
                 cylinder(d = vent_d, h = side_wall + 0.2, $fn = 24);
+        // 0.40 mm internal relief pocket over PTCMW-H16B-023 rear housing (max Z = 5.35 mm)
+        translate([plug_rear_ctr[0] - 4.5, plug_rear_ctr[1] - 2.0, lid_z - 0.1])
+            cube([9.0, 4.0, 0.5]);
     }
 }
 
 module card_pcb() {
     color([0.06, 0.31, 0.23])
-        difference() {
-            translate([pcb_x0, pcb_y0, pcb_h]) cube(pcb);
-            for (h = hole_pos)
-                translate([h[0], h[1], pcb_h - 0.1])
-                    cylinder(d = hole_d, h = pcb[2] + 0.2, $fn = 32);
-            // Round ends: the fab routes the slot with a cutter, so the
-            // corners come back round. A 0.5 mm radius keeps the 1.0 mm width.
-            for (s = slot_spans)
-                translate([s[0] + slot_h / 2, slot_y0 + slot_h / 2,
-                           pcb_h - 0.1])
-                    hull() {
-                        cylinder(d = slot_h, h = pcb[2] + 0.2, $fn = 24);
-                        translate([s[1] - s[0] - slot_h, 0, 0])
+        union() {
+            difference() {
+                translate([pcb_x0, pcb_y0, pcb_h]) cube(pcb);
+                // PTCMW-H16B-023 board-edge recess notch
+                translate([plug_ctr[0] - plug_notch[0] / 2, pcb[1] - plug_notch[1], pcb_h - 0.1])
+                    cube([plug_notch[0], plug_notch[1] + 0.2, pcb[2] + 0.2]);
+                for (h = hole_pos)
+                    translate([h[0], h[1], pcb_h - 0.1])
+                        cylinder(d = hole_d, h = pcb[2] + 0.2, $fn = 32);
+                // Round ends: the fab routes the slot with a cutter, so the
+                // corners come back round. A 0.5 mm radius keeps the 1.0 mm width.
+                for (s = slot_spans)
+                    translate([s[0] + slot_h / 2, slot_y0 + slot_h / 2,
+                               pcb_h - 0.1])
+                        hull() {
                             cylinder(d = slot_h, h = pcb[2] + 0.2, $fn = 24);
-                    }
+                            translate([s[1] - s[0] - slot_h, 0, 0])
+                                cylinder(d = slot_h, h = pcb[2] + 0.2, $fn = 24);
+                        }
+            }
+            // 6.45 x 1.00 mm straddle tongue inside notch (Drawing P-TCM-007)
+            translate([plug_ctr[0] - plug_tongue[0] / 2, pcb[1] - plug_notch[1], pcb_h])
+                cube([plug_tongue[0], plug_tongue[1], pcb[2]]);
         }
 
     // J1 O2 cable pads.
@@ -162,10 +178,13 @@ module card_components() {
             translate([p[1][0] - p[2][0] / 2, p[1][1] - p[2][1] / 2, pcb_top])
                 cube(p[2]);
 
-    // USB-C plug.
+    // USB-C plug (PTCMW-H16B-023 mating shell + rear plastic housing).
     color([0.73, 0.75, 0.78])
         translate([plug_ctr[0] - plug_size[0] / 2, plug_ctr[1] - plug_size[1] / 2, plug_z0])
             cube(plug_size);
+    color([0.10, 0.10, 0.12])
+        translate([plug_rear_ctr[0] - plug_rear_size[0] / 2, plug_rear_ctr[1] - plug_rear_size[1] / 2, plug_rear_z0])
+            cube(plug_rear_size);
 }
 
 module wire_path(points, r = 0.35) {

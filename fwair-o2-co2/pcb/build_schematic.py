@@ -38,45 +38,41 @@ LIB_OUT = Path(__file__).with_name("o2-co2-card.kicad_sym")
 ROOT_UUID = "1c7b5e42-9f60-4d3a-8e17-5a2c4d9b6f01"
 
 LCSC = {
-    "U1": "C41378174",
-    "U2": "C23380830",
-    "U3": "C49191471",  # STCC4-D-R3, Sensirion (Extended)
-    "U4": "C2848306",  # SHT40-AD1B-R3, Sensirion (Extended)
-    "U5": "C44383322",  # OPA2391DGKR, TI (Extended)
-    "L1": "C42411119",
-    "Y1": "C20625731",
-    "P1": "C134082",
-    "D1": "C85364",
-    "D2": "C2286",
+    "U1": "C41378174",  # RP2354A, Raspberry Pi (owned)
+    "U2": "C156285",    # AP2127K-3.3TRG1, Diodes Inc. (owned)
+    "U3": "C49191471",  # STCC4-D-R3, Sensirion (Taobao / distributor)
+    "U4": "C2848306",   # SHT40-AD1B-R3, Sensirion (alt C2909890 -R2, Taobao / distributor)
+    "U5": "C527573",    # TLV2333IDGKR, TI (JLC/LCSC in stock, Taobao)
+    "L1": "C42411119",  # AOTA-B201610S3R3-101-T, Abracon (JLC/LCSC in stock)
+    "Y1": "C20625731",  # ABM8-272-T3, Abracon (owned)
+    "P1": "C54829850",  # PTCMW-H16B-023, YWF (owned, 0.8 mm straddle plug)
+    "D1": "C2844720",   # TPD2EUSB30DRTR-TP, Tech Public (owned, SOT-723)
 }
 for _ref in (
     "C8", "C9", "C10", "C11", "C12", "C13", "C14", "C15", "C16", "C17", "C18", "C19",
-    "C22", "C23", "C24", "C26", "C27", "C29",
+    "C22", "C23", "C24", "C26", "C27", "C28", "C29", "C31",
 ):
-    LCSC[_ref] = "C60474"
-LCSC["C28"] = "C15195"  # 10 nF 50 V X7R 0402, Samsung (Basic)
+    LCSC[_ref] = "C60474"    # 100 nF 16 V X7R 0402, Yageo (owned; alt C307331 Samsung)
 for _ref in ("C5", "C6", "C25"):
-    LCSC[_ref] = "C325464"
-for _ref in ("C1", "C2", "C3", "C4"):
-    LCSC[_ref] = "C6119770"
-LCSC["C7"] = "C380331"
+    LCSC[_ref] = "C52923"    # 1 uF 25 V X5R 0402, Samsung (owned, Basic)
+for _ref in ("C1", "C2", "C3", "C4", "C30"):
+    LCSC[_ref] = "C368809"   # 4.7 uF 10 V X5R 0402, Samsung (owned)
+LCSC["C7"] = "C96446"        # 10 uF 25 V X5R 0603, Samsung (owned, <=1.0 mm)
 for _ref in ("C20", "C21"):
-    LCSC[_ref] = "C1548"
+    LCSC[_ref] = "C86285"    # 15 pF 50 V C0G 0402, Samsung (owned)
 for _ref in ("R2", "R3"):
-    LCSC[_ref] = "C25100"
-LCSC["R4"] = "C25105"
-for _ref in ("R1", "R6"):
-    LCSC[_ref] = "C25905"
-for _ref in ("R5", "R7", "R8", "R17"):
-    LCSC[_ref] = "C11702"
-LCSC["R9"] = "C17168"
+    LCSC[_ref] = "C2483156"  # 27 Ohm 1 % 0402, Stackpole (owned)
+for _ref in ("R4", "R19"):
+    LCSC[_ref] = "C138002"   # 33 Ohm 1 % 0402, Yageo (owned)
+for _ref in ("R1", "R6", "R14"):
+    LCSC[_ref] = "C25905"    # 5.1 kOhm 1 % 0402, UNI-ROYAL (owned, Basic)
+for _ref in ("R7", "R8", "R17"):
+    LCSC[_ref] = "C11702"    # 1 kOhm 1 % 0402, UNI-ROYAL (owned, Basic)
 for _ref in ("R10", "R11"):
-    LCSC[_ref] = "C25879"  # 2.2 kOhm 1 % 0402 (Basic)
-for _ref in ("R12", "R13", "R14"):
-    LCSC[_ref] = "C25744"  # 10 kOhm 1 % 0402 (Basic)
-LCSC["R15"] = "C25762"  # 18 kOhm 1 % 0402
-LCSC["R16"] = "C25076"  # 100 Ohm 1 % 0402 (Basic)
-LCSC["R18"] = "C25765"  # 20 kOhm 1 % 0402 (Basic)
+    LCSC[_ref] = "C4109"     # 2.0 kOhm 1 % 0402, UNI-ROYAL (owned, Basic)
+for _ref in ("R12", "R13", "R15", "R18", "R20"):
+    LCSC[_ref] = "C25744"    # 10 kOhm 1 % 0402, UNI-ROYAL (owned, Basic)
+LCSC["R16"] = "C106232"      # 100 Ohm 1 % 0402, Yageo (owned)
 
 
 # Deterministic UUIDs: the schematic is generated from the board, so every
@@ -117,7 +113,7 @@ class SymbolInfo:
         # every part made kicad-cli report "annotation errors" on export.
         self.prefix = re.match(r"[A-Za-z]+", ref).group(0)
         self.on_board = True
-        self.in_pos_files = ref != "J1"
+        self.in_pos_files = ref not in {"J1", "JP1"}
         self.lib_id = f"o2-co2:{ref}"
         self.description = ""
         self.half_w = 7.62
@@ -198,7 +194,7 @@ def main() -> None:
             if net:
                 pin_nets[num] = net
         pins = list(pin_nets.items())
-        in_bom = not (ref.startswith("TP") or ref in {"J1", "H1", "H2"})
+        in_bom = not (ref.startswith("TP") or ref in {"J1", "JP1", "H1", "H2"})
         symbols.append(SymbolInfo(ref, value, footprint, pins, in_bom))
     # Place U1 in the left-center area and the other parts in a grid on the right.
     # All instance positions and symbol pin offsets are on the 1.27 mm grid.

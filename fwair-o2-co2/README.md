@@ -55,6 +55,7 @@ folder and are never committed.
   only — never wash or ultrasonically clean** the assembled PCB.
 
 ![EC Sense ES1-O2-25-01 bare O2 sensor](images/es1-o2-25-01.png)
+![EC Sense ES1-O2-25-01 side and pin view](images/es1-o2-25-01-pins.png)
 
 ## Measurement limits
 

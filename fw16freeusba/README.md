@@ -20,8 +20,9 @@ UB21F-B011-HLRG23-P USB-A receptacle (J3), the Molex 503480-0800 8-pin FPC
 connector (J4), the Coilcraft 0805USB-901MLC common-mode choke (L1), the ST
 USBLC6-2SC6 ESD array (D2), the Littelfuse 0805L050WR PTC fuse (F1), and the
 DNP BOARD_ID pull-down R1. The board uses 0.15 mm tracks, 0.4/0.2 mm vias,
-0.12 mm clearance, and 0.8 mm thickness. Both boards pass KiCad ERC and DRC
-with 0 errors, 0 unconnected pads, and 0 schematic parity issues.
+0.12 mm clearance, 0.2 mm copper-to-edge clearance, and 0.8 mm thickness. Both
+boards pass KiCad ERC and DRC with 0 errors, 0 unconnected pads, and 0
+schematic parity issues.
 
 J2 and J3 use trimmed shield land patterns. J2 keeps the two upper-inner
 shield slots and removes the outer-upper, outer-lower, and lower-inner slot
@@ -68,16 +69,56 @@ and `MEASUREMENTS.md` for the checks still required before fabrication.
 ```sh
 make check     # KiCad ERC + DRC on both boards, OpenSCAD STL export
 make bom       # Schematic BOMs into build/
-make fab       # Gerbers, drill files and schematic PDFs into build/fab
+make fab       # Gerbers, drill, BOM, position CSV, schematic PDFs and zips into build/fab
 make stl       # Shell, cover and PCB placeholder STL into build/stl
 make clean
 ```
 
-`make check` runs ERC with errors only and DRC with errors only plus schematic
-parity on both boards. `make fab` stops on a board with no footprints or no
-routed copper; `FORCE=1` is only for testing the export path. Do not commit
-fabrication outputs; regenerate them with `make fab`. `BOM.csv` records the
-parts, MPNs, footprints, ratings and verification notes.
+`make check` runs ERC with errors only and DRC at full severity plus schematic
+parity on both boards. `make fab` runs `make check` first, stops on a board
+with no footprints or no routed copper (`FORCE=1` is only for testing the
+export path), and writes:
+
+- `build/fab/normal_pcb-fabrication.zip` and `build/fab/flex_pcb-fabrication.zip`:
+  Gerbers, drill files and drill report, plus a drill map.
+- `build/fab/normal_pcb-schematic.pdf` and `build/fab/flex_pcb-schematic.pdf`.
+- `build/fab/assembly/`: `<board>-bom.csv` (DNP excluded) and `<board>-pos.csv`
+  (SMD parts only).
+
+Do not commit fabrication outputs; regenerate them with `make fab`. `BOM.csv`
+records the parts, MPNs, footprints, ratings and verification notes.
+
+## Fabrication order notes
+
+These notes describe the files, not a release. Do not order until the hardware
+checks below are complete.
+
+- **Normal board:** 2 layers, `0.80 mm` thick, `1 oz` copper, `26 × 30 mm`.
+  Lead-free HASL or ENIG; ENIG is safer for the fine-pitch mid-mount `J2` and
+  straddle-mount `J1` pads.
+- **Normal board clearances:** tracks `0.15 mm`, clearance `0.12 mm`, vias
+  `0.40/0.20 mm` (annular ring `0.10 mm`, which meets the manufacturer rule of
+  a via diameter at least `0.10 mm` larger than the hole). Copper stays
+  `0.20 mm` from the routed edge, except the four corner pads of `J1` at
+  `0.11 mm`, which follow the `Molex 105444` footprint tab profile
+  (`normal_pcb.kicad_dru`). Ask the fab to confirm that clearance.
+- **Normal board routed and drilled features:** the front connector cutouts,
+  the inboard rail step, the `J1` plug tab, and two `2.2 mm` mounting holes
+  are on `Edge.Cuts`. Drills: 22 × `0.20 mm` vias and 6 × `0.70 mm` plated
+  holes (two of them `0.70 × 1.90 mm` slots at `J2`). There are no non-plated
+  holes.
+- **Normal board assembly:** the BOM and position files cover the 6 SMT parts
+  on `F.Cu` (`D2`, `F1`, `J1`, `J2`, `J4`, `L1`). `R1` is DNP. `J3` is
+  through-hole. `J1` and `J2` have pads on both faces: order double-sided SMT
+  or hand-solder those two. Use `BOM.csv` for the MPNs; the schematic BOM has
+  no manufacturer part numbers.
+- **Flex board:** one `F.Cu` copper layer, `0.12 mm` thick, 32 × 38 mm
+  photo-estimated outline, no holes. Ask for a `0.30 mm` polyimide stiffener,
+  `4.50 × 3.00 mm`, at the `J6` contact fingers (`y = 0` end). The stiffener
+  note is on the `F.Fab` Gerber (`flex_pcb-F_Fab.gbr`). The flex is bare copper
+  with no parts; the position CSV lists `J6` only and is for reference.
+- **Verify the flex before ordering:** the outline, `J5`/`J6` orientation, pin
+  1, stack-up and bend path are not verified. See the blockers below.
 
 ## Remaining hardware checks
 

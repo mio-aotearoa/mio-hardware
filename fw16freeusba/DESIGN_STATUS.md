@@ -7,6 +7,27 @@ export succeeds. The design is still not a fabrication release because the
 trimmed receptacle fit, flex orientation and stack-up, and several connector
 and laptop interface questions need physical checks.
 
+## Fabrication readiness pass (2026-12-26)
+
+- **Copper-to-edge rule.** Raised `min_copper_edge_clearance` from `0.10 mm`
+  to the routed-edge limit of `0.20 mm` on both boards. On `normal_pcb`, the
+  `/GND` track at the `(11.6, 8.87)` board corner now bends via `(11.0, 8.9)`,
+  the two `/GND` vias at `(15.8, 28.0)` and `(10.2, 28.0)` moved `0.02 mm`
+  inward, and the `/VBUS_C` and `/GND` track runs at `y = 28.70` moved to
+  `y = 28.67`. All other copper is at least `0.20 mm` from the edge. The four
+  corner pads of `J1` stay `0.11 mm` from the plug tab edge because that edge
+  follows the `Molex 105444` footprint profile; `normal_pcb.kicad_dru` holds a
+  `0.10 mm` rule for `J1` only. The flex board already met `0.20 mm`.
+- **Schematic cleanup.** Removed a dangling `/GND` wire and label stub left at
+  the removed `J3` shield pin position `(45.72, 157.48)`. Full ERC now shows
+  only the `lib_symbol_issues` warnings for stock symbol libraries absent on
+  this machine (8 on `normal_pcb`, 2 on `flex_pcb`).
+- **Makefile checks.** The `erc` and `drc` violation greps used an over-escaped
+  pattern that never matched; they now match. `drc` runs at full severity.
+  `fab` now depends on `check` and `preflight`, exports a fixed layer set,
+  separated PTH/NPTH drills with maps and a report, and writes BOM, position
+  CSV, schematic PDF and a zip per board under `build/fab/`.
+
 ## Rev 1.0 changes (2026-12-22)
 
 - **Trimmed receptacle footprints.** J2 Amphenol 12402075E512A removes the
@@ -89,11 +110,13 @@ and laptop interface questions need physical checks.
 
 ## Checks and outputs
 
-Run `make check` before sharing a change. `make fab` now passes preflight
-because both boards have footprints and routed copper, and writes Gerbers,
-drill files, and schematic PDFs to `build/fab/`. These are generated outputs:
-do not commit them. Regenerate them with `make fab`. `BOM.csv` holds the
-sourced parts, MPNs, footprints, ratings, and verification notes.
+Run `make check` before sharing a change. `make fab` runs `make check` and
+preflight, then writes per-board Gerber and drill packages with a zip,
+schematic PDFs, and BOM and position CSV files under `build/fab/`. These are
+generated outputs: do not commit them. Regenerate them with `make fab`.
+`BOM.csv` holds the sourced parts, MPNs, footprints, ratings, and verification
+notes. The fabrication order notes are in
+[README.md](README.md#fabrication-order-notes).
 
 ## References
 

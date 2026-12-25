@@ -3328,16 +3328,6 @@
 	)
 	(wire
 		(pts
-			(xy 45.72 157.48000000000002) (xy 49.53 157.48000000000002)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "1d3b033e-769d-523a-bbad-98d7b5384b6d")
-	)
-	(wire
-		(pts
 			(xy 96.52 143.51) (xy 100.33 143.51)
 		)
 		(stroke
@@ -4055,16 +4045,6 @@
 			(justify left bottom)
 		)
 		(uuid "493308a6-c7f5-5d12-99ab-6a7eca368a08")
-	)
-	(label "GND"
-		(at 49.53 157.48000000000002 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "5e54a4d8-f3b6-5ceb-810f-5fb28f57d744")
 	)
 	(label "GND"
 		(at 100.33 143.51 0)

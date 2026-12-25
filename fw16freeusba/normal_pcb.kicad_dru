@@ -1,0 +1,7 @@
+(version 1)
+# The four corner J1 pads sit 0.11 mm from the tab edge by the Molex 105444
+# footprint profile. All other copper stays 0.2 mm from the routed edge.
+(rule "J1 plug tab pads follow the Molex tab profile"
+	(condition "A.Parent == 'J1'")
+	(constraint edge_clearance (min 0.10mm))
+)

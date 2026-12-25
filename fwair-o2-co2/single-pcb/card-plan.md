@@ -33,7 +33,7 @@ U-cutout completely:
 | Item | Height (mm) | Z span (mm) | Clearance / margin |
 | --- | ---: | ---: | --- |
 | Main PCB (`0.80 mm` 4-layer) | 0.80 | +3.05 → +3.85 | fixed by owned straddle plug `P1` (`C54829850`) |
-| `J1` Harwin `M50-3150542` (`C6293298`) SMD header | 2.20 | +3.85 → +6.05 | **`0.75 mm`** solid lid roof to bay roof (`Z = 6.80`) |
+| `J1` Harwin `M50-3150542` (`C6293298`) SMD header | 2.20 | +3.85 → +6.05 | **`0.75 mm`** to bay roof (`0.70 mm` solid lid roof + `0.05 mm` gap) |
 | Trimmed `ES1-O2-25-01` pins (`~2.50 mm`) | 2.50 | +3.05 → +5.55 | `0.50 mm` inside PA6T housing, `1.25 mm` to bay roof |
 | `STCC4` / `SHT40` / `RP2354A` / `U2` / `U5` | ≤ 1.30 | +3.85 → ≤ +5.15 | fits under stock `1.50 mm` lid (`Z = 5.30`) |
 | `ES1-O2-25-01` square body (`11.5 × 11.5 mm`) | 4.80 | +3.05 → −1.75 | cradled by `1.0 mm` bottom shroud (`Z = −2.75..−1.75`) |

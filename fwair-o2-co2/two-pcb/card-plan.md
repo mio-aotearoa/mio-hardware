@@ -114,10 +114,10 @@ wings anchored by `H1` / `H2` and tied structurally across the top by the
 
 The lid has a 3 × 3 vent grille centered at `case (5.00, 5.00)` (KiCad `130.0,
 152.0`): Ø1.4 mm holes at 2.0 mm pitch (X = 3, 5, 7; Y = 3, 5, 7) directly
-covering `STCC4` (Y = 2.90) and `SHT40` (Y = 6.80), plus a localized 1.35 mm
-internal relief pocket over the `6.6 × 3.0 mm` insulated LCP `1.27 mm` header
-(leaving 0.15 mm thin ceiling or flush Kapton window; the 0.60 mm bridge PCB
-stays completely under the stock 1.50 mm lid). The `ES1-O2-25-01` inlet points straight down
+covering `STCC4` (Y = 2.90) and `SHT40` (Y = 6.80), plus a localized 1.40 mm
+internal relief pocket over the `6.86 × 3.40 mm` insulated PA6T Harwin
+`M50-3150542` header (leaving 0.15 mm clearance to the bay roof / flush Kapton
+window; the 0.60 mm bridge PCB stays completely under the stock 1.50 mm lid). The `ES1-O2-25-01` inlet points straight down
 into open under-laptop air through a Ø6.40 mm aperture in the bottom shroud
 flush at `Z = −1.95 mm`.
 
@@ -159,7 +159,7 @@ USB-C plug P1 ── ESD/logic ── RP2354A U1 ── USB CDC to laptop
            │
            └── O2 AFE U5 (right wing) ── ADC0/GP26
                   │
-             J1 F.Cu bridge land ── o2-bridge PCB (1.27mm 2×5P H2.15 BE) ── recessed ES1-O2-25-01
+             J1 F.Cu bridge land ── o2-bridge PCB (Harwin M50-3150542 C6293298) ── recessed ES1-O2-25-01
 ```
 
 ### STCC4 and SHT40 (from the STCC4 datasheet Table 5 and the SparkFun schematic)
@@ -466,7 +466,8 @@ ordering, because vendors change parts and datasheets.
 | SHT40 pins, 0.4 µA average, 1.5 × 1.5 × 0.5 mm, no copper under the sensor | [Sensirion SHT4x datasheet](https://sensirion.com/media/documents/33FD6951/6A7C10A0/HT_DS_Datasheet_SHT4x_V7.3.pdf) |
 | I²C pull-ups, STCC4 + SHT40 wiring | [SparkFun STCC4/SHT40 schematic](https://cdn.sparkfun.com/assets/3/a/7/a/2/SparkFun_Qwiic_CO2_Sensor_STCC4.pdf) |
 | O₂ bias −400 to −600 mV, 100 Ω load, −40 to −55 µA in air, 0–25 % vol., 4.8 mm body + 1.0 mm Ø6 boss | [EC Sense ES1-O₂-25-01 datasheet](https://ecsense.com/wp-content/uploads/2021/01/ES1-O2-25-01-Oxygen-Gas-Sensor_Datasheet_V1.4_20250228.pdf) |
-| `1.27 mm 2×5P H = 2.15 mm` dual-entry / bottom-entry SMD female header (`D = 4.5–5.0 mm`, `Ø0.65 mm` min bottom hole, 0.40 mm pins) | [GCT BD050 drawing](https://gct.co/files/drawings/bd050.pdf) |
+| Harwin `M50-3150542` (`C6293298`) `1.27 mm 2×5P H = 2.20 mm` dual-entry SMD female header (`4.65 mm` lead span, `2× Ø0.55 mm` pegs, `0.40 mm` pins) | [Harwin M50-315 drawing](https://biakom.com/pdf/M50-315.pdf) |
+| Pegless alternate: `1.27 mm 2×5P H = 2.15 mm` dual-entry SMD female header (`D = 4.5–5.0 mm`) | [GCT BD050 drawing](https://gct.co/files/drawings/bd050.pdf) |
 | TI `TLV2333IDGKR` (`C527573`) dual zero-drift op-amp, VSSOP-8, 15 µV max offset, 1.8–5.5 V, 17 µA/ch | [TI TLV2333 datasheet](https://www.ti.com/lit/ds/symlink/tlv2333.pdf) |
 
 Two numbers come from a drawing image or a live listing, not a text table.

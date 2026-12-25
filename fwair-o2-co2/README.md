@@ -65,6 +65,8 @@ folder and are never committed.
 
 ## Shared documentation
 
+- [O₂ sensor options survey](o2-sensor-options.md): comparison of retail,
+  OEM, MEMS, and optical O₂ sensor options with manufacturer/distributor links.
 - [External references consulted](references.md): all datasheets, drawings,
   APIs, and rejected candidates checked during the design.
 - [Two-PCB design plan](two-pcb/card-plan.md) & [fit model](two-pcb/mechanical/card-fit.scad).

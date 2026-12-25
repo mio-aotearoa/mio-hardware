@@ -43,14 +43,16 @@ models:
 	@kicad-cli pcb export step -o $(BUILD)/$(BOARD)-models-stpz.step \
 		$(BUILD)/$(BOARD)-models-stpz.kicad_pcb \
 		> $(BUILD)/$(BOARD)-models-stpz.log 2>&1 || true
-	@if grep -q 'File not found' $(BUILD)/$(BOARD)-models-stpz.log; then \
-		echo "3D model files missing:"; \
-		grep 'File not found' $(BUILD)/$(BOARD)-models-stpz.log; \
-		exit 1; \
-	elif grep -q 'File not found' $(BUILD)/$(BOARD)-models.log; then \
-		echo "3D models: the stock library on this machine is .stpZ only."; \
-		echo "The local 3D viewer will not show those parts; use a KiCad"; \
-		echo "whose library holds .step files."; \
+	@if grep -q 'File not found' $(BUILD)/$(BOARD)-models.log; then \
+		if ! grep -q 'File not found' $(BUILD)/$(BOARD)-models-stpz.log; then \
+			echo "3D models: the stock library on this machine is .stpZ only."; \
+			echo "The local 3D viewer will not show those parts; use a KiCad"; \
+			echo "whose library holds .step files."; \
+		else \
+			echo "3D model files missing:"; \
+			grep 'File not found' $(BUILD)/$(BOARD)-models.log; \
+			exit 1; \
+		fi; \
 	else \
 		echo "3D models: all found"; \
 	fi

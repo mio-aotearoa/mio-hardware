@@ -28,6 +28,29 @@ make check && make fab
 Generated fabrication outputs go to git-ignored `pcb/build/fab/` and are never
 committed.
 
+## Fabrication order notes
+
+- **PCB:** 4 layers (`F.Cu` / `In1.Cu` / `In2.Cu` / `B.Cu`), `0.80 mm` thick,
+  `1 oz` copper, `26 × 30 mm` outline. No controlled-impedance stackup is
+  requested (USB is full-speed with 27 Ω series resistors).
+- **Finish:** lead-free HASL or ENIG.
+- **Routed features (Edge.Cuts):** the USB-C edge notch and the two `1.0 mm`
+  wide, round-ended thermal slots. Order the board outline milled.
+- **Drills:** 173 plated (`164 × 0.20 mm`, `9 × 0.25 mm`) and 7 non-plated
+  (`3 × 0.58 mm`, `2 × 0.70 mm`, `2 × 2.20 mm`). The 9 `0.25 mm` holes are the
+  `U1` thermal vias (`0.60 mm` pad) inside the exposed pad; they are tented,
+  not plugged.
+- **Silkscreen:** no reference labels or graphics. Use `card-plan.md` and the
+  assembly files for part locations.
+- **Assembly:** single-sided SMT on `F.Cu` (59 placed parts). Order the SMT
+  from the BOM and position CSV. Test pads `TP1–TP10`, mounting holes and the
+  copper net-tie `JP1` are not in the position file.
+- **Post-reflow, by hand:** solder straddle-mount `P1` (pads on both faces),
+  then trim the `ES1-O2-25-01` pins to `~2.50 mm` and plug the sensor into
+  `J1` from `B.Cu`.
+- **Cleaning:** no-clean solder paste only. Never wash or ultrasonically clean
+  the board after `STCC4` or `SHT40` is fitted.
+
 ## BOM summary
 
 - **Already owned (`SO2612206381`, 17 lines):** `U1` `RP2354A` (`C41378174`),

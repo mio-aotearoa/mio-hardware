@@ -36,7 +36,7 @@ chips**.
 
 These are the smallest retail-buyable O₂ sensors on the market (`~5.8 mm`
 body height), and the only ones that fit inside the `30 × 32 mm` footprint with
-a modest under-card shroud (`1.95 mm` recessed / `2.75 mm` direct):
+a modest under-card shroud (`2.75 mm` direct single-PCB mount):
 
 | Sensor | Size (mm) | Principle & Specs | Sourcing & Reference URLs |
 | --- | --- | --- | --- |
@@ -91,15 +91,12 @@ electrolyte, and last 5+ years:
 
 ## 2. Card Integration Options (for `ES1-O2-25-01`)
 
-### Mechanical Mounting Variants
-- **Two-PCB recessed (`Option A`, recommended):** `0.8 mm` main PCB with front
-  U-cutout + `0.6 mm` `o2-bridge` PCB on `F.Cu`. Protrudes **`1.95 mm`** below
-  card floor (`8.75 mm` total) — clears Framework's `~2.8–3.0 mm` rubber feet
-  on any slot. See [two-pcb/card-plan.md](two-pcb/card-plan.md).
-- **Single-PCB direct (`Option B`):** 1 PCB (`0.8 mm`), no cutout, sensor
-  seated against `B.Cu`. Simpler build and thicker `0.80 mm` lid roof, but
-  protrudes **`2.75 mm`** (`9.55 mm` total) — verify desk gap `≥ 2.9 mm` first.
-  See [single-pcb/card-plan.md](single-pcb/card-plan.md).
+### Mechanical Mounting Architecture
+- **Single-PCB direct *(Selected)*:** 1 PCB (`0.8 mm`), no cutout, `J1`
+  bottom-entry SMD header on `F.Cu` with `ES1-O2-25-01` plugged upward against
+  `B.Cu`. Simplest build (single PCB, single-sided SMT) and thicker `0.70 mm`
+  solid lid roof; protrudes **`2.75 mm`** (`9.55 mm` total) — verify desk gap
+  `≥ 2.9 mm` first. See [card-plan.md](card-plan.md).
 - **External pod (earlier Rev A):** Flush `6.8 mm` card shell with 4-wire cable
   to an external pod; works with `ES1-O2-25-01` or larger sensors like
   `LuminOx LOX-02-S`.
@@ -115,8 +112,8 @@ electrolyte, and last 5+ years:
     `1.27 2*5P 双排 贴片排母 塑高2.1mm 下插` / `双面插`.
 - **Other JLC in-stock bottom-entry options:** **Harwin `M50-3150642`**
   (`C6898637`, `2×6P`, higher stock), **Samtec `CLP-105-02-L-D-BE`**
-  (`C6533993`, pegless, `single-pcb/` only due to `2.41 mm` bottom insertion
-  depth — [Samtec CLP PDF](https://suddendocs.samtec.com/catalog_english/clp_sm.pdf)),
+  (`C6533993`, pegless, `2.41 mm` bottom insertion depth —
+  [Samtec CLP PDF](https://suddendocs.samtec.com/catalog_english/clp_sm.pdf)),
   **Harwin `M50-3130545`** (`C6659242`, `1×5P` single-row, very low stock).
 - **Zero-profile alternate (US-only stock):** **Mill-Max
   `0627-0-15-15-21-27-10-0`** (`2.36 mm` overall; DigiKey/Mouser only —
@@ -145,9 +142,8 @@ electrolyte, and last 5+ years:
 
 1. **Best buildable all-in-one card today:** **`EC Sense ES1-O2-25-01`**
    (Taobao) — or **`Amphenol SGX PS1-O2-25%`** if sourcing from Western
-   distributors (Mouser/DigiKey/RS/Farnell). Pair with the
-   [two-pcb recessed](two-pcb/card-plan.md) variant for guaranteed desk
-   clearance.
+   distributors (Mouser/DigiKey/RS/Farnell) — in the
+   [single-PCB direct](card-plan.md) card design.
 2. **Only ways to hit zero protrusion (`≤ 6.8 mm`):** Request a B2B eval
    sample/quote for **`FaradaIC Faraday-Ox`** (`2 × 2 × 1 mm` MEMS chip), or
    build a **custom SMD phase-fluorometer** reading a `Ø5 mm` **`PreSens

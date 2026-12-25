@@ -9,7 +9,7 @@
 //
 // Case frame: X = 0..30 (width), Y = 0..32 (Y = 0 exposed end, Y = 32 USB-C end),
 // Z = 0..6.8 (Z = 0 card floor, Z = 6.8 bay roof). Main PCB: Z = 3.05..3.85.
-use <../../../magnetic-charging/design/framework_expansion_card_reference.scad>
+use <../../magnetic-charging/design/framework_expansion_card_reference.scad>
 
 // Framework reference dimensions.
 base = [30.0, 32.0, 6.8];
@@ -167,7 +167,7 @@ module card_pcb() {
 }
 
 module o2_socket_and_sensor() {
-    // 1.27 mm 2x5P H = 2.15 mm bottom-entry SMD header directly on F.Cu (Z = 3.85..6.00)
+    // 1.27 mm 2x5P H = 2.20 mm bottom-entry SMD header directly on F.Cu (Z = 3.85..6.05)
     color([0.12, 0.12, 0.14])
         translate([hdr_ctr[0] - hdr_size[0] / 2, hdr_ctr[1] - hdr_size[1] / 2, pcb_top])
             cube(hdr_size);

@@ -16,6 +16,7 @@
 			(property "Datasheet" "" (at 0.00 0.00 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
 			(property "Description" "" (at 0.00 0.00 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
 			(property "MPN" "" (at 0.00 0.00 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
+			(property "LCSC" "" (at 0.00 0.00 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
 			(symbol "J1_0_1"
 				(rectangle (start -5.08 -6.35) (end 5.08 6.35) (stroke (width 0.254) (type default)) (fill (type none)))
 			)
@@ -36,11 +37,12 @@
 			(in_pos_files yes)
 			(duplicate_pin_numbers_are_jumpers no)
 			(property "Reference" "J" (at 0.00 15.24 0) (show_name no) (do_not_autoplace no) (effects (font (size 1.27 1.27))))
-			(property "Value" "1.27mm_2x5P_H2.15_BE" (at 0.00 -15.24 0) (show_name no) (do_not_autoplace no) (effects (font (size 1.27 1.27))))
+			(property "Value" "M50-3150542" (at 0.00 -15.24 0) (show_name no) (do_not_autoplace no) (effects (font (size 1.27 1.27))))
 			(property "Footprint" "o2-co2:PinSocket_2x05_P1.27mm_H2.15_BottomEntry_SMD" (at 0.00 0.00 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
 			(property "Datasheet" "" (at 0.00 0.00 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
 			(property "Description" "" (at 0.00 0.00 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
-			(property "MPN" "1.27mm 2x5P H=2.15mm Bottom-Entry SMD (BD050 / M50-315 / Taobao)" (at 0.00 0.00 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
+			(property "MPN" "Harwin M50-3150542" (at 0.00 0.00 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
+			(property "LCSC" "C6293298" (at 0.00 0.00 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
 			(symbol "J2_0_1"
 				(rectangle (start -5.08 -13.97) (end 5.08 13.97) (stroke (width 0.254) (type default)) (fill (type none)))
 			)

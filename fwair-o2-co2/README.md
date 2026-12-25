@@ -6,18 +6,18 @@ room-air CO₂ (`Sensirion STCC4` + `SHT40`) and O₂ (`EC Sense ES1-O2-25-01` +
 lines already purchased in LCSC order `SO2612206381` (including straddle-mount
 USB-C plug `P1` YWF `PTCMW-H16B-023` `C54829850`).
 
-Both variants below use the exact same `ES1-O2-25-01` bare cell and the same
-Taobao-available **`1.27 mm 2×5P H = 2.15 mm` bottom-entry SMD female header**
-(`1.27 2*5P 双排 贴片排母 塑高2.1mm 下插`), and both pass strict `make check`
-with **0 ERC errors, 0 DRC errors, 0 unconnected items, and 0 schematic parity
-errors**.
+Both variants below use the exact same `ES1-O2-25-01` bare cell and the
+JLCPCB in-stock **Harwin `M50-3150542` (`C6293298`, `1.27 mm 2×5P H = 2.20 mm`
+dual-entry / bottom-entry SMD female header)**, and both pass strict
+`make check` with **0 ERC errors, 0 DRC errors, 0 unconnected items, and 0
+schematic parity errors**.
 
 ## Variants
 
 | Variant | Folder | PCBs to fab | Below card floor (`Z < 0`) | Total height | Lid roof over socket | Best for |
 | --- | --- | --- | ---: | ---: | ---: | --- |
-| **Two-PCB recessed** *(Option A)* | [two-pcb/](two-pcb/card-plan.md) | 2 (`0.8 mm` main + `0.6 mm` `o2-bridge`) | **`1.95 mm`** | **`8.75 mm`** | `0.20 mm` (LCP top; live pins `0.75 mm` below roof) | **Guaranteed clearance** above Framework's ~2.8–3.0 mm rubber feet on any slot |
-| **Single-PCB direct** | [single-pcb/](single-pcb/card-plan.md) | **1** (`0.8 mm` main only) | **`2.75 mm`** | **`9.55 mm`** | **`0.80 mm`** (solid lid roof; live pins `1.25 mm` below roof) | **Simplest single-board build** (verify your laptop desk gap ≥ `2.9 mm` first) |
+| **Two-PCB recessed** *(Option A)* | [two-pcb/](two-pcb/card-plan.md) | 2 (`0.8 mm` main + `0.6 mm` `o2-bridge`) | **`1.95 mm`** | **`8.75 mm`** | `0.15 mm` (PA6T top; live pins `0.75 mm` below roof) | **Guaranteed clearance** above Framework's ~2.8–3.0 mm rubber feet on any slot |
+| **Single-PCB direct** | [single-pcb/](single-pcb/card-plan.md) | **1** (`0.8 mm` main only) | **`2.75 mm`** | **`9.55 mm`** | **`0.75 mm`** (solid lid roof; live pins `1.25 mm` below roof) | **Simplest single-board build** (verify your laptop desk gap ≥ `2.9 mm` first) |
 
 ## Quick build & check commands
 
@@ -44,13 +44,18 @@ folder and are never committed.
   `U4` `SHT40-AD1B-R3`/`-R2` (`C2848306`/`C2909890`, Taobao), `U5`
   `TLV2333IDGKR` (`C527573`, LCSC/Taobao), `L1` `AOTA-B201610S3R3-101-T`
   (`C42411119`, LCSC — do **not** substitute `muRata C98035`).
-- **To buy (O₂ sensor & socket, Taobao):**
+- **To buy (O₂ socket, JLCPCB SMT in stock):**
+  - 1× **Harwin `M50-3150542`** (**LCSC/JLCPCB `C6293298`**, `1.27 mm 2×5P
+    H = 2.20 mm` dual-entry / bottom-entry SMD female header with `2× Ø0.55 mm`
+    locating pegs; Footprint includes `2× Ø0.70 mm` peg NPTH + `3× Ø0.58 mm`
+    pin pass-through NPTH).
+  - Global/Taobao pegless drop-ins on the same pads: GCT `BD050-10-A-0-0500-L-D`,
+    Taobao `1.27 2*5P 双排 贴片排母 塑高2.1mm 下插` / `双面插` (avoid top-entry
+    `U型` like `C56779460`).
+- **To buy (O₂ sensor, Taobao):**
   - Bare **EC Sense `ES1-O2-25-01`** (`ES1-O2-25%`, `11.5 × 11.5 × 5.8 mm`,
     **not** `ES4-O2-25%`). Never solder directly to the sensor pins; trim pins
     and plug into the socket after reflow.
-  - 1× **`1.27 mm 2×5P H = 2.15 mm` (2.0–2.2 mm) bottom-entry SMD female
-    header** (Taobao search: `1.27 2*5P 双排 贴片排母 塑高2.1mm 下插` / `双面插`;
-    global drop-ins: GCT `BD050-10-A-0-0500-L-D`, Harwin `M50-3150545`).
 - **Assembly rule:** Both `STCC4` and `SHT40` require **no-clean solder paste
   only — never wash or ultrasonically clean** the assembled PCB.
 

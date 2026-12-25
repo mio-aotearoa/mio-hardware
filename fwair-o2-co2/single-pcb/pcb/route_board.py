@@ -439,17 +439,17 @@ class GridRouter:
                 self.commit_segment(p.x, p.y, p.x, bus_y, PWR_W, 0, "SENSOR_VCC", svcc_id)
             self.commit_segment(s_pads[0].x, bus_y, s_pads[-1].x, bus_y, PWR_W, 0, "SENSOR_VCC", svcc_id)
 
-        # Pre-escape J1.5 (O2_WE_CELL) cleanly south through the 0.62 mm gap between Pad 3 & Pad 5
-        # and drop a via cleanly at (138.73, 146.80) so it never gets boxed in by Pad 3 / Pad 7 / Hole S.
+        # Pre-escape J1.5 (O2_WE_CELL) cleanly south between Pad 3 & Pad 5, clearing
+        # Hole S and the two Harwin M50-3150542 locating-peg NPTH holes (X = 140 +/- 1.905),
+        # and drop a via cleanly at (139.35, 147.285).
         we_id = self.net_ids.get("O2_WE_CELL")
         if we_id is not None:
             for pad in self.pads:
                 if pad.ref == "J1" and pad.num == "5":
-                    self.commit_segment(pad.x, pad.y, pad.x - 0.25, pad.y + 0.54, SIG_W, 0, "O2_WE_CELL", we_id)
-                    self.commit_segment(pad.x - 0.25, pad.y + 0.54, pad.x - 0.65, pad.y + 0.94, SIG_W, 0, "O2_WE_CELL", we_id)
-                    self.commit_segment(pad.x - 0.65, pad.y + 0.94, pad.x - 0.65, pad.y + 1.44, SIG_W, 0, "O2_WE_CELL", we_id)
-                    self.commit_segment(pad.x - 0.65, pad.y + 1.44, pad.x - 1.27, pad.y + 1.89, SIG_W, 0, "O2_WE_CELL", we_id)
-                    vx, vy = pad.x - 1.27, pad.y + 1.89
+                    self.commit_segment(pad.x, pad.y, pad.x - 0.30, pad.y + 0.615, SIG_W, 0, "O2_WE_CELL", we_id)
+                    self.commit_segment(pad.x - 0.30, pad.y + 0.615, pad.x - 0.65, pad.y + 0.965, SIG_W, 0, "O2_WE_CELL", we_id)
+                    self.commit_segment(pad.x - 0.65, pad.y + 0.965, pad.x - 0.65, pad.y + 2.35, SIG_W, 0, "O2_WE_CELL", we_id)
+                    vx, vy = pad.x - 0.65, pad.y + 2.35
                     self.commit_via(vx, vy, "O2_WE_CELL", we_id)
                     tips[("J1", "5")] = (vx, vy, (1, 2))
                     break

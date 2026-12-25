@@ -1,10 +1,11 @@
 // Fit model for the single-PCB all-in-one Framework O2 and CO2 expansion card.
 // Dimensions in millimeters. Uses the Framework reference card body:
 // 30 x 32 x 6.8 mm upper card shell with ONE 26 x 30 x 0.8 mm 4-layer PCB.
-// A Taobao/LCSC-available 1.27 mm 2x5P H = 2.15 mm bottom-entry SMD female header
-// sits directly on F.Cu (Z = 3.85..6.00 mm, leaving 0.80 mm solid lid roof), and
-// the ES1-O2-25-01 plugs straight upward against B.Cu (Z = 3.05 mm), protruding
-// 2.75 mm below Z = 0 (total 9.55 mm — verify your laptop desk gap >= 2.9 mm).
+// A JLCPCB in-stock Harwin M50-3150542 (LCSC C6293298) 1.27 mm 2x5P H = 2.20 mm
+// dual-entry SMD female header sits directly on F.Cu (Z = 3.85..6.05 mm, leaving
+// 0.75 mm solid lid roof), and the ES1-O2-25-01 plugs straight upward against
+// B.Cu (Z = 3.05 mm), protruding 2.75 mm below Z = 0 (total 9.55 mm — verify
+// your laptop desk gap >= 2.9 mm).
 //
 // Case frame: X = 0..30 (width), Y = 0..32 (Y = 0 exposed end, Y = 32 USB-C end),
 // Z = 0..6.8 (Z = 0 card floor, Z = 6.8 bay roof). Main PCB: Z = 3.05..3.85.
@@ -35,13 +36,17 @@ slot_h = 1.0;
 slot_spans = [[3.2, 10.8], [19.2, 26.8]];
 
 // ---- Direct B.Cu ES1-O2-25-01 + F.Cu bottom-entry 1.27 mm SMD header --------
-// J1 sits directly on F.Cu (Z = 3.85..6.00 mm), centered at case (15.00, 10.115)
-// so Row 1 D0.70 mm NPTH bottom-entry holes sit at case Y = 10.75 (X = 12.46, 15.00, 17.54).
+// J1 (Harwin M50-3150542, C6293298) sits directly on F.Cu (Z = 3.85..6.05 mm),
+// centered at case (15.00, 10.115) so Row 1 D0.58 mm NPTH bottom-entry holes
+// sit at case Y = 10.75 (X = 12.46, 15.00, 17.54) and 2x D0.70 mm locating-peg
+// holes sit at case Y = 10.115 (X = 13.095, 16.905).
 hdr_ctr = [15.00, 10.115];
-hdr_size = [6.59, 3.00, 2.15];
+hdr_size = [6.86, 3.40, 2.20];
 pin_row_y = 10.75;
 pin_xs = [12.46, 15.00, 17.54];
-pin_hole_d = 0.70;
+pin_hole_d = 0.58;
+peg_xs = [15.00 - 1.905, 15.00 + 1.905];
+peg_hole_d = 0.70;
 
 // EC Sense ES1-O2-25-01 seated flush against main PCB B.Cu (Z = +3.05 mm):
 //   main square body: 11.5 x 11.5 x 4.8 mm (Z = -1.75..+3.05)
@@ -123,12 +128,12 @@ module card_lid() {
         // 0.40 mm relief pocket over PTCMW-H16B-023 rear housing (max Z = 5.35 mm)
         translate([plug_rear_ctr[0] - 4.5, plug_rear_ctr[1] - 2.0, lid_z - 0.1])
             cube([9.0, 4.0, 0.5]);
-        // 0.75 mm relief pocket over J1 1.27 mm H=2.15 mm bottom-entry header (top Z = 6.00 mm,
-        // leaving 0.75 mm solid plastic lid roof below Z = 6.80 mm bay roof)
+        // 0.80 mm relief pocket over J1 Harwin M50-3150542 (top Z = 6.05 mm,
+        // leaving 0.70 mm solid plastic lid roof below Z = 6.80 mm bay roof)
         translate([hdr_ctr[0] - hdr_size[0] / 2 - 0.30,
                    hdr_ctr[1] - hdr_size[1] / 2 - 0.30,
                    lid_z - 0.1])
-            cube([hdr_size[0] + 0.60, hdr_size[1] + 0.60, 0.85]);
+            cube([hdr_size[0] + 0.60, hdr_size[1] + 0.60, 0.90]);
     }
 }
 
@@ -145,6 +150,9 @@ module card_pcb() {
                 for (px = pin_xs)
                     translate([px, pin_row_y, pcb_h - 0.1])
                         cylinder(d = pin_hole_d, h = pcb[2] + 0.2, $fn = 20);
+                for (px = peg_xs)
+                    translate([px, hdr_ctr[1], pcb_h - 0.1])
+                        cylinder(d = peg_hole_d, h = pcb[2] + 0.2, $fn = 20);
                 for (s = slot_spans)
                     translate([s[0] + slot_h / 2, slot_y0 + slot_h / 2, pcb_h - 0.1])
                         hull() {

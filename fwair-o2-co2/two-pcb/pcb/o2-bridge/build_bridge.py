@@ -5,11 +5,12 @@ The O2 bridge is a 0.60 mm thick 2-layer FR4 carrier (16.0 mm wing span,
 stepped 8.4 x 6.0 mm center island) that flat-solders onto J1 on the main card
 F.Cu across the recessed ES1-O2-25-01 U-cutout.
 
-It carries one Taobao/LCSC-available 1.27 mm 2x5P low-profile H=2.15 mm
-dual-entry / bottom-entry SMD female header (GCT BD050 / Harwin M50-315 /
-Taobao "1.27 2*5P 双排 贴片排母 塑高2.1mm 下插"). Using pins 1, 5, and 9 of Row 1
-gives the exact 2.54 mm C / S / R pitch for the ES1-O2-25-01 (D0.40 mm pins)
-entering from underneath through three D0.70 mm NPTH clearance holes.
+It carries one JLCPCB in-stock Harwin M50-3150542 (LCSC C6293298) 1.27 mm 2x5P
+low-profile H=2.20 mm dual-entry / bottom-entry SMD female header (alt: GCT
+BD050 / Taobao "1.27 2*5P 双排 贴片排母 塑高2.1mm 下插"). Using pins 1, 5, and 9
+of Row 1 gives the exact 2.54 mm C / S / R pitch for the ES1-O2-25-01 (D0.40 mm
+pins) entering from underneath through three D0.58 mm NPTH clearance holes,
+aligned by two D0.70 mm locating-peg NPTH holes at X = +/-1.905 mm, Y = 0.
 """
 
 from __future__ import annotations
@@ -102,15 +103,16 @@ def build_pcb() -> None:
         pad.SetNet(net_map[j1_nets[pad.GetNumber()]])
     board.Add(j1)
 
-    # J2: 1.27mm 2x5P H=2.15mm bottom-entry SMD female header
+    # J2: Harwin M50-3150542 (LCSC C6293298) 1.27mm 2x5P H=2.20mm bottom-entry SMD header
     # Placed at (CX, CY + 0.635) so Row 1 NPTH holes sit on exact CY (100.00):
     #   Pin 1 (-2.54, 100.00) = C (O2_CE)
     #   Pin 5 ( 0.00, 100.00) = S (O2_WE_CELL)
     #   Pin 9 (+2.54, 100.00) = R (O2_RE)
+    #   Locating pegs (D0.70 NPTH) sit at (CX +/- 1.905, CY + 0.635)
     j2 = pcbnew.FootprintLoad(str(LIB_DIR), "PinSocket_2x05_P1.27mm_H2.15_BottomEntry_SMD")
     j2.SetFPID(pcbnew.LIB_ID("o2-co2", "PinSocket_2x05_P1.27mm_H2.15_BottomEntry_SMD"))
     j2.SetReference("J2")
-    j2.SetValue("1.27mm_2x5P_H2.15_BE")
+    j2.SetValue("M50-3150542")
     j2.SetPosition(pt(CX, CY + 0.635))
     j2_nets = {"1": "O2_CE", "5": "O2_WE_CELL", "9": "O2_RE"}
     for pad in j2.Pads():
@@ -137,36 +139,38 @@ def build_pcb() -> None:
         v.SetNet(net_map[net_name])
         board.Add(v)
 
-    # Active SMD pad centers on F.Cu are at Y = CY + 0.635 - 1.975 = CY - 1.340:
-    #   Pin 1 (O2_CE):      (CX - 2.54, CY - 1.34)
-    #   Pin 5 (O2_WE_CELL): (CX + 0.00, CY - 1.34)
-    #   Pin 9 (O2_RE):      (CX + 2.54, CY - 1.34)
+    # Active SMD pad centers on F.Cu are at Y = CY + 0.635 - 1.950 = CY - 1.315:
+    #   Pin 1 (O2_CE):      (CX - 2.54, CY - 1.315)
+    #   Pin 5 (O2_WE_CELL): (CX + 0.00, CY - 1.315)
+    #   Pin 9 (O2_RE):      (CX + 2.54, CY - 1.315)
     # J1 right wing pads (PTH on F.Cu & B.Cu):
     #   J1.3 (O2_CE):       (CX + 7.25, CY - 1.20)
     #   J1.2 (O2_RE):       (CX + 7.25, CY + 0.00)
     #   J1.1 (O2_WE_CELL):  (CX + 7.25, CY + 1.20)
 
     # 1. O2_RE (Pin 9 -> J1.2): direct on F.Cu, zero vias
-    add_track(CX + 2.54, CY - 1.34, CX + 4.80, CY - 1.34, 0.25, pcbnew.F_Cu, "O2_RE")
-    add_track(CX + 4.80, CY - 1.34, CX + 6.14, CY + 0.00, 0.25, pcbnew.F_Cu, "O2_RE")
-    add_track(CX + 6.14, CY + 0.00, CX + 7.25, CY + 0.00, 0.25, pcbnew.F_Cu, "O2_RE")
+    add_track(CX + 2.54, CY - 1.315, CX + 4.80, CY - 1.315, 0.25, pcbnew.F_Cu, "O2_RE")
+    add_track(CX + 4.80, CY - 1.315, CX + 6.115, CY + 0.00, 0.25, pcbnew.F_Cu, "O2_RE")
+    add_track(CX + 6.115, CY + 0.00, CX + 7.25, CY + 0.00, 0.25, pcbnew.F_Cu, "O2_RE")
 
     # 2. O2_CE (Pin 1 -> via -> B.Cu along Y = CY - 1.20 -> J1.3)
-    # Via at (CX - 3.60, CY - 1.34) clears Pin 1 & D0.70 hole at (-2.54, 0.00) cleanly
-    add_track(CX - 2.54, CY - 1.34, CX - 3.60, CY - 1.34, 0.25, pcbnew.F_Cu, "O2_CE")
-    add_via(CX - 3.60, CY - 1.34, "O2_CE")
-    add_track(CX - 3.60, CY - 1.34, CX - 3.46, CY - 1.20, 0.25, pcbnew.B_Cu, "O2_CE")
-    add_track(CX - 3.46, CY - 1.20, CX + 7.25, CY - 1.20, 0.25, pcbnew.B_Cu, "O2_CE")
+    # Via at (CX - 3.60, CY - 1.315) clears Pin 1, Hole C, and Left Peg cleanly
+    add_track(CX - 2.54, CY - 1.315, CX - 3.60, CY - 1.315, 0.25, pcbnew.F_Cu, "O2_CE")
+    add_via(CX - 3.60, CY - 1.315, "O2_CE")
+    add_track(CX - 3.60, CY - 1.315, CX - 3.485, CY - 1.20, 0.25, pcbnew.B_Cu, "O2_CE")
+    add_track(CX - 3.485, CY - 1.20, CX + 7.25, CY - 1.20, 0.25, pcbnew.B_Cu, "O2_CE")
 
-    # 3. O2_WE_CELL (Pin 5 -> clean F.Cu escape through the 0.62 mm gap between Pad 3 & Pad 5
-    #    and 0.22 mm clear of Hole S -> via at (CX - 1.27, CY + 0.55) -> B.Cu to J1.1)
-    add_track(CX + 0.00, CY - 1.34, CX - 0.25, CY - 0.80, 0.15, pcbnew.F_Cu, "O2_WE_CELL")
-    add_track(CX - 0.25, CY - 0.80, CX - 0.65, CY - 0.40, 0.15, pcbnew.F_Cu, "O2_WE_CELL")
-    add_track(CX - 0.65, CY - 0.40, CX - 0.65, CY + 0.10, 0.15, pcbnew.F_Cu, "O2_WE_CELL")
-    add_track(CX - 0.65, CY + 0.10, CX - 1.27, CY + 0.55, 0.15, pcbnew.F_Cu, "O2_WE_CELL")
-    add_via(CX - 1.27, CY + 0.55, "O2_WE_CELL")
-    add_track(CX - 1.27, CY + 0.55, CX - 0.62, CY + 1.20, 0.25, pcbnew.B_Cu, "O2_WE_CELL")
-    add_track(CX - 0.62, CY + 1.20, CX + 7.25, CY + 1.20, 0.25, pcbnew.B_Cu, "O2_WE_CELL")
+    # 3. O2_WE_CELL (Pin 5 -> F.Cu escape between Pad 3 & Pad 5, clearing Hole S and
+    #    Left Peg (CX - 1.905, CY + 0.635) -> via at (CX - 0.65, CY + 1.05) -> B.Cu at
+    #    Y = CY + 1.45 clearing Right Peg (CX + 1.905, CY + 0.635) -> J1.1)
+    add_track(CX + 0.00, CY - 1.315, CX - 0.30, CY - 0.70, 0.15, pcbnew.F_Cu, "O2_WE_CELL")
+    add_track(CX - 0.30, CY - 0.70, CX - 0.65, CY - 0.35, 0.15, pcbnew.F_Cu, "O2_WE_CELL")
+    add_track(CX - 0.65, CY - 0.35, CX - 0.65, CY + 1.05, 0.15, pcbnew.F_Cu, "O2_WE_CELL")
+    add_via(CX - 0.65, CY + 1.05, "O2_WE_CELL")
+    add_track(CX - 0.65, CY + 1.05, CX - 0.25, CY + 1.45, 0.25, pcbnew.B_Cu, "O2_WE_CELL")
+    add_track(CX - 0.25, CY + 1.45, CX + 3.20, CY + 1.45, 0.25, pcbnew.B_Cu, "O2_WE_CELL")
+    add_track(CX + 3.20, CY + 1.45, CX + 3.45, CY + 1.20, 0.25, pcbnew.B_Cu, "O2_WE_CELL")
+    add_track(CX + 3.45, CY + 1.20, CX + 7.25, CY + 1.20, 0.25, pcbnew.B_Cu, "O2_WE_CELL")
 
     # Silkscreen markings well outside all pads
     for txt, tx, ty in (("O2", CX - 5.3, CY), ("CSR", CX + 5.1, CY)):
@@ -191,15 +195,15 @@ def build_schematic() -> None:
         )
 
     parts = [
-        ("J1", "MAIN_BOARD_PADS", "o2-co2:O2_Bridge_Edge_Pads_16.0x3.8mm", False, False, "",
+        ("J1", "MAIN_BOARD_PADS", "o2-co2:O2_Bridge_Edge_Pads_16.0x3.8mm", False, False, "", "",
          [("1", "O2_WE_CELL"), ("2", "O2_RE"), ("3", "O2_CE"), ("4", "GND")]),
-        ("J2", "1.27mm_2x5P_H2.15_BE", "o2-co2:PinSocket_2x05_P1.27mm_H2.15_BottomEntry_SMD", True, True,
-         "1.27mm 2x5P H=2.15mm Bottom-Entry SMD (BD050 / M50-315 / Taobao)",
+        ("J2", "M50-3150542", "o2-co2:PinSocket_2x05_P1.27mm_H2.15_BottomEntry_SMD", True, True,
+         "Harwin M50-3150542", "C6293298",
          [("1", "O2_CE"), ("2", ""), ("3", ""), ("4", ""), ("5", "O2_WE_CELL"),
           ("6", ""), ("7", ""), ("8", ""), ("9", "O2_RE"), ("10", "")]),
     ]
 
-    def lib_sym(ref, val, fp, in_bom, in_pos, mpn, pins, prefixed=True):
+    def lib_sym(ref, val, fp, in_bom, in_pos, mpn, lcsc, pins, prefixed=True):
         sym_name = f"o2-bridge:{ref}" if prefixed else ref
         hh = max(2.54, len(pins) * 1.27 + 1.27)
         lines = [
@@ -217,6 +221,7 @@ def build_schematic() -> None:
             "\t\t\t" + prop("Datasheet", "", 0, 0, True),
             "\t\t\t" + prop("Description", "", 0, 0, True),
             "\t\t\t" + prop("MPN", mpn, 0, 0, True),
+            "\t\t\t" + prop("LCSC", lcsc, 0, 0, True),
             f'\t\t\t(symbol "{ref}_0_1"',
             f"\t\t\t\t(rectangle (start -5.08 {-hh:.2f}) (end 5.08 {hh:.2f}) (stroke (width 0.254) (type default)) (fill (type none)))",
             "\t\t\t)",
@@ -254,7 +259,7 @@ def build_schematic() -> None:
     out.append("\t)")
 
     placements = {"J1": (101.60, 76.20), "J2": (165.10, 76.20)}
-    for ref, val, fp, in_bom, in_pos, mpn, pins in parts:
+    for ref, val, fp, in_bom, in_pos, mpn, lcsc, pins in parts:
         ix, iy = placements[ref]
         top_y = (len(pins) - 1) * 1.27
         for i, (num, net) in enumerate(pins):
@@ -271,7 +276,7 @@ def build_schematic() -> None:
                 )
             else:
                 out.append(f'\t(no_connect (at {px:.2f} {py:.2f}) (uuid "{uid(f"nc:{ref}:{num}")}"))')
-    for ref, val, fp, in_bom, in_pos, mpn, pins in parts:
+    for ref, val, fp, in_bom, in_pos, mpn, lcsc, pins in parts:
         ix, iy = placements[ref]
         hh = max(2.54, len(pins) * 1.27 + 1.27)
         out.extend([
@@ -292,6 +297,7 @@ def build_schematic() -> None:
             "\t\t" + prop("Datasheet", "", ix, iy, True),
             "\t\t" + prop("Description", "", ix, iy, True),
             "\t\t" + prop("MPN", mpn, ix, iy, True),
+            "\t\t" + prop("LCSC", lcsc, ix, iy, True),
         ])
         for num, _net in pins:
             out.append(f'\t\t(pin "{num}" (uuid "{uid(f"p:{ref}:{num}")}"))')

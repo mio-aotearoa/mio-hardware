@@ -82,9 +82,9 @@ bridge-check:
 	kicad-cli pcb drc --severity-error --schematic-parity -o $(BUILD)/$(BRIDGE)-drc.rpt $(BRIDGE_DIR)/$(BRIDGE).kicad_pcb
 	@! grep -q '^\[' $(BUILD)/$(BRIDGE)-drc.rpt || (echo "Bridge DRC errors found"; exit 1)
 	kicad-cli sch export bom \
-		--fields "Reference,Value,Footprint,MPN" \
-		--labels "Designator,Comment,Footprint,MPN" \
-		--group-by "Value,Footprint,MPN" \
+		--fields "Reference,Value,Footprint,LCSC" \
+		--labels "Designator,Comment,Footprint,LCSC Part #" \
+		--group-by "Value,Footprint,LCSC" \
 		--sort-field Reference \
 		--ref-range-delimiter "" \
 		--exclude-dnp \
@@ -135,13 +135,15 @@ fab: $(if $(filter 1,$(ALLOW_UNROUTED)),,preflight)
 		-o $(FAB)/bridge/drill $(BRIDGE_DIR)/$(BRIDGE).kicad_pcb
 	kicad-cli sch export pdf -o $(FAB)/bridge/assembly/$(BRIDGE)-schematic.pdf $(BRIDGE_DIR)/$(BRIDGE).kicad_sch
 	kicad-cli sch export bom \
-		--fields "Reference,Value,Footprint,MPN" \
-		--labels "Designator,Comment,Footprint,MPN" \
-		--group-by "Value,Footprint,MPN" \
+		--fields "Reference,Value,Footprint,LCSC" \
+		--labels "Designator,Comment,Footprint,LCSC Part #" \
+		--group-by "Value,Footprint,LCSC" \
 		--sort-field Reference \
 		--ref-range-delimiter "" \
 		--exclude-dnp \
 		-o $(FAB)/bridge/assembly/$(BRIDGE)-bom.csv $(BRIDGE_DIR)/$(BRIDGE).kicad_sch
+	kicad-cli pcb export pos --side both --format csv --units mm --smd-only \
+		--exclude-dnp -o $(FAB)/bridge/assembly/$(BRIDGE)-pos.csv $(BRIDGE_DIR)/$(BRIDGE).kicad_pcb
 	(cd $(FAB)/bridge && zip -qr ../$(BRIDGE)-fabrication.zip gerbers drill)
 	@echo "wrote fabrication files under $(FAB)/"
 

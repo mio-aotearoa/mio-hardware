@@ -31,11 +31,11 @@ hole_d = 2.2;
 // ---- Recessed ES1-O2-25-01 U-cutout & F.Cu socket bridge -------------------
 // Main PCB front U-cutout: case X = 8.00..20.90 (12.90 mm), Y = 0.00..12.90.
 // Bridge PCB (0.60 mm FR4, 16.0 x 3.8 mm wing arms + 8.4 x 6.0 mm center island)
-// sits flat on main PCB F.Cu (Z = 3.85..4.45), holding one Taobao/LCSC-available
-// 1.27 mm 2x5P H = 2.15 mm dual-entry / bottom-entry SMD female header
-// (GCT BD050 / Harwin M50-315 / Taobao "1.27 2*5P 贴片排母 H2.1 下插") whose
-// insulated LCP top sits at Z = 6.60 mm (0.20 mm below the 6.80 mm bay roof;
-// live trimmed ES1 pins at Z = 6.05 mm are recessed 0.55 mm inside the plastic).
+// sits flat on main PCB F.Cu (Z = 3.85..4.45), holding one JLCPCB in-stock
+// Harwin M50-3150542 (LCSC C6293298) 1.27 mm 2x5P H = 2.20 mm dual-entry SMD
+// female header whose insulated PA6T top sits at Z = 6.65 mm (0.15 mm below the
+// 6.80 mm bay roof; live trimmed ES1 pins at Z = 6.05 mm stay recessed 0.60 mm
+// inside the housing and 0.75 mm below the bay roof).
 cutout_x0 = 8.00;
 cutout_x1 = 20.90;
 cutout_y1 = 12.90;
@@ -46,7 +46,7 @@ bridge_wings = [16.0, 3.8, 0.6];
 bridge_island_ctr = [14.45, 10.25];
 bridge_island = [8.4, 6.0, 0.6];
 hdr_ctr = [14.45, 10.265]; // Row 1 (pins 1, 5, 9) sits on case Y = 10.90
-hdr_size = [6.59, 3.00, 2.15]; // 1.27mm 2x5P H=2.15mm dual-entry SMD socket
+hdr_size = [6.86, 3.40, 2.20]; // Harwin M50-3150542 (C6293298) 1.27mm 2x5P H=2.20mm dual-entry SMD socket
 
 // EC Sense ES1-O2-25-01 (Datasheet V1.4 Page 3):
 //   main square body: 11.5 x 11.5 x 4.8 mm (Z = -0.95..+3.85)
@@ -136,12 +136,12 @@ module card_lid() {
         // 0.40 mm internal relief pocket over PTCMW-H16B-023 rear housing (max Z = 5.35 mm)
         translate([plug_rear_ctr[0] - 4.5, plug_rear_ctr[1] - 2.0, lid_z - 0.1])
             cube([9.0, 4.0, 0.5]);
-        // Localized 1.35 mm internal relief pocket over the 6.59 x 3.00 mm insulated LCP
-        // bottom-entry header (reaches Z = 6.60 mm; 0.60 mm bridge PCB stays below Z = 5.30 mm)
+        // Localized 1.40 mm internal relief pocket over the 6.86 x 3.40 mm insulated PA6T
+        // Harwin M50-3150542 header (reaches Z = 6.65 mm; 0.60 mm bridge PCB stays below Z = 5.30 mm)
         translate([hdr_ctr[0] - hdr_size[0] / 2 - 0.30,
                    hdr_ctr[1] - hdr_size[1] / 2 - 0.30,
                    lid_z - 0.1])
-            cube([hdr_size[0] + 0.60, hdr_size[1] + 0.60, 1.45]);
+            cube([hdr_size[0] + 0.60, hdr_size[1] + 0.60, 1.50]);
     }
 }
 

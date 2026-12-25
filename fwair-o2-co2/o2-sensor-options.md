@@ -105,16 +105,27 @@ electrolyte, and last 5+ years:
   `LuminOx LOX-02-S`.
 
 ### Socket Options (Never Solder Directly to `ES1-O2` Pins)
-- **Selected:** `1.27 mm 2×5P H = 2.15 mm` bottom-entry / dual-entry SMD female
-  header (Row 1 pins `1 / 5 / 9` = `2.54 mm` pitch over `Ø0.70 mm` NPTH holes).
-  - Taobao: `1.27 2*5P 双排 贴片排母 塑高2.1mm 下插` / `双面插`
-  - Global drop-ins: **GCT `BD050-10-A-0-0500-L-D`** ([BD050 Drawing PDF](https://gct.co/files/drawings/bd050.pdf)),
-    **Harwin `M50-3150545`**
+- **Selected (JLCPCB SMT in stock):** **Harwin `M50-3150542`** (`LCSC C6293298`,
+  `1.27 mm 2×5P H = 2.20 mm` dual-entry / bottom-entry SMD female header,
+  gold-flash contact + tin tail, `0.40 mm` pin rating, `2× Ø0.70 mm` locating-peg
+  NPTH + `3× Ø0.58 mm` bottom-entry pin NPTH —
+  [Harwin M50-315 Drawing PDF](https://biakom.com/pdf/M50-315.pdf)).
+  - Pegless drop-ins on the same SMD pads: **GCT `BD050-10-A-0-0500-L-D`**
+    ([BD050 Drawing PDF](https://gct.co/files/drawings/bd050.pdf)) or Taobao
+    `1.27 2*5P 双排 贴片排母 塑高2.1mm 下插` / `双面插`.
+- **Other JLC in-stock bottom-entry options:** **Harwin `M50-3150642`**
+  (`C6898637`, `2×6P`, higher stock), **Samtec `CLP-105-02-L-D-BE`**
+  (`C6533993`, pegless, `single-pcb/` only due to `2.41 mm` bottom insertion
+  depth — [Samtec CLP PDF](https://suddendocs.samtec.com/catalog_english/clp_sm.pdf)),
+  **Harwin `M50-3130545`** (`C6659242`, `1×5P` single-row, very low stock).
 - **Zero-profile alternate (US-only stock):** **Mill-Max
   `0627-0-15-15-21-27-10-0`** (`2.36 mm` overall; DigiKey/Mouser only —
   [Mill-Max 0627](https://www.mill-max.com/products/receptacle/0627)).
-- **Rejected:** Standard `2.54 mm` machined IC sockets (`C2874007`, `4.68 mm`
-  tall) and GCT `BD075`/`BD055`/`BD060`/`BD080`/`BG125` — see
+- **Rejected:** `YIXINYING YXY-PM1.27-2X5PIN-SMT-H2.0U` (`C56779460`, upright
+  `U型` contact blocks bottom entry and `2.30 ± 0.25 mm` seated height),
+  standard `2.54 mm` machined IC sockets (`C2874007`, `4.68 mm` tall), JLC
+  pin receptacles `Harwin H3153-05` / `TE 5050864-1` (pin size/length mismatch),
+  and GCT `BD075`/`BD055`/`BD060`/`BD080`/`BG125` — see
   [references.md](references.md#2-evaluated--rejected--superseded-candidates).
 
 ### Analog Front-End (AFE) & ADC Options

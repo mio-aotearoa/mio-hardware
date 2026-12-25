@@ -6,8 +6,9 @@ card floor `Z = 0`, staying ~0.85–1.05 mm above the Framework laptop's
 ~2.8–3.0 mm rubber feet). The card holds the RP2354A USB block, the STCC4 CO₂
 sensor, the SHT40 compensation sensor, the O₂ analog front-end (`TLV2333`), and
 the EC Sense `ES1-O2-25-01` O₂ cell recessed through a front PCB U-cutout via a
-0.60 mm thick `F.Cu` socket bridge (`pcb/o2-bridge/`) carrying a Taobao-available
-`1.27 mm 2×5P H = 2.15 mm` bottom-entry SMD female header. The fit numbers
+0.60 mm thick `F.Cu` socket bridge (`pcb/o2-bridge/`) carrying a JLCPCB in-stock
+Harwin `M50-3150542` (`C6293298`, `1.27 mm 2×5P H = 2.20 mm` dual-entry /
+bottom-entry SMD female header). The fit numbers
 below come from [card-fit.scad](mechanical/card-fit.scad) and the official
 `ES1-O2-25-01` datasheet (V1.4, Page 3).
 
@@ -46,7 +47,7 @@ KiCad frame mapping (same as the [fwair card](../../fwair/pcb/placement-plan.md)
 | VSSOP-8 O₂ front-end (`TLV2333`, right wing) | 1.10 | 3.85 → 4.95 | 0.35 mm to lid underside |
 | `PTCMW-H16B-023` rear housing (straddle) | 3.65 ± 0.15 | 1.625 → 5.275–5.35 | +0.35 mm w/ 0.40 mm lid relief pocket |
 | `o2-bridge` PCB (0.60 mm FR4 flat on `F.Cu`) | 0.60 | 3.85 → 4.45 | 0.85 mm clear under stock lid (`Z = 5.30`) |
-| `1.27 mm 2×5P` bottom-entry SMD socket (`H = 2.15 mm`) | 2.15 | 4.45 → 6.60 | insulated LCP top (`0.20 mm` to bay roof; live trimmed pins at `Z = 6.05`) |
+| Harwin `M50-3150542` (`C6293298`) dual-entry SMD socket | 2.20 | 4.45 → 6.65 | insulated PA6T top (`0.15 mm` to bay roof; live trimmed pins at `Z = 6.05`) |
 | 0402 passives, all on `F.Cu` | 0.50 | 3.85 → 4.35 | 0.95 mm to lid underside |
 | U1 core inductor L1, on `F.Cu` | 1.00 | 3.85 → 4.85 | 0.45 mm to lid underside |
 | `ES1-O2-25-01` square body (11.5 × 11.5 mm) | 4.80 | +3.85 → −0.95 | cradled by 1.0 mm shroud floor (`Z = −1.95..−0.95`) |
@@ -55,10 +56,11 @@ KiCad frame mapping (same as the [fwair card](../../fwair/pcb/placement-plan.md)
 
 All assembled main-board parts sit on `F.Cu`. The `0.60 mm` `o2-bridge` PCB
 flat-solders onto `J1` on `F.Cu` across the front U-cutout, and the
-`ES1-O2-25-01` sensor plugs upward from underneath through three `Ø0.70 mm`
-NPTH holes into the `1.27 mm 2×5P H = 2.15 mm` dual-entry SMD female header
-(live pins sit recessed 0.55 mm inside the insulated LCP housing, 0.75 mm below
-the aluminum bay roof).
+`ES1-O2-25-01` sensor plugs upward from underneath through three `Ø0.58 mm`
+NPTH holes into the **Harwin `M50-3150542` (`C6293298`, `H = 2.20 mm`)**
+dual-entry SMD female header (live pins sit recessed `0.60 mm` inside the
+insulated PA6T housing, `0.75 mm` below the aluminum bay roof; shave the
+`0.10 mm` locating-peg nub flush on the underside of the `0.60 mm` bridge PCB).
 
 ## Placement
 
@@ -189,12 +191,16 @@ continuous mode and 4.2 mA peak maximum at 3.3 V. SHT40 average current is
   mechanical anchor, `1.00 × 2.80 mm`) sits on the left wing at `(132.20,
   146.10)`. The separate `0.60 mm` 2-layer `o2-bridge` PCB (16.0 mm wing span,
   8.4 × 6.0 mm center island) flat-solders onto `J1` using PTH-linked dual-side
-  pads (no castellated-hole surcharge) and carries one Taobao/LCSC-available
-  **`1.27 mm 2×5P H = 2.15 mm` dual-entry / bottom-entry SMD female header**
-  (pins 1, 5, 9 of Row 1 over three `Ø0.70 mm` NPTH holes = exact `2.54 mm`
-  `C / S / R` pitch). Trim the sensor's 3.5 mm pins to **~2.20 mm** so they
-  engage 1.60 mm inside the socket while staying recessed 0.55 mm below the
-  insulated LCP top (`Z = +6.05 mm`). Never solder directly to sensor pins.
+  pads (no castellated-hole surcharge) and carries one JLCPCB in-stock
+  **Harwin `M50-3150542` (`C6293298`, `1.27 mm 2×5P H = 2.20 mm` dual-entry /
+  bottom-entry SMD female header)** (pins 1, 5, 9 of Row 1 over three `Ø0.58 mm`
+  NPTH holes = exact `2.54 mm` `C / S / R` pitch, plus `2× Ø0.70 mm` locating-peg
+  NPTH holes at `X = ±1.905 mm`). Trim the sensor's 3.5 mm pins to **~2.20 mm**
+  so they engage `1.60 mm` inside the socket (well past `M50-315`'s `0.95 mm`
+  contact point) while staying recessed `0.60 mm` below the PA6T top
+  (`Z = +6.05 mm`). Shave the `0.10 mm` locating-peg nub flush on the underside
+  of the `0.60 mm` bridge PCB before plugging in the cell. Never solder directly
+  to sensor pins.
 - U5 is a TI `TLV2333IDGKR` (`C527573`, VSSOP-8, 1.1 mm max, zero-drift
   15 µV max offset, 17 µA/ch, 1.8–5.5 V; pin-compatible alternate:
   `OPA2391DGKR` `C44383322`). Op-amp A is the potentiostat and op-amp B is the
@@ -236,7 +242,7 @@ continuous mode and 4.2 mA peak maximum at 3.3 V. SHT40 average current is
 | `ES1-O2-25-01` circular inlet boss (`Ø6.0 mm`) | 1.00 (`Z = −0.95 → −1.95`) |
 | 1.0 mm bottom protective shroud around square body | 0.00 extra Z (flush at `Z = −1.95`) |
 | `o2-bridge` PCB (`0.60 mm` FR4 on `F.Cu`) | `Z = +3.85 → +4.45` (clears stock lid) |
-| `1.27 mm 2×5P H = 2.15 mm` bottom-entry SMD header | `Z = +4.45 → +6.60` (LCP insulator; pins at `+6.05`) |
+| Harwin `M50-3150542` (`C6293298`) dual-entry SMD header | `Z = +4.45 → +6.65` (PA6T insulator; pins at `+6.05`) |
 | Total card height (`+6.80` to `−1.95`) | **8.75** (**1.95 mm** below `Z = 0`) |
 | Framework laptop rubber-feet desk gap (typical) | ~2.8–3.0 (~0.85–1.05 mm safety margin) |
 
@@ -285,10 +291,10 @@ active parts** remain to order for the PCB:
     span × 6.0 mm center island): order on JLCPCB's standard 0.6 mm 2-layer tier
     as a **1 × 2 V-cut / mouse-bite panel (`16.0 × 12.0 mm` ≥ JLCPCB's 10 × 10 mm
     minimum board size)**.
-  - 1× **`1.27 mm 2×5P H = 2.15 mm` (2.0–2.2 mm) dual-entry / bottom-entry SMD
-    female header** — search Taobao for `1.27 2*5P 双排 贴片排母 塑高2.1mm 下插`
-    (or `双面插`, confirm open bottom & `H ≤ 2.2 mm`, `D = 4.5–5.0 mm` lead
-    span; global drop-ins: GCT `BD050-10-A-0-0500-L-D`, Harwin `M50-3150545`).
+  - 1× **Harwin `M50-3150542`** (**LCSC/JLCPCB `C6293298`**, `1.27 mm 2×5P
+    H = 2.20 mm` dual-entry / bottom-entry SMD female header, in stock for
+    JLCPCB SMT; pegless drop-ins on the same pads: GCT `BD050-10-A-0-0500-L-D`
+    or Taobao `1.27 2*5P 双排 贴片排母 塑高2.1mm 下插` / `双面插`).
   - EC Sense `01-ES1-O2-25-01` bare O₂ cell (Taobao in stock; trim 3.5 mm pins
     to ~2.20 mm before plugging into `o2-bridge` — never solder directly to
     sensor pins).

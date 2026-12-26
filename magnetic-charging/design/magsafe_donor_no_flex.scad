@@ -6,22 +6,21 @@
 //   Y = 0 is the mating face, with the assembly extending toward +Y.
 //   Z = 0 is the underside of the carrier PCB / mounting ears.
 //
-// The USB-C-scaled photos show a thin carrier PCB with two front mounting
+// The card-scaled photos show a thin carrier PCB with two front mounting
 // holes, a raised MagSafe receptacle shell, a recessed mating slot, and the
 // original cable/flex leaving at the rear.  Dimensions are photo-derived
 // study values, not caliper measurements.
 
 module magsafe_donor_no_flex(
-    body_width = 25.0,
-    body_depth = 17.0,
+    body_width = 21.0,
+    body_depth = 14.0,
     body_height = 3.3,
-    hole_spacing = 13.25,
-    hole_d = 2.7,
+    hole_spacing = 11.3,
+    hole_d = 2.2,
     hole_y = 2.5
 ) {
-    // The thin carrier/mounting span is 22.6 mm in the top photo.  The
-    // raised shell is about 25 mm wide and the measured face is 25.5 mm.
-    carrier_width = min(body_width, 22.6);
+    // Use the visible flange span as a proxy for the hidden carrier.
+    carrier_width = min(body_width, 15.0);
     carrier_depth = body_depth;
     carrier_thickness = 0.8;
     hole_spacing = min(hole_spacing, carrier_width - hole_d - 1.4);
@@ -33,16 +32,16 @@ module magsafe_donor_no_flex(
     shell_depth = min(10.5, body_depth - 3.0);
     shell_top = max(body_height, 3.3);
 
-    slot_width = min(14.3, face_width - 8.0);
+    slot_width = min(11.3, face_width - 8.0);
     slot_height = min(1.45, max(shell_top - 1.2, 0.5));
     slot_depth = min(1.15, shell_depth / 3);
-    contact_pitch = 2.2;
+    contact_pitch = 2.0;
     contact_d = 0.55;
 
-    // Reserve the photographed rear flex/connector exit (10.5–11.5 mm in
+    // Reserve the photographed rear flex/connector exit (about 9.2 mm in
     // the photo remeasurement).  The removed Apple flex and its internal
     // terminations remain unmodeled.
-    tail_width = min(11.0, carrier_width - 2.0);
+    tail_width = min(9.2, carrier_width - 2.0);
     tail_depth = min(4.5, max(body_depth - shell_depth, 0.5));
     tail_z = 0.08;
 

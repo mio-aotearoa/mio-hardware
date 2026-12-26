@@ -6,7 +6,7 @@ Research and CAD for a Framework Laptop expansion card that accepts a MagSafe 3 
 
 - [Expansion card dimensions, MagSafe board research, and package notes](research/framework-expansion-card-dimensions.md)
 - [Measurement checklist](research/measurement-checklist.md)
-- [Photo measurements from the USB-C-box pictures](research/photo-measurements.md)
+- [Donor measurements using the pink USB-C Expansion Card](research/photo-measurements.md)
 - [Earlier Rev 0.3 package study](research/package-rev-0.3.md)
 - [Power-path feasibility notes](research/power-path.md)
 - [Rev 0.4 extended-shell fit-check CAD](design/README.md)

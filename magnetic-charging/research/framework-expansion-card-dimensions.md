@@ -8,13 +8,13 @@ Establish the mechanical envelope and evidence needed to design a magnetic charg
 
 The supplied photos match a MacBook MagSafe 3 DC-in board. Earlier notes identified the likely replacement part as iFixit **821-03504**, used on 14-inch and 16-inch MacBook Pro models from 2021 through 2023, including A2992. iFixit's repair guides show the receptacle board detaching from the logic board by a press connector and being held to the chassis with two screws, plus two set screws. That is a useful load-path precedent: the magnetic receptacle needs a rigid enclosure mount, with its flex carrying signals rather than cable-pull loads. The board marking is still not readable, so confirm the revision on the actual part before using a pinout or ordering a replacement.
 
-The first keyboard photo has no reliable scale. Two later photos include a Framework USB-C card box with the card's USB-C plug visible, which gives a usable but imperfect scale. Photo estimates are recorded in [photo measurements](photo-measurements.md). The remeasurement puts the metal body width near 25 mm and the full flange-to-rear projection near 16–17 mm. The [Rev 0.4 fit-check](../design/README.md#rev-04-fit-check) uses these as study dimensions pending calipers.
+The two photos below use the pink Framework USB-C Expansion Card as a 30 × 32 mm scale reference. The [measurements](photo-measurements.md) give a 21.4 mm face and 13.7 mm depth. The [Rev 0.4 fit-check](../design/README.md#rev-04-fit-check) rounds these to 21.5 × 14 mm pending caliper checks.
 
 ![User-provided photo of the suspected A2992 MagSafe 3 DC-in board](assets/a2992-magsafe-board-photo.png)
 
-![Top view of the MagSafe board beside a Framework USB-C card box](assets/magsafe-board-top-with-usb-c-box.png)
+![Top view of the MagSafe board beside a pink Framework USB-C Expansion Card](assets/magsafe-board-top-with-usb-c-box.png)
 
-![Face view of the MagSafe receptacle beside a Framework USB-C card box](assets/magsafe-receptacle-face-with-usb-c-box.png)
+![Face view of the MagSafe receptacle beside a pink Framework USB-C Expansion Card](assets/magsafe-receptacle-face-with-usb-c-box.png)
 
 ## Research result and design decision
 
@@ -29,7 +29,7 @@ Rev 0.2 closed the front wall and kept the unmeasured 26 × 6 mm donor proxy. Ph
 - Custom PCB: **26 × 16.4 × 0.8 mm**, with bosses moved to `y = 17.1 mm` because the stock `y = 10.5 mm` bosses collide with the deeper bay. The USB-C end has two **0.8 × 4.0 mm** corner notches to clear the shell latch ribs.
 - Cavity height under the reference lid: **3.8 mm**. The 3.3 mm donor proxy sits on a **0.25 mm seat** on the cavity floor, so it stays centred with 0.25 mm to the lid above. Only 1.45 mm sits above the PCB for components.
 
-These Rev 0.3 sizes are photo-derived study values, not caliper measurements. See [package Rev 0.3](package-rev-0.3.md). A receptacle face near the 28 mm photo estimate would be wider than the 27 mm cavity. Rev 0.4 adds 5 mm at the exposed end to accommodate the full donor projection while preserving the laptop-side geometry and the 16.4 mm main-board depth. The reference lid module is still marked incomplete in Framework's source.
+These Rev 0.3 sizes are photo-derived study values, not caliper measurements. See [package Rev 0.3](package-rev-0.3.md). The current 21.5 mm face gauge leaves 2.75 mm per side in the 27 mm cavity when centred. Rev 0.4 adds 2 mm at the exposed end to accommodate the full donor projection while preserving the laptop-side geometry and the 16.4 mm main-board depth. The reference lid module is still marked incomplete in Framework's source.
 
 Unofficial connector listings describe a MagSafe 3 receptacle around 14.2 mm wide and 3.3 mm tall, and a cable plug around 13.2 mm wide and 4.5 mm thick. Those figures are not used as controlling dimensions. They do show why height is the tight axis: a 3.3 mm receptacle already consumes most of the 3.8 mm cavity.
 

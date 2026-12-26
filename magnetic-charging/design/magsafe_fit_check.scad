@@ -26,18 +26,17 @@ assembly_candidate = "flex_tail";
 
 // Allow the full flange-to-rear photo projection while keeping the
 // laptop-side rails, plug and PCB datums. The exposed end grows forward.
-donor_board_width = 25.0;
-donor_board_depth = 17.0;
+donor_board_width = 21.0;
+donor_board_depth = 14.0;
 donor_board_thickness = 3.3;
-front_extension = 5.0;
-// Midpoints of the remeasured estimates. Use 16.3 for the earlier spacing
-// when printing a comparison gauge. Check the flange before using screws.
-donor_hole_spacing = 13.25;
-donor_hole_d = 2.7;
+front_extension = 2.0;
+// Card-scaled flange gauge. Verify before attempting screw retention.
+donor_hole_spacing = 11.3;
+donor_hole_d = 2.2;
 // The donor proxy sits on a raised seat, so it stays centred in the cavity
 // and has 0.25 mm to the lid above.
 donor_seat_height = 0.25;
-// Generous trial opening. Photo pin-slot is ~14.3 mm, but plug size and
+// Generous trial opening. Photo pin-slot is ~11.3 mm, but plug size and
 // face height are still unmeasured, so the fit-check stays oversized.
 port_opening_width = 20.0;
 port_opening_height = 5.2;
@@ -73,10 +72,11 @@ donor_hole_y = donor_y + 2.5;
 // Provisional locating posts for the dummy donor. Caliper the flange
 // before settling the post spacing, hole dimensions, and fasteners.
 donor_post_d = donor_hole_d - 0.2;
-donor_pilot_d = 1.5;
+// A 1.5 mm pilot would leave only 0.25 mm of wall in a 2 mm post.
+donor_pilot_d = 0;
 donor_pilot_bottom = 0.8;
 // Posts run from the cavity floor through the donor board thickness, so the
-// donor board can slide over them and be retained by screws from above.
+// donor board can slide over the solid locating posts for a dry fit.
 donor_post_height = donor_z + donor_board_thickness - cavity_floor;
 // The lid gets two pockets for the screw heads. Donor top is at 5.05 mm and
 // the pocket ceiling is at 6.2 mm, so heads up to 1.1 mm tall fit.
@@ -157,12 +157,13 @@ module fit_check_base() {
         }
 
         // Blind screw pilots through the posts, seat, and base floor.
-        for (x = [base[0] / 2 - donor_hole_spacing / 2,
-                  base[0] / 2 + donor_hole_spacing / 2])
-            translate([x, donor_hole_y, donor_pilot_bottom])
-                cylinder(d=donor_pilot_d,
-                         h=donor_z + donor_board_thickness - donor_pilot_bottom,
-                         $fn=24);
+        if (donor_pilot_d > 0)
+            for (x = [base[0] / 2 - donor_hole_spacing / 2,
+                      base[0] / 2 + donor_hole_spacing / 2])
+                translate([x, donor_hole_y, donor_pilot_bottom])
+                    cylinder(d=donor_pilot_d,
+                             h=donor_z + donor_board_thickness - donor_pilot_bottom,
+                             $fn=24);
     }
 }
 

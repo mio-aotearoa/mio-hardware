@@ -33,7 +33,7 @@ USB-C adapter → Apple MagSafe 3 cable → donor receptacle and flange
 
 Both candidates place input protection, conversion and the PD source on one rigid main board. Candidate A brings a rigid tongue directly to the donor and needs a measured seating plane and a clear approach to the terminals. Candidate B uses a separate, passive flex tail that accommodates height and position differences. Candidate B is the current electrical layout, with replaceable insulated leads as a bench fixture. The mechanical comparison is in the [Rev 0.4 fit-check](../design/README.md#two-candidates).
 
-At a 17 mm donor study depth, a 32 mm body leaves only **11.4 mm** of rigid PCB depth, about 30% less board area than the **16.4 mm** layout. The default [Rev 0.4 shell](../design/README.md#rev-04-fit-check) adds 5 mm on the exposed end to retain that board area and its laptop-side datums. The roof clearance above the PCB stays **1.45 mm**. Confirm real fit and thermal feasibility before choosing parts or committing to a power rating.
+At a 14 mm donor study depth, a 32 mm body leaves only **14.4 mm** of rigid PCB depth, about 12% less board area than the **16.4 mm** layout. The default [Rev 0.4 shell](../design/README.md#rev-04-fit-check) adds 2 mm on the exposed end to retain that board area and its laptop-side datums. The roof clearance above the PCB stays **1.45 mm**. Confirm real fit and thermal feasibility before choosing parts or committing to a power rating.
 
 ## Laptop-side power source
 

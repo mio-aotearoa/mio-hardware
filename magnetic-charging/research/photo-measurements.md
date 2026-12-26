@@ -1,8 +1,31 @@
 # Photo measurements
 
-These numbers are pixel estimates from two phone photos. They are not caliper measurements and are not controlling CAD dimensions.
+## Current card-based estimates
 
-Scale object: the USB-C plug of a Framework USB-C Expansion Card, sticking out of its box. USB-IF plug width is **8.25 mm**. Each photo is scaled independently.
+The pink shell is the Framework USB-C Expansion Card. Its outer top edges define a nominal **30 × 32 mm** rectangle. Use the [top photo](assets/magsafe-board-top-with-usb-c-box.png) for the flange and the [face photo](assets/magsafe-receptacle-face-with-usb-c-box.png) for the opening. The filenames retain the original “box” description.
+
+Run `python3 research/measure_donor.py` from `magnetic-charging/` to reproduce the measurements. The script maps each photo’s four outer pink corners to the card rectangle using a separate perspective transform, then measures distances between mapped endpoints. It excludes the USB-C plug and the vertical front wall from the reference rectangle.
+
+| Feature | Rectified estimate (mm) | CAD gauge (mm) |
+| --- | ---: | ---: |
+| Metal body width | 20.7 | 21 |
+| Face width | 21.4 | 21.5 |
+| Flange to rear metal edge, excluding flex | 13.7 | 14 |
+| Flange width | 15.0 | 15 |
+| Mounting-hole centres | 11.25 | 11.3 |
+| Hole diameter | 2.23 | 2.2 |
+| Slot width | 11.3 | 11.3 |
+| Contact pitch, four intervals | 7.83 / 4 | 2 |
+| Flex pair at exit | 9.1 | 9.2 |
+| Inner spot pitch on back | 7.52 / 4 | Unassigned |
+
+The transform corrects perspective on the card plane only. The donor sits at a different height, and the face is vertical. Horizontal spans on the face are approximate. Rounded corners and extrapolation beyond the card especially affect depth. The decimals show how the gauge was chosen, not measurement accuracy. Thickness (3.3 mm), hole offset from the face (2.5 mm), hidden carrier shape and terminal geometry remain assumptions. Verify with [calipers](measurement-checklist.md) before fixing the mount or laying out donor pads.
+
+## Earlier USB-C plug estimates (superseded)
+
+The following measurements and annotated crops document the earlier scaling method. Use the card-based table above for the current fit check.
+
+Scale object: the USB-C plug of a Framework USB-C Expansion Card, projecting from the pink shell. USB-IF plug width is **8.25 mm**. Each photo is scaled independently.
 
 - Top view: [`magsafe-board-top-with-usb-c-box.png`](assets/magsafe-board-top-with-usb-c-box.png)
 - Face view: [`magsafe-receptacle-face-with-usb-c-box.png`](assets/magsafe-receptacle-face-with-usb-c-box.png)
@@ -39,7 +62,7 @@ Rev 0.3 uses a labeled study envelope derived from these estimates. Calipers are
 | Receptacle face height | face | 48 px | not converted | Same-photo vertical scale is foreshortened. |
 | Pin-slot height | face | 18 px | not converted | Same vertical-scale problem. |
 
-## Direct-solder design remeasurement
+## Direct-solder design remeasurement (superseded)
 
 I remeasured the original 964 × 1280 images at the outer metal edges of the USB-C plug. The visible shell spans about **96 px in the top photo** and **72 px in the face photo**, giving independent approximate scales of 0.086 and 0.115 mm/px. These scales differ from the earlier annotated crops. The ranges below absorb edge-picking uncertainty and are approximate image projections. The reference and donor sit at different distances from the camera, so the ranges do not bound the true dimensions.
 
@@ -58,7 +81,7 @@ I remeasured the original 964 × 1280 images at the outer metal edges of the USB
 
 The top photo shows five bright spots between two darker features, with a larger bright spot outboard of each dark feature. Their electrical functions and the flex attachment under the housing remain unverified. The visible inner row is useful for planning probe access. It cannot establish a solder footprint or pin mapping. A straight-on photo after exposure of the flex terminations, with a ruler in the same plane, would resolve the attachment geometry.
 
-The newer measurement spans the full flange-to-metal silhouette. The earlier 10.4 mm value covers a shorter image segment. The 13–13.5 mm hole-spacing estimate also disagrees with the earlier 16.3 mm. Rev 0.4 uses the deeper 17 mm envelope and a 13.25 mm spacing gauge for a provisional fit check. Compare the gauge to the actual flange before setting the final bosses. The custom main-board J1 landings use independent pad numbering and spacing.
+The newer measurement spans the full flange-to-metal silhouette. The earlier 10.4 mm value covers a shorter image segment. The 13–13.5 mm hole-spacing estimate also disagrees with the earlier 16.3 mm. The initial Rev 0.4 model used the deeper 17 mm envelope and a 13.25 mm spacing gauge for a provisional fit check. Compare the gauge to the actual flange before setting the final bosses. The custom main-board J1 landings use independent pad numbering and spacing.
 
 ## What the photos show about the board
 
@@ -67,7 +90,7 @@ The newer measurement spans the full flange-to-metal silhouette. The earlier 10.
 - The flex leaves the bottom of the board and ends in a flat press connector.
 - The board marking on the flex/body is still not readable enough to confirm 821-03504 or any other revision.
 
-## Package implication
+## Historical package implication
 
 Rev 0.2 reserved a **6.0 mm** donor-bay depth and a **26.0 mm** board width. The photo estimates put body width near 25 mm and board-body depth at least about 10 mm, with the flex extending further. Rev 0.3 therefore studies a **25.0 × 12.0 mm** donor bay, moves the PCB bosses off `y = 10.5 mm`, and shortens the dummy PCB. See [package Rev 0.3](package-rev-0.3.md).
 

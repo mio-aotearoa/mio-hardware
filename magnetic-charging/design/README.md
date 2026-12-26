@@ -2,14 +2,14 @@
 
 ## Rev 0.4 fit-check
 
-Open [magsafe_fit_check.scad](magsafe_fit_check.scad) in OpenSCAD. The default configuration uses a **25 × 17 × 3.3 mm** donor study envelope. Width and depth come from the [photo remeasurement](../research/photo-measurements.md#direct-solder-design-remeasurement). The donor model is a thin 22.6 mm carrier PCB with two front mounting ears and holes, a raised 25 mm MagSafe receptacle shell, a recessed five-contact mating opening, and a short rear tail; thickness and hole placement remain study assumptions. The dummy uses **13.25 mm** hole spacing and **2.7 mm** diameter for comparison with the actual flange. Set `donor_hole_spacing=16.3` to make the previous spacing gauge.
+Open [magsafe_fit_check.scad](magsafe_fit_check.scad) in OpenSCAD. The [card-based estimates](../research/photo-measurements.md#current-card-based-estimates) give a **21.5 × 14 × 3.3 mm** maximum donor envelope including the face. The metal body is 21 mm wide. Thickness is provisional. Check the 11.3 mm hole spacing and 2.2 mm diameter against the donor. The 2 mm locating posts are solid for dry fitting. The earlier screw trial is available with `donor_pilot_d=1.5`, but it leaves just 0.25 mm of radial wall. Verify the flange and fastener geometry before testing screws.
 
 | Configuration | Body length | Length with bezel | Rigid PCB envelope |
 | --- | ---: | ---: | ---: |
-| Rev 0.4 extended front, default | 37 mm | 38 mm | 26 × 16.4 mm |
-| Stock-length comparison, `front_extension=0` | 32 mm | 33 mm | 26 × 11.4 mm |
+| Rev 0.4 extended front, default | 34 mm | 35 mm | 26 × 16.4 mm |
+| Stock-length comparison, `front_extension=0` | 32 mm | 33 mm | 26 × 14.4 mm |
 
-The extension adds 5 mm at the exposed MagSafe end. The laptop-side rails, latch geometry, USB-C location, and PCB envelope retain their reference coordinates. In the default configuration the PCB begins at card Y = 14.1 mm, its relocated bosses are at card Y = 17.1 mm (board Y = 13.4 mm), and J1 is at card Y = 16.3 mm. The stock-length comparison has its own dummy PCB and boss positions. The 20 × 5.2 mm opening remains a generous fit gauge for the magnetic plug.
+The extension adds 2 mm at the exposed MagSafe end. The laptop-side rails, latch geometry, USB-C location, and PCB envelope retain their reference coordinates. In the default configuration the PCB begins at card Y = 14.1 mm, its relocated bosses are at card Y = 17.1 mm (board Y = 13.4 mm), and J1 is at card Y = 16.3 mm. The stock-length comparison has its own dummy PCB and boss positions. The 20 × 5.2 mm opening remains a generous fit gauge for the magnetic plug.
 
 ### Two candidates
 
@@ -24,11 +24,13 @@ Develop B first because its tail accommodates the likely height change and prese
 
 ## Donor without Apple flex
 
-The [standalone OpenSCAD donor](magsafe_donor_no_flex.scad) models the photographed Apple 821-03504 / 821-03838 assembly as a thin 22.6 mm carrier PCB with two front mounting ears and holes, a raised 25 mm central MagSafe receptacle shell, a recessed mating opening with five contacts, and a low-profile rear cable/press-connector tail. Both assembly candidates use this same model. The nominal study envelope remains 25 × 17 × 3.3 mm, with a 25.5 mm face and provisional 13.25 mm hole spacing; the modeled carrier width is 22.6 mm. At the default seat, the model's mating face is 2.7 mm behind the bezel front. Verify that the real plug reaches the contact face and seats fully. The donor's rear termination geometry stays open for measurement. The stock Framework bosses at card Y = 10.5 mm sit inside the donor bay, so the Rev 0.4 shell and both KiCad candidates relocate the PCB bosses to card Y = 17.1 mm (board Y = 13.4 mm). Verify that relocation and the mounting ears against the real shell. See the [paired KiCad symbol and orientation notes](../pcb/README.md#donor-symbol-and-3d-model).
+Both candidates use the [standalone OpenSCAD donor](magsafe_donor_no_flex.scad). The 15 mm flange span approximates the hidden carrier width. The five contacts use a 2 mm pitch in an 11.3 mm slot. At the default seat, the model's mating face is 2.7 mm behind the bezel front. Verify that the real plug reaches the contact face and seats fully. The donor's rear termination geometry stays open for measurement. The stock Framework bosses at card Y = 10.5 mm sit inside the donor bay, so the Rev 0.4 shell and both KiCad candidates relocate the PCB bosses to card Y = 17.1 mm (board Y = 13.4 mm). Verify that relocation and the mounting ears against the real shell. See the [paired KiCad symbol and orientation notes](../pcb/README.md#donor-symbol-and-3d-model).
 
 ## Build both prototypes
 
-With Python 3, OpenSCAD and KiCad 10 on PATH, run from the repository root or from `magnetic-charging/`:
+From the repository root, run `make -C magnetic-charging stl` with OpenSCAD to regenerate the fit-check parts in `magnetic-charging/build/stl/`.
+
+For both complete prototype packages, run these commands from the repository root with Python 3, OpenSCAD and KiCad 10 on PATH.
 
 ```sh
 make -C magnetic-charging check

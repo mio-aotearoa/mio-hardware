@@ -5,9 +5,9 @@
 	(uuid "d6fc19db-9966-59ee-aeab-5dce22d49315")
 	(paper "A4")
 	(title_block
-		(title "FW16 Free USB-A Dual Expansion Card - REV 1.0")
-		(date "2026-12-22")
-		(rev "1.0")
+		(title "FW16 Free USB-A Dual Expansion Card - REV 1.1")
+		(date "2026-12-27")
+		(rev "1.1")
 		(comment 1 "ROUTED DESIGN - trimmed receptacle sample fit and flex mapping NOT verified on hardware")
 	)
 	(lib_symbols
@@ -4254,7 +4254,7 @@
 		(at 96.52 161.29000000000002)
 		(uuid "4e955373-902c-5587-a1aa-4ad1514522a2")
 	)
-	(text "FW16 FREE USB-A DUAL EXPANSION CARD - REV 1.0 SCHEMATIC"
+	(text "FW16 FREE USB-A DUAL EXPANSION CARD - REV 1.1 SCHEMATIC"
 		(exclude_from_sim no)
 		(at 30 18 0)
 		(effects
@@ -4265,7 +4265,7 @@
 		)
 		(uuid "77863944-1aed-55da-89bb-7f4d0995de1f")
 	)
-	(text "REV 1.0. Both boards are placed and routed; trimmed receptacle sample fit and flex mapping are not verified on hardware."
+	(text "REV 1.1. Both boards are placed and routed; trimmed receptacle sample fit and flex mapping are not verified on hardware."
 		(exclude_from_sim no)
 		(at 30 24 0)
 		(effects

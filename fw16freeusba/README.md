@@ -1,6 +1,6 @@
 # FW16 dual USB expansion card recreation
 
-This repository is **rev 1.0 of a routed, two-board design**. It is not yet
+This repository is **rev 1.1 of a routed, two-board design**. It is not yet
 verified on hardware. The design models the Framework Laptop 16 forum concept
 with a USB-C expansion-card plug and an additional USB 2.0 Type-A port fed
 from an unused Input Module interface. The source post's five images are in
@@ -17,7 +17,7 @@ path, and the USB-C signal integrity are not verified.
 routed footprints for the framework Molex 1054440001 USB-C host plug (J1),
 the trimmed Amphenol 12402075E512A USB-C receptacle (J2), the trimmed Heling
 UB21F-B011-HLRG23-P USB-A receptacle (J3), the Molex 503480-0800 8-pin FPC
-connector (J4), the Coilcraft 0805USB-901MLC common-mode choke (L1), the ST
+connector (J4, Molex SD-503480-001 land pattern with the nail pads offset 2.5 mm toward the cable entry), the Coilcraft 0805USB-901MLC common-mode choke (L1), the ST
 USBLC6-2SC6 ESD array (D2), the Littelfuse 0805L050WR PTC fuse (F1), and the
 DNP BOARD_ID pull-down R1. The board uses 0.15 mm tracks, 0.4/0.2 mm vias,
 0.12 mm clearance, 0.2 mm copper-to-edge clearance, and 0.8 mm thickness. Both
@@ -31,13 +31,15 @@ physical fit check on purchased samples. The board outline has the front
 connector cutouts, the inboard rail step and J1 plug tab, and two 2.2 mm
 mounting cutouts at (1.7, 19.5) and (24.3, 19.5) mm. It has no lock-pin hole.
 
-`flex_pcb.kicad_sch` and `flex_pcb.kicad_pcb` are rev 1.0 of the flex cable.
+`flex_pcb.kicad_sch` and `flex_pcb.kicad_pcb` are rev 1.1 of the flex cable.
 The board uses the low-confidence 32 x 38 mm photo-estimated perimeter, a
 2 x 4 pogo pad footprint at the wide end (J5, 2.0 mm pitch, 1.5 mm pads), and
-eight 0.30 x 1.80 mm contact fingers at 0.50 mm pitch at the narrow end (J6).
-Eight single-layer F.Cu traces connect the nets `/FPC_1` to `/FPC_8`. The
-flex is 0.12 mm thick in KiCad; the 0.30 mm stiffener at J6 is marked on the
-fab layer but is not modeled. The pogo orientation, flex stack-up, bend
+a 4.50 mm wide insertion tongue at the narrow end (J6) with eight
+0.35 x 2.00 mm gold contact fingers at 0.50 mm pitch. Eight single-layer
+F.Cu traces connect the nets `/FPC_1` to `/FPC_8`. The flex is 0.12 mm thick
+in KiCad; the required 0.30 ± 0.05 mm total thickness including a
+4.50 x 3.00 mm polyimide stiffener at J6 is marked on the fab layer but is
+not modeled. The pogo orientation, flex stack-up, bend
 radius, and insertion direction are not verified.
 
 ## Model
@@ -112,11 +114,17 @@ checks below are complete.
   through-hole. `J1` and `J2` have pads on both faces: order double-sided SMT
   or hand-solder those two. Use `BOM.csv` for the MPNs; the schematic BOM has
   no manufacturer part numbers.
-- **Flex board:** one `F.Cu` copper layer, `0.12 mm` thick, 32 × 38 mm
-  photo-estimated outline, no holes. Ask for a `0.30 mm` polyimide stiffener,
-  `4.50 × 3.00 mm`, at the `J6` contact fingers (`y = 0` end). The stiffener
-  note is on the `F.Fab` Gerber (`flex_pcb-F_Fab.gbr`). The flex is bare copper
-  with no parts; the position CSV lists `J6` only and is for reference.
+- **Flex board:** one `F.Cu` copper layer, `0.12 mm` body, 32 × 38 mm
+  photo-estimated outline, no holes. Order a polyimide stiffener
+  `4.50 × 3.00 mm` (3 mm minimum length) on the back at the `J6` contact
+  fingers so the insertion end is `0.30 ± 0.05 mm` total thickness. The
+  insertion cable width is `4.50 ± 0.05 mm` with `2-R0.3` tip corners; the
+  eight fingers are `0.35 × 2.00 mm` exposed/gold-plated pads at `0.50 mm`
+  pitch, flush with the insertion edge by design (Molex SD-503480-001
+  applicable FPC dimension). `flex_pcb.kicad_dru` exempts only `J6` from the
+  edge-clearance rule. The stiffener note is on the `F.Fab` Gerber
+  (`flex_pcb-F_Fab.gbr`). The flex is bare copper with no parts; the position
+  CSV lists `J6` only and is for reference.
 - **Verify the flex before ordering:** the outline, `J5`/`J6` orientation, pin
   1, stack-up and bend path are not verified. See the blockers below.
 

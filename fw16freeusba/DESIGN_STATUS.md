@@ -1,11 +1,42 @@
 # Design status and fabrication gate
 
-**Status: rev 1.0 routed design; not verified on hardware.** Both PCBs are
+**Status: rev 1.1 routed design; not verified on hardware.** Both PCBs are
 placed and routed. `make check` passes: ERC 0 errors on both schematics, DRC
 0 violations with full severity and schematic parity on both boards, and STL
 export succeeds. The design is still not a fabrication release because the
 trimmed receptacle fit, flex orientation and stack-up, and several connector
 and laptop interface questions need physical checks.
+
+## Rev 1.1 production package pass (2026-12-27)
+
+- **J4 Molex 503480-0800 footprint and placement corrected against
+  SD-503480-001.** The two nail pads (0.30 x 1.00 mm) were on the contact pad
+  row; they are now offset 2.50 mm toward the cable entry side, with the body
+  and courtyard corrected to the 5.70 x 3.60 mm housing. The old placement at
+  (20.8, 23.0) put the real housing over the mounting hole at (24.3, 19.5);
+  J4 is now at (20.8, 24.0), and the affected J4 fan-out tracks on `F.Cu` and
+  `B.Cu` and one `GND` via were rerouted. Library and embedded footprint now
+  match. DRC: 0 violations, 0 unconnected pads, 0 schematic parity issues.
+- **J6 flex insertion end corrected to the Molex FPC dimensions.** The outline
+  at `y = 0` was 9 mm wide; it is now a 4.50 mm wide tongue with 2-R0.3 tip
+  corners that tapers to the 9 mm neck. The eight fingers are now
+  `0.35 x 2.00 mm` at `0.50 mm` pitch, spanning `y = 0` to `2.00 mm` from the
+  tip; the routes to them start at `y = 1.0`. The `F.Fab` note and schematic
+  now state `0.30 ± 0.05 mm` total thickness including the `4.50 x 3.00 mm`
+  polyimide stiffener (3 mm minimum), not "0.30 mm stiffener". A new
+  `flex_pcb.kicad_dru` rule lets the `J6` fingers reach the insertion edge and
+  applies to `J6` only. DRC: 0 violations, 0 unconnected pads, 0 schematic
+  parity issues.
+- **Pogo footprint cleanup.** `PogoPads_2x4_P2.0mm` was rewritten in current
+  KiCad format with unique UUIDs (the eight pads previously shared one ID).
+- **Mechanical placeholder and documentation.** `dual_usb_expansion.scad`
+  `fpc_w` is now 4.5 mm and the side slot is at `y = 23` (24 mm in card
+  coordinates), and the PCB mounting holes are 2.2 mm to match the board and
+  template. `BOM.csv`, `README.md`, `MEASUREMENTS.md` and the schematic title
+  blocks were updated to rev 1.1 (2026-12-27).
+- **Fab package verified.** `make fab` regenerates Gerbers, drill files, drill
+  report/map, assembly BOM/position files, schematic PDFs and zips under
+  `build/fab/`; these outputs are git-ignored and regenerated, not committed.
 
 ## Fabrication readiness pass (2026-12-26)
 
@@ -28,7 +59,7 @@ and laptop interface questions need physical checks.
   separated PTH/NPTH drills with maps and a report, and writes BOM, position
   CSV, schematic PDF and a zip per board under `build/fab/`.
 
-## Rev 1.0 changes (2026-12-22)
+## Rev 1.0 changes (2026-12-22; J4/J6 superseded by rev 1.1)
 
 - **Trimmed receptacle footprints.** J2 Amphenol 12402075E512A removes the
   outer-upper, outer-lower, and lower-inner shield slot rows; it keeps the
@@ -79,9 +110,10 @@ and laptop interface questions need physical checks.
    not published by the forum author.
 2. **Flex interface.** Confirm the 503480-0800 pin 1 orientation, J4 pad
    side, J5 pogo orientation, and the Mid Plate connector mapping with a
-   continuity check on the target laptop. Verify the flex stack-up, 0.3 mm
-   stiffener, 4.5 mm cable width, bend radius, tail length, and clearance to
-   the enclosure and Mid Plate. The photo-estimated outline is about ±3 mm.
+   continuity check on the target laptop. Verify the flex stack-up, 0.30 ± 0.05 mm
+   total thickness at the insertion end (4.50 x 3.00 mm stiffener), 4.50 mm
+   cable width, bend radius, tail length, and clearance to the enclosure and
+   Mid Plate. The photo-estimated outline is about ±3 mm.
 3. **Heling drawing.** The UB21F footprint is based on a family drawing.
    Check it against the purchased UB21F-B011-HLRG23-P sample.
 4. **Electrical tests.** The Molex 1054440001 plug is rated 10 Gbit/s USB

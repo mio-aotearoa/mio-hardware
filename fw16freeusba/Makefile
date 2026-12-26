@@ -6,7 +6,7 @@ FAB   := $(BUILD)/fab
 STL   := $(BUILD)/stl
 BOARDS := normal_pcb flex_pcb
 LAYERS_NORMAL := F.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts
-# The flex F.Fab layer holds the 0.30 mm stiffener note.
+# The flex F.Fab layer holds the 0.30 +/- 0.05 mm total-thickness stiffener note.
 LAYERS_FLEX := F.Cu,F.Paste,F.Silkscreen,F.Mask,Edge.Cuts,F.Fab
 
 .PHONY: check erc drc render bom fab stl preflight clean

@@ -1,0 +1,10 @@
+(version 1)
+# The eight J6 gold fingers are flush with the insertion edge per the Molex
+# SD-503480-001 applicable FPC recommended dimension (exposed conductors
+# start at the insertion tip). A small negative edge clearance lets the
+# rule engine accept the 0.025 mm overlap with the 0.05 mm edge stroke.
+# All other flex copper and silkscreen stay clear of the outline.
+(rule "J6 FPC fingers reach the insertion edge"
+	(condition "A.Parent == 'J6'")
+	(constraint edge_clearance (min -0.05mm))
+)

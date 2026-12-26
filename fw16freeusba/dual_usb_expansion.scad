@@ -73,12 +73,13 @@ boss_r = 2.3;
 // The FPC leaves the PCB underside, exits the right side wall, and routes
 // to the FW16 Mid Plate.
 show_fpc = true;
-fpc_w = 5.0;
+fpc_w = 4.5;
 fpc_t = 0.18;
-// The exit slot moved from 22 mm to 24 mm so the ribbon clears the boss that
-// now sits at the official hole position (y = 20.5, radius 2.3, so it ends at
-// 22.8 mm). The slot stays clear of the shell latch-pin cutout at (25.7, 29.2).
-fpc_exit_y = 24;
+// The slot starts at y = 23 mm (width 4.5 mm, so it spans 23.0 to 27.5 mm)
+// for the Molex 503480-0800 cable at J4, board y = 24 mm (card y = 25 mm).
+// It clears the boss at the official hole position (y = 20.5, radius 2.3, so
+// it ends at 22.8 mm) and the shell latch-pin cutout at (25.7, 29.2).
+fpc_exit_y = 23;
 fpc_z = pcb_z - fpc_t;
 
 // Render the loose parts spaced out for inspection. Set false for installed view.
@@ -234,7 +235,7 @@ module pcb() {
             translate([pcb_x, pcb_y, pcb_z]) cube([pcb_w, pcb_d, pcb_t]);
             for (bx = [boss_x, card_w - boss_x])
                 translate([bx, boss_y, pcb_z - 0.1])
-                    cylinder(d = 2.4, h = pcb_t + 0.2);
+                    cylinder(d = 2.2, h = pcb_t + 0.2);
             translate([usb_c_body_x - connector_clearance,
                        usb_c_body_y - connector_clearance, pcb_z - 0.1])
                 cube([usb_c_body_w + 2 * connector_clearance,

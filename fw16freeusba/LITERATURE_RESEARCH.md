@@ -64,7 +64,7 @@ These parts are project proposals, not the forum author's bill of materials. The
 - A USB-relevant pinout for the Mid Plate connector `10156000-051100LF` is now recorded in `MEASUREMENTS.md`, sourced from the Framework Laptop 16 mainboard interface schematic PDF. It is not continuity-verified.
 - UNE `USB402` is recorded as a candidate 40 Gbit/s USB-C host plug (24-pin board-mount, 5 A VBUS). Its drawing and footprint are not verified.
 - The Coilcraft 0805USB land pattern (pads 0.76 × 0.51 mm, 1.67 mm / 0.87 mm spacing; windings 1–2 and 4–3) is now captured in `fw16freeusba.pretty/CMC_Coilcraft_0805USB.kicad_mod`.
-- The Molex 503480 drawing recommends a 0.3 mm stiffener and 4.5 mm FPC width at the card end; this is proposed for the flex concept only.
+- The Molex 503480 drawing recommends 0.30 ± 0.05 mm total FPC thickness including a 0.30 mm polyimide stiffener and a 4.5 mm FPC width at the card end; this is proposed for the flex concept only.
 - Treat USB-A as USB 2.0 only, as described in the post. Do not infer USB 3.x from the Type-A connector shape.
 - The complete build remains unverified. Main blockers are trimmed connector footprints and placement, FPC pad orientation and flex stack-up, Mid Plate cable mapping, high-speed USB-C routing validation, and the host-plug 10 Gbit/s limit. The KiCad schematic is a connector-level concept only; the protection parts are proposals.
 

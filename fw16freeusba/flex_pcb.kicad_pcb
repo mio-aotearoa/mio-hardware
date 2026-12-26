@@ -299,7 +299,7 @@
 		(layer "F.Cu")
 		(uuid "bf1944e0-60a5-4461-b145-1797875b127c")
 		(at 15.5 0)
-		(descr "FPC contact fingers for Molex 503480-0800 8-position 0.50 mm FPC connector. 8 exposed pads 0.30 x 1.80 mm at 0.50 mm pitch, centres x = -1.75 to +1.75, tip at y = 0, pad span y = 0.20 to 2.00 mm. Cable width 4.50 mm with 0.30 mm polyimide stiffener at the insertion end (Molex SD-503480-001; stiffener area marked on F.Fab). Origin at the insertion tip edge, cable extends toward +Y.")
+		(descr "FPC contact fingers for Molex 503480-0800 8-position 0.50 mm FPC connector (Molex SD-503480-001 applicable FPC recommended dimension). 8 exposed pads 0.35 x 2.00 mm at 0.50 mm pitch, centres x = -1.75 to +1.75, pad span y = 0 to 2.00 mm from the insertion tip. Cable width 4.50 +/- 0.05 mm at the insertion end with 0.30 +/- 0.05 mm total thickness (0.30 mm polyimide stiffener, 3 mm minimum length, on the opposite side), 2-R0.3 tip corners. Origin at the insertion tip centre edge, cable extends toward +Y; FPC mating side is F.Cu.")
 		(tags "FPC fingers Molex 503480-0800 0.5mm 8-pin flex")
 		(property "Reference" "J6"
 			(at 0 4.5 0)
@@ -334,7 +334,7 @@
 				)
 			)
 		)
-		(property "Description" "FPC contact fingers for Molex 503480-0800 8-position 0.50 mm FPC connector. 8 exposed pads 0.30 x 1.80 mm at 0.50 mm pitch, centres x = -1.75 to +1.75, tip at y = 0, pad span y = 0.20 to 2.00 mm. Cable width 4.50 mm with 0.30 mm polyimide stiffener at the insertion end (Molex SD-503480-001; stiffener area marked on F.Fab). Origin at the insertion tip edge, cable extends toward +Y."
+		(property "Description" "FPC contact fingers for Molex 503480-0800 8-position 0.50 mm FPC connector. 8 exposed pads 0.35 x 2.00 mm at 0.50 mm pitch, centres x = -1.75 to +1.75, tip at y = 0, pad span y = 0.00 to 2.00 mm. Cable width 4.50 +/- 0.05 mm with 0.30 +/- 0.05 mm total thickness at the insertion end (polyimide stiffener 3 mm minimum; stiffener area marked on F.Fab) per Molex SD-503480-001. Tip corners 2-R0.3. Origin at the insertion tip edge, cable extends toward +Y."
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -428,7 +428,7 @@
 			(uuid "f94befd4-bde9-47b3-a5c3-a202ca16d2bb")
 		)
 		(fp_text user "PIN 1"
-			(at -1.75 2.7 0)
+			(at -0.5 2.8 0)
 			(layer "F.SilkS")
 			(uuid "720948cf-4515-429a-9eb2-46648bb337dd")
 			(effects
@@ -438,7 +438,7 @@
 				)
 			)
 		)
-		(fp_text user "stiffener 0.30 mm, 4.50 x 3.00 mm"
+		(fp_text user "FPC+stiffener 0.30 +/-0.05 mm; stiffener 4.50 x 3.00 mm"
 			(at 0 3.5 0)
 			(layer "F.Fab")
 			(uuid "2f7e171a-da51-4df0-8a81-d6a78ef1b6ba")
@@ -450,57 +450,57 @@
 			)
 		)
 		(pad "1" smd rect
-			(at -1.75 1.1)
-			(size 0.3 1.8)
+			(at -1.75 1.0)
+			(size 0.35 2)
 			(layers "F.Cu" "F.Mask")
 			(net "/FPC_1")
 			(uuid "01e078e7-16bf-48c3-936b-7d074da4e9f2")
 		)
 		(pad "2" smd rect
-			(at -1.25 1.1)
-			(size 0.3 1.8)
+			(at -1.25 1.0)
+			(size 0.35 2)
 			(layers "F.Cu" "F.Mask")
 			(net "/FPC_2")
 			(uuid "1ede5766-8832-43a7-9bbb-08e7a99b9596")
 		)
 		(pad "3" smd rect
-			(at -0.75 1.1)
-			(size 0.3 1.8)
+			(at -0.75 1.0)
+			(size 0.35 2)
 			(layers "F.Cu" "F.Mask")
 			(net "/FPC_3")
 			(uuid "33284a08-e0cb-4590-b567-8163e5c8d6be")
 		)
 		(pad "4" smd rect
-			(at -0.25 1.1)
-			(size 0.3 1.8)
+			(at -0.25 1.0)
+			(size 0.35 2)
 			(layers "F.Cu" "F.Mask")
 			(net "/FPC_4")
 			(uuid "04c0d5ea-8fae-455b-ae82-0e5d64ce677f")
 		)
 		(pad "5" smd rect
-			(at 0.25 1.1)
-			(size 0.3 1.8)
+			(at 0.25 1.0)
+			(size 0.35 2)
 			(layers "F.Cu" "F.Mask")
 			(net "/FPC_5")
 			(uuid "d04732e9-9496-4fcf-a573-f306b68e13a9")
 		)
 		(pad "6" smd rect
-			(at 0.75 1.1)
-			(size 0.3 1.8)
+			(at 0.75 1.0)
+			(size 0.35 2)
 			(layers "F.Cu" "F.Mask")
 			(net "/FPC_6")
 			(uuid "84a823d8-8e0a-43ce-8bd4-9736a525b0bd")
 		)
 		(pad "7" smd rect
-			(at 1.25 1.1)
-			(size 0.3 1.8)
+			(at 1.25 1.0)
+			(size 0.35 2)
 			(layers "F.Cu" "F.Mask")
 			(net "/FPC_7")
 			(uuid "37f2b671-d9a2-4a70-a79a-366611f3ec7d")
 		)
 		(pad "8" smd rect
-			(at 1.75 1.1)
-			(size 0.3 1.8)
+			(at 1.75 1.0)
+			(size 0.35 2)
 			(layers "F.Cu" "F.Mask")
 			(net "/FPC_8")
 			(uuid "94d74b92-2db7-44eb-a982-40e0d19c2237")
@@ -536,36 +536,6 @@
 		)
 		(layer "Edge.Cuts")
 		(uuid "91764820-6edb-41e7-afe8-e3efaf275c18")
-	)
-	(gr_line
-		(start 11 0)
-		(end 20 0)
-		(stroke
-			(width 0.05)
-			(type default)
-		)
-		(layer "Edge.Cuts")
-		(uuid "0b8313a6-feea-43b1-8a65-73c06f1b9e59")
-	)
-	(gr_line
-		(start 11 12)
-		(end 11 0)
-		(stroke
-			(width 0.05)
-			(type default)
-		)
-		(layer "Edge.Cuts")
-		(uuid "cc54630e-f7ac-4052-b395-53ac249e57ec")
-	)
-	(gr_line
-		(start 20 0)
-		(end 20 12)
-		(stroke
-			(width 0.05)
-			(type default)
-		)
-		(layer "Edge.Cuts")
-		(uuid "a8308742-c73c-45ae-bf06-36d8c65c17ed")
 	)
 	(gr_line
 		(start 20 12)
@@ -607,7 +577,79 @@
 		(layer "Edge.Cuts")
 		(uuid "d16f0f0a-caa9-4145-936c-528d2a7b5736")
 	)
-	(gr_text "J6 STIFFENER 0.30 mm"
+	(gr_line
+		(start 13.55 0)
+		(end 17.45 0)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "9b9adec6-5b9a-45bc-a4a6-b0622ddb3f3a")
+	)
+	(gr_arc
+		(start 13.25 0.3)
+		(mid 13.338 0.088)
+		(end 13.55 0)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "b6d2e022-c675-452f-b43b-ebdef1936b02")
+	)
+	(gr_line
+		(start 13.25 4.5)
+		(end 13.25 0.3)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "79f88daa-fa53-45ac-a071-f426b0ab55be")
+	)
+	(gr_line
+		(start 11 12)
+		(end 13.25 4.5)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "7f1cf099-0fa2-41b2-aea7-d268964fd2e9")
+	)
+	(gr_arc
+		(start 17.45 0)
+		(mid 17.662 0.088)
+		(end 17.75 0.3)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "a6b278e6-781b-45da-9120-e97d7b1366af")
+	)
+	(gr_line
+		(start 17.75 0.3)
+		(end 17.75 4.5)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "80eb718d-d9c5-46a7-b233-f203a2bd762b")
+	)
+	(gr_line
+		(start 17.75 4.5)
+		(end 20 12)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "4c10fda3-3f78-4e36-9a40-17d01637997a")
+	)
+	(gr_text "J6 FPC+STIFFENER 0.30 mm TOTAL"
 		(at 15.5 4.2 0)
 		(layer "F.Fab")
 		(uuid "0505e021-19fd-45fc-bd74-34e6c27e8dec")
@@ -646,7 +688,7 @@
 		(uuid "35786bb0-dbf9-4339-add0-aca4e7d7d9b4")
 	)
 	(segment
-		(start 13.75 1.1)
+		(start 13.75 1)
 		(end 13.75 4)
 		(width 0.15)
 		(layer "F.Cu")
@@ -670,7 +712,7 @@
 		(uuid "2f2dcbf5-fdbd-4c0c-a545-3748ef3a4008")
 	)
 	(segment
-		(start 14.25 1.1)
+		(start 14.25 1)
 		(end 14.25 4)
 		(width 0.15)
 		(layer "F.Cu")
@@ -694,7 +736,7 @@
 		(uuid "5d8860d0-8471-41cc-8399-c9309e621143")
 	)
 	(segment
-		(start 14.75 1.1)
+		(start 14.75 1)
 		(end 14.75 4)
 		(width 0.15)
 		(layer "F.Cu")
@@ -718,7 +760,7 @@
 		(uuid "2cdeca89-4271-4c4c-b0b4-81c7bc70016e")
 	)
 	(segment
-		(start 15.25 1.1)
+		(start 15.25 1)
 		(end 15.25 4)
 		(width 0.15)
 		(layer "F.Cu")
@@ -758,7 +800,7 @@
 		(uuid "ab4b6ed3-580c-4a69-a5ed-4d8f93805896")
 	)
 	(segment
-		(start 15.75 1.1)
+		(start 15.75 1)
 		(end 15.75 4)
 		(width 0.15)
 		(layer "F.Cu")
@@ -782,7 +824,7 @@
 		(uuid "3ac64f13-eeb1-4e3d-ae74-abd2bd028763")
 	)
 	(segment
-		(start 16.25 1.1)
+		(start 16.25 1)
 		(end 16.25 4)
 		(width 0.15)
 		(layer "F.Cu")
@@ -798,7 +840,7 @@
 		(uuid "9b21c47e-eefe-42e5-8e7d-15c1f4544242")
 	)
 	(segment
-		(start 16.75 1.1)
+		(start 16.75 1)
 		(end 16.75 4)
 		(width 0.15)
 		(layer "F.Cu")
@@ -822,7 +864,7 @@
 		(uuid "ac9f987a-fd52-40d2-a152-7027d19b8633")
 	)
 	(segment
-		(start 17.25 1.1)
+		(start 17.25 1)
 		(end 17.25 4)
 		(width 0.15)
 		(layer "F.Cu")

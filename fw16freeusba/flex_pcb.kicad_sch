@@ -5,9 +5,9 @@
 	(uuid "96f908b2-5e16-5f05-877b-d6f65a7083ea")
 	(paper "A4")
 	(title_block
-		(title "FW16 Free USB-A Dual Expansion Card - Flex Cable REV 1.0")
-		(date "2026-12-22")
-		(rev "1.0")
+		(title "FW16 Free USB-A Dual Expansion Card - Flex Cable REV 1.1")
+		(date "2026-12-27")
+		(rev "1.1")
 		(comment 1 "ROUTED FLEX - pad orientation, stack-up and bend path NOT verified on hardware")
 	)
 	(lib_symbols
@@ -388,7 +388,7 @@
 				)
 			)
 		)
-		(property "Description" "FPC contact fingers for Molex 503480-0800 8-position 0.50 mm FPC connector. 8 exposed pads 0.30 x 1.80 mm at 0.50 mm pitch, centres x = -1.75 to +1.75, tip at y = 0, pad span y = 0.20 to 2.00 mm. Cable width 4.50 mm with 0.30 mm polyimide stiffener at the insertion end (Molex SD-503480-001; stiffener area marked on F.Fab). Origin at the insertion tip edge, cable extends toward +Y."
+		(property "Description" "FPC contact fingers for Molex 503480-0800 8-position 0.50 mm FPC connector. 8 exposed pads 0.35 x 2.00 mm at 0.50 mm pitch, centres x = -1.75 to +1.75, tip at y = 0, pad span y = 0.00 to 2.00 mm. Cable width 4.50 +/- 0.05 mm with 0.30 +/- 0.05 mm total thickness at the insertion end (polyimide stiffener 3 mm minimum; stiffener area marked on F.Fab) per Molex SD-503480-001. Tip corners 2-R0.3. Origin at the insertion tip edge, cable extends toward +Y."
 			(at 146.05 99.05999999999999 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -752,7 +752,7 @@
 		)
 		(uuid "a1e6b334-7aac-55df-b0d3-7271564e8704")
 	)
-	(text "FLEX CABLE REV 1.0 - ROUTED, ORIENTATION NOT VERIFIED"
+	(text "FLEX CABLE REV 1.1 - ROUTED, ORIENTATION NOT VERIFIED"
 		(exclude_from_sim no)
 		(at 30 18 0)
 		(effects
@@ -818,7 +818,7 @@
 		)
 		(uuid "86bddee8-2ad2-5f6b-9a95-814ac542a020")
 	)
-	(text "J6 has eight 0.30 x 1.80 mm fingers at 0.50 mm pitch; 0.3 mm stiffener and 4.5 mm cable width are not verified."
+	(text "J6 has eight 0.35 x 2.00 mm fingers at 0.50 mm pitch in a 4.50 mm wide tongue; 0.30 +/- 0.05 mm total thickness at the stiffener is not verified."
 		(exclude_from_sim no)
 		(at 30 48 0)
 		(effects

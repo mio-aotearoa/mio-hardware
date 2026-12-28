@@ -15,7 +15,9 @@ Transform {
       geometry Box { size 1.574803 1.181102 0.472441 }
     }
     Transform {
+      # Pin-1 mark. VRML cylinders stand along Y, so turn it onto Z.
       translation 0 0 0.240157
+      rotation 1 0 0 1.570796
       children [
         Shape {
           appearance Appearance {

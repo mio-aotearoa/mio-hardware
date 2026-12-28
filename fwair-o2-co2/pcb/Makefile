@@ -36,6 +36,7 @@ side:
 
 models:
 	@mkdir -p $(BUILD)
+	@python3 check_models.py
 	@kicad-cli pcb export step -o $(BUILD)/$(BOARD)-models.step $(BOARD).kicad_pcb \
 		> $(BUILD)/$(BOARD)-models.log 2>&1 || true
 	@sed 's/\.step"/.stpZ"/g' $(BOARD).kicad_pcb > $(BUILD)/$(BOARD)-models-stpz.kicad_pcb

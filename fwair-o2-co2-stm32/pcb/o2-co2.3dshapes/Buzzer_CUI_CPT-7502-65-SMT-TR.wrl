@@ -1,0 +1,68 @@
+#VRML V2.0 utf8
+# Same Sky (CUI) CPT-7502-65-SMT-TR piezo transducer, 7.5 x 7.5 x 2.0 mm.
+# Side contact pads at x = +/-2.9 mm. KiCad reads VRML in 0.1 inch units,
+# so every length is mm / 2.54.
+Transform {
+  # Black LCP housing: 7.5 x 7.5 x 1.8 mm, z = 0.15..1.95 mm
+  translation 0 0 0.413386
+  children [
+    Shape {
+      appearance Appearance {
+        material Material {
+          diffuseColor 0.06 0.06 0.07
+          specularColor 0.18 0.18 0.20
+          shininess 0.25
+        }
+      }
+      geometry Box { size 2.952756 2.952756 0.708661 }
+    }
+  ]
+}
+Transform {
+  # Brass top plate, 6.6 x 6.6 x 0.05 mm, z = 1.95..2.00 mm
+  translation 0 0 0.777559
+  children [
+    Shape {
+      appearance Appearance {
+        material Material {
+          diffuseColor 0.78 0.70 0.38
+          specularColor 0.55 0.50 0.25
+          shininess 0.7
+        }
+      }
+      geometry Box { size 2.598425 2.598425 0.019685 }
+    }
+  ]
+}
+Transform {
+  # Pin 1 side contact at x = -2.9 mm
+  translation -1.141732 0 0.393701
+  children [
+    Shape {
+      appearance Appearance {
+        material Material {
+          diffuseColor 0.72 0.73 0.76
+          specularColor 0.60 0.60 0.62
+          shininess 0.8
+        }
+      }
+      geometry Box { size 0.039370 0.393701 0.787402 }
+    }
+  ]
+}
+Transform {
+  # Pin 2 side contact at x = +2.9 mm
+  translation 1.141732 0 0.393701
+  children [
+    Shape {
+      appearance Appearance {
+        material Material {
+          diffuseColor 0.72 0.73 0.76
+          specularColor 0.60 0.60 0.62
+          shininess 0.8
+        }
+      }
+      geometry Box { size 0.039370 0.393701 0.787402 }
+    }
+  ]
+}

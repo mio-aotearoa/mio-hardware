@@ -1,0 +1,86 @@
+#VRML V2.0 utf8
+# YWF PTCMW-H16B-023 USB 3.2 Gen 2 Type-C plug, straddle-mount (splint) for 0.8 mm PCB.
+# LCSC C54829850, Drawing P-TCM-007 Rev A0:
+#   outer shell: 8.25 x 2.40 mm, length 8.19 mm (from local y = -3.39 to -11.58)
+#   rear body:   8.55 x 3.65 mm, length 3.39 mm (from local y =  0.00 to -3.39)
+#   total body length: 11.58 mm ahead of PCB shoulder (local y = 0)
+#   centered on 0.8 mm PCB mid-plane (z = -0.40 mm relative to F.Cu top face).
+# Lengths in VRML are mm / 2.54 (KiCad 0.1 inch units); VRML Y = -local y.
+    Transform {
+      # Top plate of mating shell: 8.25 x 8.19 x 0.15 mm at y_center=+7.485 mm, z=+0.725 mm
+      translation 0.000000 2.946850 0.285433
+      children [
+        Shape {
+          appearance Appearance { material Material {
+            diffuseColor 0.62 0.63 0.66
+            specularColor 0.55 0.56 0.58
+            shininess 0.7 } }
+          geometry Box { size 3.248031 3.224409 0.059055 }
+        }
+      ]
+    }
+    Transform {
+      # Bottom plate of mating shell: z=-1.525 mm
+      translation 0.000000 2.946850 -0.600394
+      children [
+        Shape {
+          appearance Appearance { material Material {
+            diffuseColor 0.62 0.63 0.66
+            specularColor 0.55 0.56 0.58
+            shininess 0.7 } }
+          geometry Box { size 3.248031 3.224409 0.059055 }
+        }
+      ]
+    }
+    Transform {
+      # Left wall of mating shell
+      translation -1.594488 2.946850 -0.157480
+      children [
+        Shape {
+          appearance Appearance { material Material {
+            diffuseColor 0.62 0.63 0.66
+            specularColor 0.55 0.56 0.58
+            shininess 0.7 } }
+          geometry Box { size 0.059055 3.224409 0.826772 }
+        }
+      ]
+    }
+    Transform {
+      # Right wall of mating shell
+      translation 1.594488 2.946850 -0.157480
+      children [
+        Shape {
+          appearance Appearance { material Material {
+            diffuseColor 0.62 0.63 0.66
+            specularColor 0.55 0.56 0.58
+            shininess 0.7 } }
+          geometry Box { size 0.059055 3.224409 0.826772 }
+        }
+      ]
+    }
+    Transform {
+      # Internal contact block
+      translation 0.000000 2.848425 -0.157480
+      children [
+        Shape {
+          appearance Appearance { material Material {
+            diffuseColor 0.08 0.08 0.09
+            specularColor 0.20 0.20 0.22
+            shininess 0.3 } }
+          geometry Box { size 2.413386 2.834646 0.314961 }
+        }
+      ]
+    }
+    Transform {
+      # Black rear housing: 8.55 x 3.39 x 3.65 mm at y_center=+1.695 mm, z=-0.40 mm
+      translation 0.000000 0.667323 -0.157480
+      children [
+        Shape {
+          appearance Appearance { material Material {
+            diffuseColor 0.06 0.06 0.07
+            specularColor 0.55 0.56 0.58
+            shininess 0.7 } }
+          geometry Box { size 3.366142 1.334646 1.437008 }
+        }
+      ]
+    }

@@ -11,10 +11,12 @@ use core::fmt::{self, Write};
 use panic_halt as _;
 
 use embassy_executor::Spawner;
+use embassy_futures::select::{select, Either};
 use embassy_stm32::adc::{Adc, Resolution, SampleTime};
 use embassy_stm32::flash::Flash;
-use embassy_stm32::gpio::{Level, Output, OutputType, Speed};
+use embassy_stm32::gpio::{Level, OutputOpenDrain, OutputType, Speed};
 use embassy_stm32::i2c::{Config as I2cConfig, I2c};
+use embassy_stm32::rcc::Hsi48Config;
 use embassy_stm32::time::Hertz;
 use embassy_stm32::timer::low_level::CountingMode;
 use embassy_stm32::timer::simple_pwm::{PwmPin, SimplePwm};
@@ -22,12 +24,13 @@ use embassy_stm32::timer::Channel;
 use embassy_stm32::usb::{self, Driver};
 use embassy_stm32::{bind_interrupts, peripherals};
 use embassy_time::{Duration, Instant, Timer};
-use embassy_usb::class::cdc_acm::{CdcAcmClass, State as CdcState};
+use embassy_usb::class::cdc_acm::{CdcAcmClass, Receiver, State as CdcState};
 use embassy_usb::{Builder, UsbDevice};
 use embedded_hal::i2c::I2c as _;
 
 use airlog::{
-    beep, co2, colour, decode, offset, record, sequence, Alarm, Rgb, PAGE, SLOTS,
+    beep, co2, decode, led_colour, next_sequence, offset, record, sequence, Alarm, Rgb, PAGE,
+    SLOTS,
 };
 
 const STCC4: u8 = 0x64;
@@ -35,6 +38,10 @@ const START_CONTINUOUS: [u8; 2] = [0x21, 0x8b];
 const READ_MEASUREMENT: [u8; 2] = [0xec, 0x05];
 /// Log one record a minute, so 32 kB holds about 34 hours.
 const LOG_INTERVAL_MS: u64 = 60_000;
+/// Number of consecutive ADC conversions averaged per O2 reading.
+const ADC_AVG_SAMPLES: u32 = 16;
+/// Re-send START_CONTINUOUS after this many consecutive failed CO2 reads.
+const I2C_RETRY_LIMIT: u8 = 5;
 
 /// A one-shot cell for USB buffers. The card is single core and each cell is
 /// taken exactly once during startup, before any interrupt uses it.
@@ -69,6 +76,17 @@ bind_interrupts!(struct Irqs {
 #[embassy_executor::task]
 async fn usb_task(mut usb: UsbDevice<'static, Driver<'static, peripherals::USB>>) {
     usb.run().await;
+}
+
+/// Drain host-to-device CDC bytes so a host terminal write never stalls on a
+/// full OUT endpoint.
+#[embassy_executor::task]
+async fn usb_rx_task(mut receiver: Receiver<'static, Driver<'static, peripherals::USB>>) {
+    let mut buf = [0u8; 64];
+    loop {
+        receiver.wait_connection().await;
+        while receiver.read_packet(&mut buf).await.is_ok() {}
+    }
 }
 
 /// One CSV line, formatted without an allocator.
@@ -106,15 +124,16 @@ impl Write for Line {
     }
 }
 
-/// Return the next free log sequence number by scanning the log once.
-fn last_sequence(flash: &mut Flash<'_, embassy_stm32::flash::Blocking>) -> u32 {
-    let mut last = 0u32;
+/// Return the highest valid log sequence number found in flash, or `None` if
+/// the log area has no valid records yet.
+fn last_sequence(flash: &mut Flash<'_, embassy_stm32::flash::Blocking>) -> Option<u32> {
+    let mut last: Option<u32> = None;
     let mut buffer = [0u8; 16];
     for slot in 0..SLOTS {
         if flash.blocking_read(offset(slot), &mut buffer).is_ok() {
             if let Some(seq) = sequence(&buffer) {
-                if seq >= last {
-                    last = seq;
+                if last.is_none_or(|prev| seq.wrapping_sub(prev) < (u32::MAX / 2)) {
+                    last = Some(seq);
                 }
             }
         }
@@ -122,9 +141,49 @@ fn last_sequence(flash: &mut Flash<'_, embassy_stm32::flash::Blocking>) -> u32 {
     last
 }
 
+/// Write a record to the next clean slot, erasing on page boundaries and
+/// skipping any slot left dirty by an interrupted write.
+fn write_log_record(
+    flash: &mut Flash<'_, embassy_stm32::flash::Blocking>,
+    last: &mut Option<u32>,
+    words: Option<[u16; 4]>,
+    adc_value: u16,
+) {
+    let mut seq = next_sequence(*last);
+    let mut existing = [0u8; 16];
+    for _ in 0..SLOTS {
+        let at = offset(seq);
+        if at % PAGE == 0 {
+            if flash.blocking_erase(at, at + PAGE).is_err() {
+                return;
+            }
+            break;
+        }
+        if flash.blocking_read(at, &mut existing).is_ok() && existing.iter().all(|&b| b == 0xff) {
+            break;
+        }
+        // Slot is non-erased (e.g. interrupted write before power loss); advance.
+        seq = seq.wrapping_add(1);
+    }
+    let at = offset(seq);
+    if flash
+        .blocking_write(at, &record(seq, words, adc_value))
+        .is_ok()
+    {
+        *last = Some(seq);
+    }
+}
+
 #[embassy_executor::main]
 async fn main(spawner: Spawner) {
-    let p = embassy_stm32::init(Default::default());
+    // Enable HSI48 with USB SOF Clock Recovery System (CRS) so crystal-less
+    // Full-Speed USB stays inside the +/-0.25% spec. Keep default 12 MHz
+    // SYSCLK (HSI/4) to minimize MCU self-heating near the STCC4 sensor.
+    let mut chip_config = embassy_stm32::Config::default();
+    chip_config.rcc.hsi48 = Some(Hsi48Config {
+        sync_from_usb: true,
+    });
+    let p = embassy_stm32::init(chip_config);
 
     // USB CDC-ACM, so the laptop sees a serial port.
     let driver = Driver::new(p.USB, Irqs, p.PA12, p.PA11);
@@ -143,40 +202,48 @@ async fn main(spawner: Spawner) {
         CONTROL_BUFFER.take(),
     );
     let cdc = CdcAcmClass::new(&mut builder, CDC_STATE.take(), 64);
-    let (mut sender, _receiver) = cdc.split();
+    let (mut sender, receiver) = cdc.split();
     spawner.spawn(usb_task(builder.build()).unwrap());
+    spawner.spawn(usb_rx_task(receiver).unwrap());
+
+    // Wait for STCC4 power-on reset (<= 10 ms per datasheet) before I2C init.
+    Timer::after(Duration::from_millis(50)).await;
 
     // STCC4 on I2C1 (PB6 SCL, PB7 SDA), 400 kHz.
     let mut i2c_config = I2cConfig::default();
     i2c_config.frequency = Hertz(400_000);
     let mut i2c = I2c::new_blocking(p.I2C1, p.PB6, p.PB7, i2c_config);
     let mut started = i2c.write(STCC4, &START_CONTINUOUS).is_ok();
+    let mut i2c_errors: u8 = 0;
 
-    // O2 cell through the TLV2333 front end on PA0.
+    // O2 cell through the TLV2333 front end on PA0. Adc::new runs hardware
+    // calibration automatically on STM32C0.
     let mut adc = Adc::new(p.ADC1, Resolution::BITS12);
     let mut o2_pin = p.PA0;
 
-    // Piezo buzzer on PA6 (TIM3 channel 1), 6 kHz square wave.
+    // Piezo buzzer on PA6 (TIM3 channel 1), 4 kHz square wave (SMD9018).
     let mut pwm = SimplePwm::new(
         p.TIM3,
         Some(PwmPin::new(p.PA6, OutputType::PushPull)),
         None,
         None,
         None,
-        Hertz(6_000),
+        Hertz(4_000),
         CountingMode::EdgeAlignedUp,
     );
     let mut tone = pwm.channel(Channel::Ch1);
     tone.set_duty_cycle_fraction(1, 2);
     tone.disable();
 
-    // RGB LED, common anode: a low pin sinks current and lights the colour.
-    let mut red = Output::new(p.PB3, Level::High, Speed::Low);
-    let mut green = Output::new(p.PB4, Level::High, Speed::Low);
-    let mut blue = Output::new(p.PB5, Level::High, Speed::Low);
+    // RGB LED, common anode on 5 V VBUS: drive 5V-tolerant PB3/PB4/PB5 as
+    // open-drain so Level::High is Hi-Z (no red LED ghosting or VBUS->3V3
+    // back-feeding when off) and Level::Low sinks current to light a colour.
+    let mut red = OutputOpenDrain::new(p.PB3, Level::High, Speed::Low);
+    let mut green = OutputOpenDrain::new(p.PB4, Level::High, Speed::Low);
+    let mut blue = OutputOpenDrain::new(p.PB5, Level::High, Speed::Low);
 
     let mut flash = Flash::new_blocking(p.FLASH);
-    let mut seq = last_sequence(&mut flash);
+    let mut last_seq = last_sequence(&mut flash);
     let mut line = Line::new();
     let mut alarm = Alarm::default();
     let mut level = Rgb::IDLE;
@@ -187,7 +254,7 @@ async fn main(spawner: Spawner) {
     let mut millis: u64 = 0;
     let mut step: u32 = 0;
     let mut sounding = false;
-    let mut next_read = Instant::now();
+    let mut next_read = Instant::now() + Duration::from_secs(1);
     let mut next_log = Instant::now() + Duration::from_millis(LOG_INTERVAL_MS);
 
     loop {
@@ -236,31 +303,61 @@ async fn main(spawner: Spawner) {
                     words = decode(&frame);
                 }
             }
-            adc_value = adc.blocking_read(&mut o2_pin, SampleTime::CYCLES92_5);
+            if words.is_some() {
+                i2c_errors = 0;
+            } else {
+                i2c_errors = i2c_errors.saturating_add(1);
+                if i2c_errors >= I2C_RETRY_LIMIT {
+                    started = false;
+                    i2c_errors = 0;
+                }
+            }
+
+            let mut acc: u32 = 0;
+            for _ in 0..ADC_AVG_SAMPLES {
+                acc += u32::from(adc.blocking_read(&mut o2_pin, SampleTime::CYCLES92_5));
+            }
+            adc_value = (acc / ADC_AVG_SAMPLES) as u16;
 
             let ppm = words.and_then(|w| co2(&w));
             alarm.update(ppm);
-            level = colour(ppm);
+            level = led_colour(ppm, alarm.high);
 
             if sender.dtr() {
                 line.clear();
                 match ppm {
                     Some(ppm) => {
-                        let _ = write!(line, "{millis},{ppm},{adc_value}");
+                        let _ = write!(line, "{millis},{ppm},{adc_value}\r\n");
                     }
                     None => {
-                        let _ = write!(line, "{millis},,{adc_value}");
+                        let _ = write!(line, "{millis},,{adc_value}\r\n");
                     }
                 }
                 let size = usize::from(sender.max_packet_size());
                 if size > 0 {
+                    let mut ok = true;
                     for chunk in line.as_bytes().chunks(size) {
-                        if sender.write_packet(chunk).await.is_err() {
-                            break;
+                        // Never block the alarm/LED/log loop if the host sleeps
+                        // or stops reading while DTR stays asserted.
+                        match select(
+                            sender.write_packet(chunk),
+                            Timer::after(Duration::from_millis(20)),
+                        )
+                        .await
+                        {
+                            Either::First(Ok(())) => {}
+                            _ => {
+                                ok = false;
+                                break;
+                            }
                         }
                     }
-                    if line.as_bytes().len() % size == 0 {
-                        let _ = sender.write_packet(&[]).await;
+                    if ok && line.as_bytes().len() % size == 0 {
+                        let _ = select(
+                            sender.write_packet(&[]),
+                            Timer::after(Duration::from_millis(20)),
+                        )
+                        .await;
                     }
                 }
             }
@@ -268,12 +365,7 @@ async fn main(spawner: Spawner) {
 
         if Instant::now() >= next_log {
             next_log = Instant::now() + Duration::from_millis(LOG_INTERVAL_MS);
-            seq = seq.wrapping_add(1);
-            let at = offset(seq);
-            if at % PAGE == 0 {
-                let _ = flash.blocking_erase(at, at + PAGE);
-            }
-            let _ = flash.blocking_write(at, &record(seq, words, adc_value));
+            write_log_record(&mut flash, &mut last_seq, words, adc_value);
         }
     }
 }

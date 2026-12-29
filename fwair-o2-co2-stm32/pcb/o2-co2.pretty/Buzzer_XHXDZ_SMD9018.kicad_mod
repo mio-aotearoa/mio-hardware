@@ -1,0 +1,52 @@
+(footprint "Buzzer_XHXDZ_SMD9018"
+		(layer "F.Cu")
+		(descr "XHXDZ SMD9018 passive piezo buzzer transducer, 9.0 x 9.0 x 1.8 mm, 4 kHz, 65 dB, LCSC C49246958")
+		(tags "piezo buzzer transducer SMD SMD9018 C49246958")
+		(property "Reference" "BZ"
+			(at 0 -5.2 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(effects (font (size 0.5 0.5) (thickness 0.1)))
+		)
+		(property "Value" "SMD9018"
+			(at 0 5.2 0)
+			(layer "F.Fab")
+			(hide yes)
+			(effects (font (size 0.5 0.5) (thickness 0.1)))
+		)
+		(property "Datasheet" "https://jlcpcb.com/partdetail/XhxDz-SMD9018/C49246958"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(effects (font (size 1 1) (thickness 0.15)))
+		)
+		(attr smd)
+		(fp_rect
+			(start -4.5 -4.5) (end 4.5 4.5)
+			(stroke (width 0.1) (type solid))
+			(fill no)
+			(layer "F.Fab")
+		)
+		(fp_rect
+			(start -4.75 -4.75) (end 4.75 4.75)
+			(stroke (width 0.05) (type solid))
+			(fill no)
+			(layer "F.CrtYd")
+		)
+		(pad "1" smd rect
+			(at -3.85 0)
+			(size 1.6 3.8)
+			(layers "F.Cu" "F.Mask" "F.Paste")
+		)
+		(pad "2" smd rect
+			(at 3.85 0)
+			(size 1.6 3.8)
+			(layers "F.Cu" "F.Mask" "F.Paste")
+		)
+		(embedded_fonts no)
+		(model "${KIPRJMOD}/o2-co2.3dshapes/Buzzer_XHXDZ_SMD9018.wrl"
+			(offset (xyz 0 0 0))
+			(scale (xyz 1 1 1))
+			(rotate (xyz 0 0 0))
+		)
+)

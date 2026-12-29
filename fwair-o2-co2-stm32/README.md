@@ -1,20 +1,24 @@
 # Framework O₂ and CO₂ card with STM32C071
 
-Open [the KiCad 10 project](pcb/o2-co2-card.kicad_pro). This is a prototype
-derived from [the RP2354A design](../fwair-o2-co2/README.md). It keeps the
-26 × 30 mm four-layer, 0.8 mm board, sensor positions, thermal slots, USB
-plug, ESD protection, 3.3 V regulator and bottom-entry O₂ socket.
+Open [the KiCad 10 project](pcb/o2-co2-card.kicad_pro). This is a single-PCB
+Framework Expansion Card derived from [the RP2354A design](../fwair-o2-co2/README.md).
+It keeps the 26 × 30 mm four-layer, 0.8 mm board, sensor positions, thermal
+slots, USB-C straddle plug, ESD protection, 3.3 V regulator and bottom-entry
+O₂ socket, while replacing the RP2354A with an STM32C071KBU6 and adding a
+local RGB LED and piezo buzzer.
 
 | Physical parts | RP2354A | STM32C071 |
 |---|---:|---:|
-| Top-side SMT including J1 | 58 | 37 |
-| Hand-soldered USB plug P1 | 1 | 1 |
-| Plug-in ES1-O2-25-01 | 1 | 1 |
+| Top-side SMT including `J1` | 58 | 37 |
+| Hand-soldered USB plug `P1` | 1 | 1 |
+| Plug-in `ES1-O2-25-01` O₂ cell | 1 | 1 |
 
-Counts exclude test pads, holes and the copper net tie JP1. The 37 SMT parts
-are 13 capacitors, 15 resistors, the RGB LED, the piezo buzzer, the USB
-socket J1, the ESD diode D1, the two sensors, the O₂ amplifier and the MCU.
-R18 and R20 still form the 20 kΩ feedback resistor from stocked 10 kΩ parts.
+Counts exclude bare-copper test pads (`TP1–TP5`, `TP7–TP10`), mounting holes
+(`H1`, `H2`), and the copper net tie (`JP1`). The 37 SMT parts are 13
+capacitors, 15 resistors, the RGB LED `D2`, the piezo buzzer `BZ1`, the
+bottom-entry O₂ socket `J1`, the ESD diode `D1`, the two sensors (`U3`, `U4`),
+the O₂ op-amp `U5`, the 3.3 V LDO `U2`, and the MCU `U1`. `R18` and `R20` form
+the 20 kΩ TIA feedback resistor from stocked 10 kΩ parts.
 
 ## Local indication
 
@@ -23,88 +27,157 @@ laptop sleeps.
 
 | Ref | Part | Net | Function |
 |---|---|---|---|
-| `D2` | Würth `150141M173100` RGB LED, 3.2 × 2.8 mm PLCC4, common anode | `VBUS`, `LED_R`, `LED_G`, `LED_B` | Green below 1000 ppm, amber from 1000 ppm, red at the 1500 ppm limit. Dim blue means no reading yet. |
-| `R21` | 470 Ω 0402 | `RED` | Red LED series resistor, about 6 mA |
-| `R22`, `R23` | 330 Ω 0402 | `GREEN`, `BLUE` | Green and blue LED series resistors, about 5 mA each |
-| `BZ1` | Same Sky (CUI) `CPT-7502-65-SMT-TR` piezo, 7.5 × 7.5 × 2.0 mm | `PIEZO` | 6 kHz beep, 200 ms on and 800 ms off, while the alarm is latched |
-| `R24` | 330 Ω 0402 | `TONE` | Buzzer series resistor, also limits the pin current |
+| `D2` | Würth `150141M173100` (`C5342281`) RGB LED, 3.5 × 2.8 × 2.1 mm max PLCC4, common anode | `VBUS`, `LED_R`, `LED_G`, `LED_B` | Green below 1000 ppm, amber from 1000 ppm, red at the 1500 ppm limit (held red while alarm is latched). Dim blue means no reading yet. |
+| `R21` | 470 Ω 1% 0402 (`C25117`) | `RED` | Red LED series resistor, about 6 mA |
+| `R22`, `R23` | 330 Ω 1% 0402 (`C25104`) | `GREEN`, `BLUE` | Green and blue LED series resistors, about 5 mA each |
+| `BZ1` | XHXDZ `SMD9018` (`C49246958`) piezo, 9.0 × 9.0 × 1.8 mm | `PIEZO` | 4 kHz beep, 200 ms on and 800 ms off, while the alarm is latched |
+| `R24` | 330 Ω 1% 0402 (`C25104`) | `TONE` | Buzzer series resistor, limits pin edge current to ~10 mA |
 
-The LED anodes sit on `VBUS` (5 V), not on the 3.3 V rail. Green and blue need
-3.2 V typical and 3.6 V maximum forward voltage, so a 3.3 V rail would leave
-them dark or nearly dark; on 5 V the two resistors set about 5 mA. The MCU pins
-sink the current, so a low pin lights a colour.
+The LED common anode (`D2` pin 1) sits on `VBUS` (5 V), not on the 3.3 V rail.
+Green and blue need 3.2 V typical and 3.6 V maximum forward voltage, so 3.3 V
+would leave them dim or dark. Because `PB3`, `PB4`, and `PB5` are 5 V-tolerant
+on STM32C071, the firmware drives them in **open-drain** mode: pulling low
+lights a colour, and high-Z turns it completely off with no red-LED ghosting
+or `VBUS` → `+3V3` back-feeding.
 
-The alarm latches at 1500 ppm after three readings and clears at 1300 ppm, so
-it does not chatter at the threshold. `airlog::colour` and `airlog::beep`
-hold this logic and are covered by host tests.
+The alarm latches at 1500 ppm after three consecutive readings and clears at
+1300 ppm so it does not chatter at the threshold. `airlog::colour`,
+`airlog::led_colour`, `airlog::beep`, and `airlog::Alarm` hold this logic and
+are covered by host unit tests.
 
-`BZ1` needs a **0.55 mm pocket in the case lid** and a sound hole above it,
-because the gap above the PCB in the current case is 1.45 mm and the buzzer is
-2.0 mm tall. `BZ1` sits 0.2 mm from the `SENSOR_PWR` net tie `JP1`, so cut
-`JP1` before fitting the buzzer if the sensor supply must be isolated.
+## Enclosure fit (`mechanical/card-fit.scad`)
+
+The stock Framework Expansion Card lid leaves `1.45 mm` above the `0.80 mm`
+PCB (`Z = 3.85..5.30 mm`). Three top-side parts exceed `1.45 mm` and have
+dedicated reliefs in [mechanical/card-fit.scad](mechanical/card-fit.scad):
+
+- `J1` (`2.20 mm`, top `Z = 6.05 mm`): `0.80 mm` lid relief pocket (`0.75 mm` roof remaining).
+- `BZ1` (`1.80 mm`, top `Z = 5.65 mm`): `0.50 mm` lid relief pocket (`1.00 mm` roof remaining) plus a `Ø3.0 mm` sound port above the transducer center.
+- `D2` (`1.90 mm` typ / `2.10 mm` max, top `Z = 5.95 mm`): front-edge lid light window (`case X = 12.8..17.2 mm`, `Y = 0..3.9 mm`) so the LED clears the lid and shines out the exposed edge of the card.
+- `ES1-O2-25-01` protrudes `2.75 mm` (`2.85 mm` max) below `Z = 0` inside the bottom shroud — confirm your laptop slot's desk gap (`>= 2.9 mm`) before ordering.
+
+Validate and export printable STLs into the git-ignored `mechanical/stl/`
+directory from the repository root:
+
+```sh
+openscad -o /tmp/stm32-card-fit.csg fwair-o2-co2-stm32/mechanical/card-fit.scad
+mkdir -p fwair-o2-co2-stm32/mechanical/stl
+openscad -o fwair-o2-co2-stm32/mechanical/stl/o2-co2-base.stl \
+    -D 'print_part="base"' fwair-o2-co2-stm32/mechanical/card-fit.scad
+openscad -o fwair-o2-co2-stm32/mechanical/stl/o2-co2-lid.stl \
+    -D 'print_part="lid"' fwair-o2-co2-stm32/mechanical/card-fit.scad
+```
 
 ## Firmware connections
 
-Use the standard STM32C071KBU6 in UFQFPN32. See the
-[ST datasheet](https://www.st.com/resource/en/datasheet/stm32c071kb.pdf),
-especially Figure 7, the alternate function tables and USB electrical characteristics.
+Use the standard `STM32C071KBU6` in UFQFPN32 (`C42116634`). See the
+[ST datasheet (DS14693)](https://www.st.com/resource/en/datasheet/stm32c071kb.pdf),
+especially Figure 7, alternate function tables, and USB electrical characteristics.
 
-| U1 pads | Pin | Function |
+| `U1` pads | Pin | Function |
 |---|---|---|
-| 4, 5, 33 | VDD/VDDA, VSS/VSSA, exposed pad | Shared 3.3 V digital and analog supply, ground. C8 and C1 provide 100 nF and 4.7 µF. |
-| 6 | PF2 / NRST | On TP5 with C22 |
-| 7 | PA0 / ADC_IN0 | From the TLV2333 O₂ circuit |
-| 13 | PA6 / TIM3_CH1 | Buzzer `TONE`, 6 kHz square wave |
-| 22, 23 | PA11 D−, PA12 D+ | USB, internal termination |
-| 24, 25 | PA13 SWDIO, PA14 SWCLK | TP8 and TP7 |
-| 27, 28, 29 | PB3, PB4, PB5 | `RED`, `GREEN`, `BLUE` LED sinks |
-| 30, 31 | PB6 I²C1 SCL, PB7 SDA | STCC4 at 0x64, with SHT40 on its compensation bus |
+| 4, 5, 33 | `VDD/VDDA`, `VSS/VSSA`, exposed pad | Shared 3.3 V digital/analog supply and ground (`C8` 100 nF, `C1` 4.7 µF) |
+| 6 | `PF2 / NRST` | `TP5` (`RST`) with `C22` (100 nF) |
+| 7 | `PA0 / ADC_IN0` | `O2_ADC` from the `TLV2333` O₂ front end |
+| 13 | `PA6 / TIM3_CH1` | Buzzer `TONE`, 4 kHz square wave through `R24` |
+| 22, 23 | `PA11` D−, `PA12` D+ | Full-speed USB, internal pull-up and termination |
+| 24, 25 | `PA13` SWDIO, `PA14` SWCLK | `TP8` (`DIO`) and `TP7` (`CLK`) |
+| 27, 28, 29 | `PB3`, `PB4`, `PB5` | `RED`, `GREEN`, `BLUE` LED open-drain sinks |
+| 30, 31 | `PB6` I²C1 SCL, `PB7` SDA | `STCC4` at `0x64` (`TP10`/`TP9`), with `SHT40` on its compensation bus |
 
-Program via SWD using TP1 for voltage reference and TP2 for ground. Leave
-PA14 available for debug. The RP boot pad TP6 is gone. Port firmware to
-STM32, enable USB device clock recovery from SOF and calibrate the ADC.
-The original firmware cannot be flashed directly.
+Program via SWD using `B.Cu` test pads (all labeled on `B.Silkscreen`): `3V3`
+(`TP1`), `GND` (`TP2`), `RST` (`TP5`), `CLK` (`TP7`), and `DIO` (`TP8`).
+`JP1` (`SENSOR_PWR`) sits in the open center gap to the right of `BZ1`, so it
+can be cut to isolate `SENSOR_VCC` even after `BZ1` is soldered.
+
+## Production BOM and fabrication notes
+
+- **PCB spec:** 4-layer, `0.80 mm` finished thickness (JLCPCB `JLC04081H-7628`
+  or `JLC04081H-3313`), 1 oz outer / 0.5 oz inner copper, ENIG or lead-free
+  HASL, single-sided SMT (`F.Cu` only).
+- **Assembly rules:** Use **no-clean solder paste only** and **do not wash or
+  ultrasonically clean** populated boards (`STCC4`, `SHT40`, and `BZ1` are all
+  non-washable).
+- **Hand-soldered / plug-in parts:**
+  - `P1` (`PTCMW-H16B-023`, `C54829850`): straddle-mount USB-C plug with pads
+    on both `F.Cu` and `B.Cu` — solder post-reflow if ordering single-sided SMT.
+  - `ES1-O2-25-01`: trim the sensor's `3.5 mm` pins to `~2.50 mm` and plug
+    straight upward from `B.Cu` into `J1` (`M50-3150542`, `C6293298`) after
+    reflow; never solder directly to the sensor pins.
+- **LCSC BOM (`pcb/build/o2-co2-card-bom.csv`):** Every placed SMT part carries
+  an LCSC part number and is JLC local stock or on hand from `SO2612206381`
+  (`U1` `C42116634`, `U2` `C156285`, `U3` `C49191471`, `U4` `C2848306`, `U5`
+  `C527573`, `D1` `C2844720`, `D2` `C5342281`, `BZ1` `C49246958`, `J1`
+  `C6293298`, `P1` `C54829850`, plus 0402/0603 passives).
 
 ## Firmware
 
 `firmware/` is a Rust `no_std` crate. `src/lib.rs` holds the alarm, colour,
-CRC, record and sequence logic and runs on the host:
+CRC, record, and flash-log sequence logic and runs on the host:
 
 ```sh
+cd fwair-o2-co2-stm32/firmware
 cargo test
 ```
 
-`src/main.rs` is the embassy application: STCC4 over I²C, O₂ on the ADC, the
-RGB LED, the buzzer, a 60 s flash log in the top 32 kB and a CSV line over
-USB CDC. Build it for the chip with:
+`src/main.rs` is the Embassy application:
+- Enables `HSI48` with USB SOF Clock Recovery System (`CRS`) for crystal-less
+  Full-Speed USB while keeping `12 MHz` SYSCLK (`HSI/4`) to reduce self-heating.
+- Drives `D2` RGB LEDs in open-drain mode (100 Hz PWM) and `BZ1` at 4 kHz on
+  `TIM3_CH1` (`TIM2` is the Embassy time driver).
+- Polls `STCC4` over I²C1 with a 50 ms power-on delay and automatic
+  `START_CONTINUOUS` recovery after 5 consecutive missed reads.
+- Averages 16 hardware-calibrated ADC samples per O₂ reading.
+- Streams `\r\n`-terminated CSV (`millis,ppm,adc\r\n`) over USB CDC with a
+  20 ms TX timeout and a dedicated RX drain task so a sleeping or non-reading
+  host never stalls the local alarm or flash log.
+- Logs one 16-byte CRC-protected record per minute into the top 32 kB of flash
+  (`0x08018000..0x08020000`), skipping any slot left dirty by power loss.
+
+Build the firmware for the MCU with a Rust toolchain that has `rust-src`:
 
 ```sh
+cd fwair-o2-co2-stm32/firmware
 cargo build --release --target thumbv6m-none-eabi -Zbuild-std=core
 ```
 
-`-Zbuild-std=core` is needed because this machine has no prebuilt
-`thumbv6m-none-eabi` core library. The embassy time driver uses TIM2 so TIM3
-is free for the buzzer. Nothing here has run on hardware yet.
+Nothing here has run on hardware yet.
 
-## Validation
+## Validation and fabrication outputs
 
-Run `make check render` in `pcb/` with KiCad 10 and Python. Outputs go to
-`build/`. The routed PCB is the design source. After PCB connectivity edits,
-run `python3 build_schematic.py` with KiCad 10 pcbnew, then repeat checks.
-This regenerates the schematic and symbol library. Symbols use passive pins,
-so ERC cannot independently verify MCU pin functions.
+Generated outputs go to `pcb/build/` (git-ignored) and can be regenerated with
+KiCad 10 and Python:
 
-The installed KiCad library lacks the exact UFQFPN32 model. The render uses
-a stock 5 × 5 mm QFN32 with a 3.45 mm exposed pad for visualization. The
-copper footprint uses the 3.5 mm UFQFPN pad. The buzzer and the LED use local
-footprints in `pcb/o2-co2.pretty` and local VRML models in
-`pcb/o2-co2.3dshapes`, because the stock library has no matching part.
-Verify the ordered package, assembly height and laptop underside clearance
-before ordering.
+```sh
+cd fwair-o2-co2-stm32/pcb
+make check        # strict ERC, DRC (0 errors & 0 warnings), parity, BOM, 3D models, one-side check
+make render       # build/top.png and build/bottom.png 3D renders
+make fab          # Gerbers, Excellon drills + maps + report, schematic PDF, BOM, POS, and fabrication.zip
+```
 
-Bench checks still needed include SWD programming, USB enumeration and
-resume, the 6 kHz buzzer level inside the case, LED brightness, CO₂
-compensation and O₂ calibration. Confirm the original sensor bias polarity
-and R16 placement with EC Sense before fitting the cell. Measure O₂ noise
-during USB and CO₂ activity, and during a beep, because the ADC shares the
-MCU rail and the buzzer current returns through the same ground.
+The routed PCB is the design source. After PCB connectivity edits, regenerate
+the schematic and symbol library with KiCad 10 `pcbnew`, then re-run `make check`:
+
+```sh
+python3 build_schematic.py
+```
+
+Symbols use passive pins, so ERC cannot independently verify MCU pin functions.
+The installed KiCad library lacks an exact UFQFPN32 3D model, so `U1` renders
+with the stock 5 × 5 mm QFN32 (`EP3.45`) model while the copper footprint uses
+the 3.5 mm UFQFPN pad. Local footprints in `pcb/o2-co2.pretty` and VRML models
+in `pcb/o2-co2.3dshapes` cover `BZ1`, `J1`, `P1`, `D1`, `U3`, and `U4`.
+
+## Pre-production bench checks
+
+Before ordering volume boards or fitting a live O₂ cell:
+1. Confirm `ES1-O2-25-01` bias polarity (`WE` below `RE`) and `R16` placement
+   against EC Sense's reference schematic, and verify laptop underside desk gap
+   (`>= 2.9 mm`).
+2. Bring up a prototype via SWD, flash `airlog`, and verify USB CDC enumeration
+   and host sleep/resume (including alarm continuity while suspended).
+3. Verify the 4 kHz buzzer SPL through the `Ø3.0 mm` lid sound port and `D2`
+   visibility through the front lid light window.
+4. Measure O₂ ADC noise during USB traffic, CO₂ heater pulses, and buzzer beeps
+   (because `ADC1` shares `+3V3` and the buzzer returns to the same ground plane).
+5. Verify CO₂ temperature/RH compensation and O₂ span calibration.

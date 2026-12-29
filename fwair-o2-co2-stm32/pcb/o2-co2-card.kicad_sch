@@ -6,11 +6,11 @@
 	(paper "A2")
 	(title_block
 		(title "O2 and CO2 Expansion Card")
-		(date "2026-12-22")
+		(date "2026-12-30")
 		(rev "Rev A")
 		(company "fwair")
-		(comment 1 "STCC4 CO2, SHT40 compensation, O2 analog front-end")
-		(comment 2 "See card-plan.md for layout and fab notes")
+		(comment 1 "STM32C071, STCC4 CO2, SHT40, O2 AFE, RGB LED, piezo buzzer")
+		(comment 2 "See README.md for layout, BOM, and fab notes")
 	)
 	(lib_symbols
 		(symbol "o2-co2:BZ1"
@@ -22,11 +22,11 @@
 			(in_pos_files yes)
 			(duplicate_pin_numbers_are_jumpers no)
 (property "Reference" "BZ" (at 0 3.81 0) (show_name no) (do_not_autoplace no) (effects (font (size 1.27 1.27))))
-(property "Value" "CPT-7502-65-SMT-TR" (at 0 -3.81 0) (show_name no) (do_not_autoplace no) (effects (font (size 1.27 1.27))))
-(property "Footprint" "o2-co2:Buzzer_CUI_CPT-7502-65-SMT-TR" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
+(property "Value" "SMD9018" (at 0 -3.81 0) (show_name no) (do_not_autoplace no) (effects (font (size 1.27 1.27))))
+(property "Footprint" "o2-co2:Buzzer_XHXDZ_SMD9018" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
 (property "Datasheet" "" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
 (property "Description" "" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
-(property "LCSC" "" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
+(property "LCSC" "C49246958" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
 			(symbol "BZ1_0_1"
 				(rectangle (start -7.62 -2.54) (end 7.62 2.54) (stroke (width 0.254) (type default)) (fill (type none)))
 			)
@@ -372,7 +372,7 @@
 (property "Footprint" "LED_SMD:LED_RGB_Wuerth-PLCC4_3.2x2.8mm_150141M173100" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
 (property "Datasheet" "" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
 (property "Description" "" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
-(property "LCSC" "" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
+(property "LCSC" "C5342281" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
 			(symbol "D2_0_1"
 				(rectangle (start -7.62 -3.81) (end 7.62 3.81) (stroke (width 0.254) (type default)) (fill (type none)))
 			)
@@ -788,7 +788,7 @@
 (property "Footprint" "Resistor_SMD:R_0402_1005Metric" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
 (property "Datasheet" "" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
 (property "Description" "" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
-(property "LCSC" "" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
+(property "LCSC" "C25117" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
 			(symbol "R21_0_1"
 				(rectangle (start -7.62 -2.54) (end 7.62 2.54) (stroke (width 0.254) (type default)) (fill (type none)))
 			)
@@ -811,7 +811,7 @@
 (property "Footprint" "Resistor_SMD:R_0402_1005Metric" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
 (property "Datasheet" "" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
 (property "Description" "" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
-(property "LCSC" "" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
+(property "LCSC" "C25104" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
 			(symbol "R22_0_1"
 				(rectangle (start -7.62 -2.54) (end 7.62 2.54) (stroke (width 0.254) (type default)) (fill (type none)))
 			)
@@ -834,7 +834,7 @@
 (property "Footprint" "Resistor_SMD:R_0402_1005Metric" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
 (property "Datasheet" "" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
 (property "Description" "" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
-(property "LCSC" "" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
+(property "LCSC" "C25104" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
 			(symbol "R23_0_1"
 				(rectangle (start -7.62 -2.54) (end 7.62 2.54) (stroke (width 0.254) (type default)) (fill (type none)))
 			)
@@ -857,7 +857,7 @@
 (property "Footprint" "Resistor_SMD:R_0402_1005Metric" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
 (property "Datasheet" "" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
 (property "Description" "" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
-(property "LCSC" "" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
+(property "LCSC" "C25104" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
 			(symbol "R24_0_1"
 				(rectangle (start -7.62 -2.54) (end 7.62 2.54) (stroke (width 0.254) (type default)) (fill (type none)))
 			)
@@ -1078,7 +1078,7 @@
 (property "Footprint" "Package_DFN_QFN:UFQFPN-32-1EP_5x5mm_P0.5mm_EP3.5x3.5mm" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
 (property "Datasheet" "" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
 (property "Description" "" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
-(property "LCSC" "" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
+(property "LCSC" "C42116634" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
 			(symbol "U1_0_1"
 				(rectangle (start -7.62 -22.86) (end 7.62 22.86) (stroke (width 0.254) (type default)) (fill (type none)))
 			)
@@ -1540,11 +1540,11 @@
 		(dnp no)
 		(uuid "93f13759-d758-5d11-9ac3-497b6571a5c8")
 		(property "Reference" "BZ1" (at 309.88 20.32 0) (show_name no) (do_not_autoplace no) (effects (font (size 1.27 1.27))))
-		(property "Value" "CPT-7502-65-SMT-TR" (at 309.88 30.48 0) (show_name no) (do_not_autoplace no) (effects (font (size 1.27 1.27))))
-		(property "Footprint" "o2-co2:Buzzer_CUI_CPT-7502-65-SMT-TR" (at 309.88 25.4 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "SMD9018" (at 309.88 30.48 0) (show_name no) (do_not_autoplace no) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "o2-co2:Buzzer_XHXDZ_SMD9018" (at 309.88 25.4 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "Datasheet" "" (at 309.88 25.4 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "Description" "" (at 309.88 25.4 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "LCSC" "" (at 309.88 25.4 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "LCSC" "C49246958" (at 309.88 25.4 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
 		(pin "1" (uuid "055d2e9e-0288-5033-8f8b-461a78c8cc1f"))
 		(pin "2" (uuid "fc155420-347e-5233-976d-9a8336fd0e28"))
 		(instances
@@ -1965,7 +1965,7 @@
 		(property "Footprint" "LED_SMD:LED_RGB_Wuerth-PLCC4_3.2x2.8mm_150141M173100" (at 379.73 81.28 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "Datasheet" "" (at 379.73 81.28 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "Description" "" (at 379.73 81.28 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "LCSC" "" (at 379.73 81.28 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "LCSC" "C5342281" (at 379.73 81.28 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
 		(pin "1" (uuid "d624c5a0-cede-54da-8d47-bad5b7126a69"))
 		(pin "2" (uuid "b49d2105-624f-5f38-a1e9-a2a3f0ecd13d"))
 		(pin "3" (uuid "a7fbf849-1ebb-58dd-9963-301d51913589"))
@@ -2470,7 +2470,7 @@
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric" (at 449.58 248.92 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "Datasheet" "" (at 449.58 248.92 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "Description" "" (at 449.58 248.92 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "LCSC" "" (at 449.58 248.92 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "LCSC" "C25117" (at 449.58 248.92 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
 		(pin "1" (uuid "d2ee5da1-b27c-5ab6-9bbd-435ae6f193a1"))
 		(pin "2" (uuid "a80a97b1-50f6-5937-9a6b-3c0be84e55d8"))
 		(instances
@@ -2498,7 +2498,7 @@
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric" (at 449.58 276.86 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "Datasheet" "" (at 449.58 276.86 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "Description" "" (at 449.58 276.86 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "LCSC" "" (at 449.58 276.86 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "LCSC" "C25104" (at 449.58 276.86 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
 		(pin "1" (uuid "0ef43d10-f0e4-5eca-a31e-a01507afb16c"))
 		(pin "2" (uuid "1c1f90f0-7fc4-5bfb-a561-78fa1fa96bec"))
 		(instances
@@ -2526,7 +2526,7 @@
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric" (at 449.58 304.8 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "Datasheet" "" (at 449.58 304.8 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "Description" "" (at 449.58 304.8 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "LCSC" "" (at 449.58 304.8 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "LCSC" "C25104" (at 449.58 304.8 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
 		(pin "1" (uuid "dd809ef2-c08b-560c-a58b-d692358606f5"))
 		(pin "2" (uuid "dcc1f6af-ab88-5f31-ba56-c5ec858f1026"))
 		(instances
@@ -2554,7 +2554,7 @@
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric" (at 449.58 332.74 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "Datasheet" "" (at 449.58 332.74 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "Description" "" (at 449.58 332.74 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "LCSC" "" (at 449.58 332.74 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "LCSC" "C25104" (at 449.58 332.74 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
 		(pin "1" (uuid "b441e575-2a48-5ea3-a7e1-ecb271adfb47"))
 		(pin "2" (uuid "0eb06a0b-53bb-5805-b2f5-9806c0aefc08"))
 		(instances
@@ -2825,7 +2825,7 @@
 		(property "Footprint" "Package_DFN_QFN:UFQFPN-32-1EP_5x5mm_P0.5mm_EP3.5x3.5mm" (at 149.86 209.55 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "Datasheet" "" (at 149.86 209.55 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "Description" "" (at 149.86 209.55 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "LCSC" "" (at 149.86 209.55 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "LCSC" "C42116634" (at 149.86 209.55 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
 		(pin "1" (uuid "9efec345-10b5-5182-957e-809180bb7b9a"))
 		(pin "2" (uuid "11740ade-2d34-5a98-a64e-41aefa80c627"))
 		(pin "3" (uuid "e01ad1e8-507b-5732-b879-212bacf092c0"))

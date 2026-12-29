@@ -36,12 +36,15 @@ LIB_OUT = Path(__file__).with_name("o2-co2-card.kicad_sym")
 ROOT_UUID = "1c7b5e42-9f60-4d3a-8e17-5a2c4d9b6f01"
 
 LCSC = {
+    "U1": "C42116634",  # STM32C071KBU6, STMicroelectronics (UFQFPN-32, JLCPCB Extended)
     "U2": "C156285",    # AP2127K-3.3TRG1, Diodes Inc. (owned)
     "U3": "C49191471",  # STCC4-D-R3, Sensirion (Taobao / distributor)
     "U4": "C2848306",   # SHT40-AD1B-R3, Sensirion (alt C2909890 -R2, Taobao / distributor)
     "U5": "C527573",    # TLV2333IDGKR, TI (JLC/LCSC in stock, Taobao)
-    "P1": "C54829850",  # PTCMW-H16B-023, YWF (owned, 0.8 mm straddle plug)
+    "P1": "C54829850",  # PTCMW-H16B-023, YWF (owned, 0.8 mm straddle plug, hand-solder)
     "D1": "C2844720",   # TPD2EUSB30DRTR-TP, Tech Public (owned, SOT-723)
+    "D2": "C5342281",   # 150141M173100, Wuerth Elektronik (PLCC4 RGB LED, common anode)
+    "BZ1": "C49246958", # SMD9018, XHXDZ (JLCPCB local stock, 9.0x9.0x1.8mm 4 kHz passive piezo)
     "J1": "C6293298",   # M50-3150542, Harwin (JLC in stock, 1.27mm 2x5P H=2.20mm dual-entry SMD)
 }
 for _ref in (
@@ -63,6 +66,9 @@ for _ref in ("R10", "R11"):
 for _ref in ("R12", "R13", "R15", "R18", "R20"):
     LCSC[_ref] = "C25744"    # 10 kOhm 1 % 0402, UNI-ROYAL (owned, Basic)
 LCSC["R16"] = "C106232"      # 100 Ohm 1 % 0402, Yageo (owned)
+LCSC["R21"] = "C25117"       # 470 Ohm 1 % 0402, UNI-ROYAL (JLCPCB Basic)
+for _ref in ("R22", "R23", "R24"):
+    LCSC[_ref] = "C25104"    # 330 Ohm 1 % 0402, UNI-ROYAL (JLCPCB Basic)
 
 
 # Deterministic UUIDs: the schematic is generated from the board, so every
@@ -210,11 +216,11 @@ def main() -> None:
     out.append('\t(paper "A2")')
     out.append("\t(title_block")
     out.append('\t\t(title "O2 and CO2 Expansion Card")')
-    out.append('\t\t(date "2026-12-22")')
+    out.append('\t\t(date "2026-12-30")')
     out.append('\t\t(rev "Rev A")')
     out.append('\t\t(company "fwair")')
-    out.append('\t\t(comment 1 "STCC4 CO2, SHT40 compensation, O2 analog front-end")')
-    out.append('\t\t(comment 2 "See card-plan.md for layout and fab notes")')
+    out.append('\t\t(comment 1 "STM32C071, STCC4 CO2, SHT40, O2 AFE, RGB LED, piezo buzzer")')
+    out.append('\t\t(comment 2 "See README.md for layout, BOM, and fab notes")')
     out.append("\t)")
     out.append("\t(lib_symbols")
     for sym in symbols:

@@ -38,6 +38,25 @@ pub fn colour(ppm: Option<i16>) -> Rgb {
     }
 }
 
+/// Effective LED colour, keeping red while the alarm is latched even across a
+/// single missed sensor read.
+pub fn led_colour(ppm: Option<i16>, alarm_high: bool) -> Rgb {
+    if alarm_high {
+        Rgb::RED
+    } else {
+        colour(ppm)
+    }
+}
+
+/// Next flash log sequence number given the last valid sequence found on boot.
+/// Returns 0 on empty flash so the first write starts on a page boundary.
+pub fn next_sequence(last: Option<u32>) -> u32 {
+    match last {
+        None => 0,
+        Some(seq) => seq.wrapping_add(1),
+    }
+}
+
 /// Buzzer gate. The alarm beeps at 1 Hz: 200 ms on, 800 ms off.
 pub fn beep(alarm: bool, millis: u64) -> bool {
     alarm && millis % 1000 < 200
@@ -148,6 +167,16 @@ mod tests {
         assert_eq!(colour(Some(1000)), Rgb::AMBER);
         assert_eq!(colour(Some(1499)), Rgb::AMBER);
         assert_eq!(colour(Some(1500)), Rgb::RED);
+        assert_eq!(super::led_colour(None, true), Rgb::RED);
+        assert_eq!(super::led_colour(Some(1400), true), Rgb::RED);
+        assert_eq!(super::led_colour(Some(1400), false), Rgb::AMBER);
+    }
+    #[test]
+    fn sequence_progression() {
+        assert_eq!(next_sequence(None), 0);
+        assert_eq!(offset(next_sequence(None)) % PAGE, 0);
+        assert_eq!(next_sequence(Some(0)), 1);
+        assert_eq!(next_sequence(Some(u32::MAX)), 0);
     }
     #[test]
     fn beep_pattern() {

@@ -114,7 +114,7 @@ echo(bz1_top_z_mm = pcb_top + bz1_size[2]);
 echo(lid_wall_over_bz1_mm = base[2] - (pcb_top + bz1_size[2] + 0.15));
 echo(d2_max_top_z_mm = pcb_top + d2_size[2]);
 echo(socket_top_z_mm = pcb_top + hdr_size[2]);
-echo(lid_wall_over_socket_mm = base[2] - (pcb_top + hdr_size[2]));
+echo(lid_wall_over_socket_mm = base[2] - (pcb_top + hdr_size[2] + 0.05));
 echo(es1_body_bottom_z_mm = pcb_h - es1_body[2]);
 echo(es1_inlet_bottom_z_mm = es1_bottom_z);
 

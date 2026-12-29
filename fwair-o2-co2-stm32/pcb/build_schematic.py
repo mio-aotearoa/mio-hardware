@@ -38,9 +38,9 @@ ROOT_UUID = "1c7b5e42-9f60-4d3a-8e17-5a2c4d9b6f01"
 LCSC = {
     "U1": "C42116634",  # STM32C071KBU6, STMicroelectronics (UFQFPN-32, JLCPCB Extended)
     "U2": "C156285",    # AP2127K-3.3TRG1, Diodes Inc. (owned)
-    "U3": "C49191471",  # STCC4-D-R3, Sensirion (Taobao / distributor)
-    "U4": "C2848306",   # SHT40-AD1B-R3, Sensirion (alt C2909890 -R2, Taobao / distributor)
-    "U5": "C527573",    # TLV2333IDGKR, TI (JLC/LCSC in stock, Taobao)
+    "U3": "C49191471",  # STCC4-D-R3, Sensirion (JLCPCB local stock)
+    "U4": "C2848306",   # SHT40-AD1B-R3, Sensirion (JLCPCB local stock)
+    "U5": "C527573",    # TLV2333IDGKR, TI (JLCPCB local stock)
     "P1": "C54829850",  # PTCMW-H16B-023, YWF (owned, 0.8 mm straddle plug, hand-solder)
     "D1": "C2844720",   # TPD2EUSB30DRTR-TP, Tech Public (owned, SOT-723)
     "D2": "C5342281",   # 150141M173100, Wuerth Elektronik (PLCC4 RGB LED, common anode)

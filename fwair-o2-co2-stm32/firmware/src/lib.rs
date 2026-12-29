@@ -112,14 +112,18 @@ pub fn decode(frame: &[u8; 12]) -> Option<[u16; 4]> {
     Some(words)
 }
 
-/// CO2 in ppm from the STCC4 measurement words. Raw value is already ppm.
-pub fn co2(words: &[u16; 4]) -> Option<i16> {
-    let raw = words[0] as i16;
-    if words[3] & 1 != 0 {
-        // Sensor status bit 0 marks a measurement error.
-        return None;
-    }
-    Some(raw)
+/// CO2 in ppm from the STCC4 `read_measurement` (`0xEC05`) words.
+/// Raw word 0 is signed `int16` ppm; unready or failed reads NACK on I2C or
+/// fail the per-word CRC-8 check in `decode`. Word 3 is the 16-bit sensor
+/// status (normal = `0x0000`; Byte 10 bit 6 / `0x0040` = testing mode).
+pub fn co2(words: &[u16; 4]) -> i16 {
+    words[0] as i16
+}
+
+/// True when the STCC4 `read_measurement` status word reports testing mode
+/// (2nd most significant bit of Byte 10, i.e. bit 6 / `0x0040`).
+pub fn testing_mode(words: &[u16; 4]) -> bool {
+    words[3] & 0x0040 != 0
 }
 
 pub fn record(seq: u32, words: Option<[u16; 4]>, adc: u16) -> [u8; 16] {
@@ -189,10 +193,14 @@ mod tests {
     }
     #[test]
     fn reading() {
-        // Status word 0 means the measurement is valid.
-        assert_eq!(co2(&[812, 2000, 3000, 0]), Some(812));
-        // Status bit 0 marks an error, so keep the old value.
-        assert_eq!(co2(&[812, 2000, 3000, 1]), None);
+        // Raw word 0 is signed ppm; status word 0x0000 is normal operation.
+        assert_eq!(co2(&[812, 2000, 3000, 0]), 812);
+        assert!(!testing_mode(&[812, 2000, 3000, 0]));
+        // Byte 10 bit 6 (0x0040) marks testing mode (ASC paused); CO2 is still reported.
+        assert_eq!(co2(&[812, 2000, 3000, 0x0040]), 812);
+        assert!(testing_mode(&[812, 2000, 3000, 0x0040]));
+        // Signed negative offset values decode as negative i16 rather than wrapping high.
+        assert_eq!(co2(&[(-5i16) as u16, 2000, 3000, 0]), -5);
     }
     #[test]
     fn integrity() {

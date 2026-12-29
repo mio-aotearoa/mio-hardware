@@ -51,7 +51,7 @@ The stock Framework Expansion Card lid leaves `1.45 mm` above the `0.80 mm`
 PCB (`Z = 3.85..5.30 mm`). Three top-side parts exceed `1.45 mm` and have
 dedicated reliefs in [mechanical/card-fit.scad](mechanical/card-fit.scad):
 
-- `J1` (`2.20 mm`, top `Z = 6.05 mm`): `0.80 mm` lid relief pocket (`0.75 mm` roof remaining).
+- `J1` (`2.20 mm`, top `Z = 6.05 mm`): `0.80 mm` lid relief pocket (`0.70 mm` roof remaining, `0.05 mm` vertical clearance).
 - `BZ1` (`1.80 mm`, top `Z = 5.65 mm`): `0.50 mm` lid relief pocket (`1.00 mm` roof remaining) plus a `Ø3.0 mm` sound port above the transducer center.
 - `D2` (`1.90 mm` typ / `2.10 mm` max, top `Z = 5.95 mm`): front-edge lid light window (`case X = 12.8..17.2 mm`, `Y = 0..3.9 mm`) so the LED clears the lid and shines out the exposed edge of the card.
 - `ES1-O2-25-01` protrudes `2.75 mm` (`2.85 mm` max) below `Z = 0` inside the bottom shroud — confirm your laptop slot's desk gap (`>= 2.9 mm`) before ordering.

@@ -319,7 +319,7 @@ async fn main(spawner: Spawner) {
             }
             adc_value = (acc / ADC_AVG_SAMPLES) as u16;
 
-            let ppm = words.and_then(|w| co2(&w));
+            let ppm = words.map(|w| co2(&w));
             alarm.update(ppm);
             level = led_colour(ppm, alarm.high);
 

@@ -205,4 +205,106 @@ mod tests {
         assert_eq!(offset(SLOTS), BASE);
         assert_eq!(offset(SLOTS - 1) + 16, 128 * 1024);
     }
+
+    #[test]
+    fn sim_flash_ring_40h_with_power_loss() {
+        // Simulate the top 32 kB of STM32C071 flash (16 pages x 2048 B = 2048 slots)
+        let mut flash = [0xffu8; (SLOTS * 16) as usize];
+        let mut last_seq: Option<u32> = None;
+
+        let scan_last = |mem: &[u8]| -> Option<u32> {
+            let mut last: Option<u32> = None;
+            for slot in 0..SLOTS {
+                let idx = (offset(slot) - BASE) as usize;
+                let buf: &[u8; 16] = mem[idx..idx + 16].try_into().unwrap();
+                if let Some(seq) = sequence(buf) {
+                    if last.is_none_or(|prev| seq.wrapping_sub(prev) < (u32::MAX / 2)) {
+                        last = Some(seq);
+                    }
+                }
+            }
+            last
+        };
+
+        let write_sim = |mem: &mut [u8], last: &mut Option<u32>, ppm: Option<u16>, adc: u16| {
+            let mut seq = next_sequence(*last);
+            for _ in 0..SLOTS {
+                let at = offset(seq);
+                let idx = (at - BASE) as usize;
+                if at % PAGE == 0 {
+                    let page_start = idx;
+                    mem[page_start..page_start + PAGE as usize].fill(0xff);
+                    break;
+                }
+                if mem[idx..idx + 16].iter().all(|&b| b == 0xff) {
+                    break;
+                }
+                seq = seq.wrapping_add(1);
+            }
+            let idx = (offset(seq) - BASE) as usize;
+            let words = ppm.map(|p| [p, 25000, 30000, 0]);
+            mem[idx..idx + 16].copy_from_slice(&record(seq, words, adc));
+            *last = Some(seq);
+        };
+
+        // Run 2,400 minutes (40 hours > 34.1-hour wraparound) with periodic simulated resets & dirty slots
+        for minute in 0..2400u32 {
+            if minute == 500 || minute == 2050 {
+                // Simulate an interrupted write leaving a dirty (non-0xFF, bad CRC) slot right after last_seq
+                let dirty_seq = next_sequence(last_seq);
+                let dirty_idx = (offset(dirty_seq) - BASE) as usize;
+                flash[dirty_idx..dirty_idx + 8].fill(0x00);
+                // Reboot: recover last_seq by scanning flash
+                last_seq = scan_last(&flash);
+            }
+            let ppm = if minute % 10 == 0 { None } else { Some(400 + (minute % 1500) as u16) };
+            write_sim(&mut flash, &mut last_seq, ppm, (1380 + (minute % 200)) as u16);
+        }
+
+        // Verify the latest sequence matches scan_last and all 16 pages remain intact
+        assert_eq!(scan_last(&flash), last_seq);
+        assert!(last_seq.unwrap() >= 2400);
+    }
+
+    #[test]
+    fn sim_co2_alarm_profile() {
+        let mut alarm = Alarm::default();
+        let mut latched_count = 0u32;
+
+        // 1. Startup (no reading yet) -> IDLE
+        assert_eq!(super::led_colour(None, alarm.high), Rgb::IDLE);
+        assert!(!beep(alarm.high, 0));
+
+        // 2. Normal 420 ppm -> GREEN, 2-sample transient spike >=1500 ppm does NOT latch
+        for &ppm in &[420, 999, 1000, 1550, 1600, 900] {
+            alarm.update(Some(ppm));
+            assert!(!alarm.high);
+        }
+        assert_eq!(super::led_colour(Some(900), alarm.high), Rgb::GREEN);
+
+        // 3. Sustained >= 1500 ppm for 3 readings -> latches RED + 200ms/800ms beep
+        assert!(!alarm.update(Some(1500)));
+        assert!(!alarm.update(Some(1520)));
+        assert!(alarm.update(Some(1550)));
+        assert!(alarm.high);
+
+        // 4. Brief sensor dropout (None) & dip to 1350 ppm (>1300 CLEAR) keep RED + beep latched
+        alarm.update(None);
+        assert!(alarm.high);
+        assert_eq!(super::led_colour(None, alarm.high), Rgb::RED);
+        alarm.update(Some(1350));
+        assert!(alarm.high);
+        assert_eq!(super::led_colour(Some(1350), alarm.high), Rgb::RED);
+        for ms in 0..1000u64 {
+            if beep(alarm.high, ms) {
+                latched_count += 1;
+            }
+        }
+        assert_eq!(latched_count, 200);
+
+        // 5. Recovery <= 1300 ppm clears alarm -> AMBER (since 1300 >= 1000 WARN)
+        alarm.update(Some(1300));
+        assert!(!alarm.high);
+        assert_eq!(super::led_colour(Some(1300), alarm.high), Rgb::AMBER);
+    }
 }

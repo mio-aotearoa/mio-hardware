@@ -29,7 +29,7 @@ laptop sleeps.
 |---|---|---|---|
 | `D2` | XINGLIGHT `XL-3210RGBC-YG` (`C965884`) side-view RGB LED, 3.2 × 1.5 × 1.0 mm, common anode | `VBUS`, `LED_R`, `LED_G`, `LED_B` | Green below 1000 ppm, amber from 1000 ppm, red at the 1500 ppm limit (held red while alarm is latched). Dim blue means no reading yet. |
 | `R21` | 470 Ω 1% 0402 (`C25117`) | `RED` | Red LED series resistor, about 6 mA |
-| `R22`, `R23` | 330 Ω 1% 0402 (`C25104`) | `GREEN`, `BLUE` | Green and blue LED series resistors, about 5–7 mA each |
+| `R22`, `R23` | 330 Ω 1% 0402 (`C25104`) | `GREEN`, `BLUE` | Green and blue LED series resistors, about 5–6 mA each |
 | `BZ1` | XHXDZ `SMD9018` (`C49246958`) piezo, 9.0 × 9.0 × 1.8 mm | `PIEZO` | 4 kHz beep, 200 ms on and 800 ms off, while the alarm is latched |
 | `R24` | 330 Ω 1% 0402 (`C25104`) | `TONE` | Buzzer series resistor, limits pin edge current to ~10 mA |
 

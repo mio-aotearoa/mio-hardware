@@ -1,5 +1,5 @@
 #VRML V2.0 utf8
-# Sensirion STCC4, 4.0 x 3.0 x 1.2 mm, metal cap LGA.
+# Sensirion STCC4, 3.0 (X) x 4.0 (Y) x 1.2 mm, metal cap LGA.
 # KiCad reads VRML in 0.1 inch units, so every length is mm / 2.54.
 Transform {
   translation 0 0 0.236220
@@ -12,7 +12,7 @@ Transform {
           shininess 0.55
         }
       }
-      geometry Box { size 1.574803 1.181102 0.472441 }
+      geometry Box { size 1.181102 1.574803 0.472441 }
     }
     Transform {
       # Pin-1 mark. VRML cylinders stand along Y, so turn it onto Z.

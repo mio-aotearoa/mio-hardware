@@ -74,6 +74,30 @@ openscad -o fwair-o2-co2-stm32/mechanical/stl/o2-co2-lid.stl \
     -D 'print_part="lid"' fwair-o2-co2-stm32/mechanical/card-fit.scad
 ```
 
+## O₂ cell (`ES1-O2-25-01`)
+
+Checked against the
+[EC Sense datasheet V1.4](../ES1-O2-25_-01+Oxygen+Gas+Sensor_Datasheet_V1.4_20250206.pdf):
+
+| Datasheet | This card |
+|---|---|
+| Pins `C`, `S`, `R`, 2.54 mm pitch | `J1` pads 1, 5, 9: `O2_CE`, `O2_WE_CELL`, `O2_RE` |
+| Bias −400 to −600 mV | `WE` − `RE` = 1.650 − 2.185 = −535 mV |
+| Load resistor 100 Ω | `R16` |
+| −40 to −55 µA in air | `O2_TIA` = 1.65 V − I × 20 kΩ, about 0.55–0.85 V in air |
+| 0–25% vol., 0.23 ± 0.04 nA/ppm | 25% gives at most 67.5 µA, 0.30 V; the highest-sensitivity cells reach the bottom rail near 30% |
+
+- The datasheet gives no reference circuit. The bias sign follows the usual
+  `WE` relative to `RE` convention and agrees with its negative (reduction)
+  current in air.
+- The reading depends on temperature: in the datasheet curve, 20.7% at 20 °C
+  becomes about 21.8% at 40 °C and 19.0% at 0 °C. `airlog::oxygen` corrects
+  this to 25 °C with the temperature from the `STCC4`/`SHT40` pair.
+- The O₂ percentage uses the nominal 0.23 nA/ppm. A cell can differ by about
+  ±17%, so calibrate each one, for example against fresh air (20.9%).
+- Allow 15 minutes of warm-up. Never clean the cell with alcohol, acetone, or
+  other strong solvents. Store spares at 4–6 °C; storage life is 12 months.
+
 ## Firmware connections
 
 Use the standard `STM32C071KBU6` in UFQFPN32 (`C42116634`). See the
@@ -144,7 +168,8 @@ can be cut to isolate `SENSOR_VCC` even after `BZ1` is soldered.
 ## Firmware
 
 `firmware/` is a Rust `no_std` crate. `src/lib.rs` holds the alarm, colour,
-CRC, record, and flash-log sequence logic and runs on the host:
+O₂ and temperature conversion, CRC, record, and flash-log sequence logic and
+runs on the host:
 
 ```sh
 cd fwair-o2-co2-stm32/firmware
@@ -159,9 +184,10 @@ cargo test
 - Polls `STCC4` over I²C1 with a 50 ms power-on delay and automatic
   `START_CONTINUOUS` recovery after 5 consecutive missed reads.
 - Averages 16 hardware-calibrated ADC samples per O₂ reading.
-- Streams `\r\n`-terminated CSV (`millis,ppm,adc\r\n`) over USB CDC with a
-  20 ms TX timeout and a dedicated RX drain task so a sleeping or non-reading
-  host never stalls the local alarm or flash log.
+- Streams CSV over USB CDC as `millis,ppm,adc,temp_c,o2_percent`, ending in
+  `\r\n` and with unknown fields left empty. A 20 ms TX timeout and a dedicated
+  RX drain task keep a sleeping or non-reading host from stalling the local
+  alarm or flash log.
 - Logs one 16-byte CRC-protected record per minute into the top 32 kB of flash
   (`0x08018000..0x08020000`), skipping any slot left dirty by power loss.
 
@@ -204,9 +230,9 @@ stock KiCad `LED_XINGLIGHT_1204_3210Metric_SideView` model.
 ## Pre-production bench checks
 
 Before ordering volume boards or fitting a live O₂ cell:
-1. Confirm `ES1-O2-25-01` bias polarity (`WE` below `RE`) and `R16` placement
-   against EC Sense's reference schematic, and verify laptop underside desk gap
-   (`>= 2.9 mm`).
+1. Check the `ES1-O2-25-01` pin-row offset from the body edge (`1.75 mm`,
+   scaled from the drawing, not dimensioned) and the tab fit on a real cell,
+   and verify laptop underside desk gap (`>= 2.9 mm`).
 2. Bring up a prototype via SWD, flash `airlog`, and verify USB CDC enumeration
    and host sleep/resume (including alarm continuity while suspended).
 3. Verify the 4 kHz buzzer SPL through the `Ø3.0 mm` lid sound port and `D2`

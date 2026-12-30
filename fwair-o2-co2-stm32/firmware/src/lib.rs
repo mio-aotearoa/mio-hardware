@@ -22,7 +22,11 @@ pub struct Rgb {
 impl Rgb {
     pub const OFF: Rgb = Rgb { r: 0, g: 0, b: 0 };
     pub const GREEN: Rgb = Rgb { r: 0, g: 64, b: 0 };
-    pub const AMBER: Rgb = Rgb { r: 255, g: 96, b: 0 };
+    pub const AMBER: Rgb = Rgb {
+        r: 255,
+        g: 96,
+        b: 0,
+    };
     pub const RED: Rgb = Rgb { r: 255, g: 0, b: 0 };
     /// Dim blue marks "no reading yet" without looking like an alarm.
     pub const IDLE: Rgb = Rgb { r: 0, g: 0, b: 12 };
@@ -95,7 +99,11 @@ fn crc(bytes: &[u8]) -> u8 {
     for b in bytes {
         c ^= *b;
         for _ in 0..8 {
-            c = if c & 128 != 0 { (c << 1) ^ 0x31 } else { c << 1 };
+            c = if c & 128 != 0 {
+                (c << 1) ^ 0x31
+            } else {
+                c << 1
+            };
         }
     }
     c
@@ -126,6 +134,49 @@ pub fn testing_mode(words: &[u16; 4]) -> bool {
     words[3] & 0x0040 != 0
 }
 
+/// Temperature in 0.01 degC from the STCC4 `read_measurement` words (word 1,
+/// T = -45 + 175 * raw / 65535).
+pub fn temperature(words: &[u16; 4]) -> i16 {
+    (-4500 + (i32::from(words[1]) * 17500 + 32767) / 65535) as i16
+}
+
+/// O2 cell reading in air, in 0.01 % vol., at -40, -30 .. +50 degC. Average
+/// line of the ES1-O2-25-01 datasheet V1.4 temperature curve, page 3.
+const O2_CURVE: [i32; 10] = [1330, 1471, 1645, 1787, 1898, 2001, 2071, 2134, 2181, 2229];
+/// The same curve at 25 degC, where the datasheet gives the sensitivity.
+const O2_CURVE_25C: i32 = 2103;
+/// At or below this ADC code the O2 amplifier is against its bottom rail.
+const O2_ADC_MIN: u16 = 20;
+
+/// O2 in 0.01 % vol., corrected to 25 degC, from the averaged ADC code and
+/// the temperature in 0.01 degC. `None` when the amplifier is saturated.
+///
+/// Uses the nominal 0.23 nA/ppm, so each cell needs a span calibration: the
+/// datasheet tolerance is +/- 0.04 nA/ppm. The amplifier output is
+/// VDD / 2 - I * 20 kOhm and the ADC reference is the same 3.3 V rail.
+pub fn oxygen(adc: u16, temp: i16) -> Option<i16> {
+    if adc <= O2_ADC_MIN {
+        return None;
+    }
+    // (4095 - 2 * adc) / 2 / 4095 * 3.3 V / 20 kOhm / 23 nA per 0.01 % vol.
+    let raw = (4095 - 2 * i32::from(adc)) * 33_000 / 37_674;
+    let t = i32::from(temp).clamp(-4000, 5000) + 4000;
+    let i = ((t / 1000) as usize).min(O2_CURVE.len() - 2);
+    let curve = O2_CURVE[i] + (O2_CURVE[i + 1] - O2_CURVE[i]) * (t - i as i32 * 1000) / 1000;
+    Some((raw * O2_CURVE_25C / curve) as i16)
+}
+
+/// Prints a value held in hundredths as a decimal number.
+pub struct Centi(pub i16);
+
+impl core::fmt::Display for Centi {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        let sign = if self.0 < 0 { "-" } else { "" };
+        let v = self.0.unsigned_abs();
+        write!(f, "{sign}{}.{:02}", v / 100, v % 100)
+    }
+}
+
 pub fn record(seq: u32, words: Option<[u16; 4]>, adc: u16) -> [u8; 16] {
     let mut r = [0; 16];
     r[..4].copy_from_slice(&seq.to_le_bytes());
@@ -151,7 +202,53 @@ pub fn sequence(r: &[u8; 16]) -> Option<u32> {
 
 #[cfg(test)]
 mod tests {
+    extern crate std;
     use super::*;
+    use std::string::ToString;
+
+    #[test]
+    fn temperature_word() {
+        assert_eq!(temperature(&[0, 0, 0, 0]), -4500);
+        assert_eq!(temperature(&[0, 65535, 0, 0]), 13000);
+        assert_eq!(temperature(&[0, 26214, 0, 0]), 2500);
+    }
+    /// ADC code for a cell current in nA, from the circuit equation.
+    fn code(na: f64) -> u16 {
+        ((1.65 - na * 1e-9 * 20e3) / 3.3 * 4095.0).round() as u16
+    }
+    #[test]
+    fn oxygen_scale() {
+        for percent in [0.0, 5.0, 10.0, 20.9, 25.0] {
+            let o2 = oxygen(code(percent * 1e4 * 0.23), 2500).unwrap();
+            assert!(
+                (f64::from(o2) - percent * 100.0).abs() <= 3.0,
+                "{percent} {o2}"
+            );
+        }
+        assert_eq!(oxygen(0, 2500), None);
+        assert_eq!(oxygen(O2_ADC_MIN, 2500), None);
+        // Full ADC and temperature range must not overflow.
+        for adc in O2_ADC_MIN + 1..=4095 {
+            for t in [i16::MIN, -4000, 0, 4999, 5000, i16::MAX] {
+                oxygen(adc, t).unwrap();
+            }
+        }
+    }
+    #[test]
+    fn oxygen_temperature() {
+        // Air must read the same at every temperature once corrected.
+        for (i, reading) in O2_CURVE.iter().enumerate() {
+            let na = f64::from(*reading) * 100.0 * 0.23;
+            let o2 = oxygen(code(na), i as i16 * 1000 - 4000).unwrap();
+            assert!((o2 - O2_CURVE_25C as i16).abs() <= 4, "{i} {o2}");
+        }
+    }
+    #[test]
+    fn centi() {
+        assert_eq!(Centi(2093).to_string(), "20.93");
+        assert_eq!(Centi(-5).to_string(), "-0.05");
+        assert_eq!(Centi(i16::MIN).to_string(), "-327.68");
+    }
     #[test]
     fn threshold() {
         let mut a = Alarm::default();
@@ -265,8 +362,17 @@ mod tests {
                 // Reboot: recover last_seq by scanning flash
                 last_seq = scan_last(&flash);
             }
-            let ppm = if minute % 10 == 0 { None } else { Some(400 + (minute % 1500) as u16) };
-            write_sim(&mut flash, &mut last_seq, ppm, (1380 + (minute % 200)) as u16);
+            let ppm = if minute % 10 == 0 {
+                None
+            } else {
+                Some(400 + (minute % 1500) as u16)
+            };
+            write_sim(
+                &mut flash,
+                &mut last_seq,
+                ppm,
+                (1380 + (minute % 200)) as u16,
+            );
         }
 
         // Verify the latest sequence matches scan_last and all 16 pages remain intact

@@ -29,8 +29,8 @@ use embassy_usb::{Builder, UsbDevice};
 use embedded_hal::i2c::I2c as _;
 
 use airlog::{
-    beep, co2, decode, led_colour, next_sequence, offset, record, sequence, Alarm, Rgb, PAGE,
-    SLOTS,
+    beep, co2, decode, led_colour, next_sequence, offset, oxygen, record, sequence, temperature,
+    Alarm, Centi, Rgb, PAGE, SLOTS,
 };
 
 const STCC4: u8 = 0x64;
@@ -325,12 +325,18 @@ async fn main(spawner: Spawner) {
 
             if sender.dtr() {
                 line.clear();
-                match ppm {
-                    Some(ppm) => {
-                        let _ = write!(line, "{millis},{ppm},{adc_value}\r\n");
+                // millis,ppm,adc,temp_c,o2_percent; unknown fields stay empty.
+                match words {
+                    Some(w) => {
+                        let temp = temperature(&w);
+                        let _ = write!(line, "{millis},{},{adc_value},{},", co2(&w), Centi(temp));
+                        if let Some(o2) = oxygen(adc_value, temp) {
+                            let _ = write!(line, "{}", Centi(o2));
+                        }
+                        let _ = write!(line, "\r\n");
                     }
                     None => {
-                        let _ = write!(line, "{millis},,{adc_value}\r\n");
+                        let _ = write!(line, "{millis},,{adc_value},,\r\n");
                     }
                 }
                 let size = usize::from(sender.max_packet_size());

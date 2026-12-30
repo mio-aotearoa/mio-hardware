@@ -31,9 +31,9 @@ use embassy_usb::{Builder, UsbDevice};
 use embedded_hal::i2c::I2c as _;
 
 use airlog::{
-    beep, calibrated, co2, decode, led_colour, next_sequence, oxygen, record, sequence,
-    stored_gain, temperature, Alarm, CalError, Calibration, Centi, Command, LineReader, Rgb, Ring,
-    CAL, GAIN_ONE, LOG, PAGE,
+    beep, co2, decode, led_colour, next_sequence, oxygen, record, sequence, stored_gain,
+    temperature, Alarm, CalError, Calibration, Command, LineReader, Reading, Reply, Rgb, Ring, CAL,
+    GAIN_ONE, LINE_MAX, LOG, PAGE,
 };
 
 const STCC4: u8 = 0x64;
@@ -119,16 +119,16 @@ async fn send(sender: &mut Sender<'static, Driver<'static, peripherals::USB>>, b
     }
 }
 
-/// One CSV line, formatted without an allocator.
+/// One output line, formatted without an allocator.
 struct Line {
-    bytes: [u8; 96],
+    bytes: [u8; LINE_MAX],
     len: usize,
 }
 
 impl Line {
     fn new() -> Self {
         Self {
-            bytes: [0; 96],
+            bytes: [0; LINE_MAX],
             len: 0,
         }
     }
@@ -363,7 +363,7 @@ async fn main(spawner: Spawner) {
             alarm.update(ppm);
             level = led_colour(ppm, alarm.high);
 
-            let mut reply: Option<&str> = None;
+            let mut reply: Option<Reply> = None;
             let mut new_gain: Option<u16> = None;
             if let Some(run) = calibration.as_mut() {
                 let o2 = words.and_then(|w| oxygen(adc_value, temperature(&w)));
@@ -371,11 +371,7 @@ async fn main(spawner: Spawner) {
                     calibration = None;
                     match result {
                         Ok(value) => new_gain = Some(value),
-                        Err(CalError::NoReading) => reply = Some("failed: no valid reading"),
-                        Err(CalError::Unstable) => reply = Some("failed: reading not steady"),
-                        Err(CalError::OutOfRange) => {
-                            reply = Some("failed: cell signal out of range")
-                        }
+                        Err(error) => reply = Some(Reply::Error(error)),
                     }
                 }
             }
@@ -387,24 +383,22 @@ async fn main(spawner: Spawner) {
                 COMMANDS.try_receive().ok()
             };
             match command {
-                Some(Command::Show) if calibration.is_some() => reply = Some("running"),
-                Some(Command::Show) => new_gain = Some(gain),
+                Some(Command::Show) if calibration.is_some() => reply = Some(Reply::Running),
+                Some(Command::Show) => reply = Some(Reply::Gain(gain)),
                 Some(Command::Calibrate(_))
                     if Instant::now().as_ticks() < O2_WARM_UP.as_ticks() =>
                 {
-                    reply = Some("refused: wait 15 minutes after power-up")
+                    reply = Some(Reply::Error(CalError::WarmingUp))
                 }
                 Some(Command::Calibrate(gas)) => {
                     calibration = Some(Calibration::new(gas));
-                    reply = Some("started: keep the gas steady for 30 s");
+                    reply = Some(Reply::Started);
                 }
                 Some(Command::Reset) => {
                     calibration = None;
                     new_gain = Some(GAIN_ONE);
                 }
-                Some(Command::Invalid) => {
-                    reply = Some("usage: cal | cal air | cal <10-25 % O2> | cal reset")
-                }
+                Some(Command::Invalid) => reply = Some(Reply::Error(CalError::BadCommand)),
                 None => {}
             }
             if let Some(value) = new_gain {
@@ -416,42 +410,28 @@ async fn main(spawner: Spawner) {
                         Some([value, 0, 0, 0]),
                         adc_value,
                     );
-                if stored {
+                reply = Some(if stored {
                     gain = value;
+                    Reply::Gain(gain)
                 } else {
-                    reply = Some("failed: flash write error");
-                }
-            }
-            if sender.dtr() && (reply.is_some() || new_gain.is_some()) {
-                line.clear();
-                let _ = match reply {
-                    Some(text) => write!(line, "# cal {text}\r\n"),
-                    None => write!(
-                        line,
-                        "# cal gain {}.{:04}\r\n",
-                        gain / 10_000,
-                        gain % 10_000
-                    ),
-                };
-                send(&mut sender, line.as_bytes()).await;
+                    Reply::Error(CalError::FlashWrite)
+                });
             }
 
             if sender.dtr() {
-                line.clear();
-                // millis,ppm,adc,temp_c,o2_percent; unknown fields stay empty.
-                match words {
-                    Some(w) => {
-                        let temp = temperature(&w);
-                        let _ = write!(line, "{millis},{},{adc_value},{},", co2(&w), Centi(temp));
-                        if let Some(o2) = oxygen(adc_value, temp).map(|o2| calibrated(o2, gain)) {
-                            let _ = write!(line, "{}", Centi(o2));
-                        }
-                        let _ = write!(line, "\r\n");
-                    }
-                    None => {
-                        let _ = write!(line, "{millis},,{adc_value},,\r\n");
-                    }
+                if let Some(reply) = reply {
+                    line.clear();
+                    let _ = write!(line, "{reply}\r\n");
+                    send(&mut sender, line.as_bytes()).await;
                 }
+                let reading = Reading {
+                    millis,
+                    words,
+                    adc: adc_value,
+                    gain,
+                };
+                line.clear();
+                let _ = write!(line, "{reading}\r\n");
                 send(&mut sender, line.as_bytes()).await;
             }
         }

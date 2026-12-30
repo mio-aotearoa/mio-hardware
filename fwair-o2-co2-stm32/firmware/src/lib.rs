@@ -247,23 +247,31 @@ pub fn stored_gain(r: &[u8; 16]) -> Option<u16> {
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Command {
-    /// `cal`: show the calibration.
+    /// `(cal)`: show the calibration.
     Show,
-    /// `cal air` or `cal 20.5`: calibrate to this O2 level, in 0.01 % vol.
+    /// `(cal air)` or `(cal 20.5)`: calibrate to this O2 level, in 0.01 % vol.
     Calibrate(i16),
-    /// `cal reset`: go back to the nominal sensitivity.
+    /// `(cal reset)`: go back to the nominal sensitivity.
     Reset,
-    /// Any other `cal ...` line.
+    /// Any other `(cal ...` line.
     Invalid,
 }
 
-/// Parse one line from the host. Lines that do not start with `cal` give
-/// `None`, so echoed output and modem probes stay unanswered.
+/// Parse one line from the host, holding one S-expression. Lines that are not
+/// a `(cal ...` list give `None`, so echoed output and modem probes stay
+/// unanswered.
 pub fn parse(line: &[u8]) -> Option<Command> {
-    let mut parts = core::str::from_utf8(line).ok()?.split_ascii_whitespace();
-    if parts.next()? != "cal" {
+    let text = core::str::from_utf8(line).ok()?.trim_ascii();
+    let text = text.strip_prefix('(')?.trim_ascii_start();
+    let end = text.find(|c: char| c.is_ascii_whitespace() || c == '(' || c == ')');
+    let (head, rest) = text.split_at(end.unwrap_or(text.len()));
+    if head != "cal" {
         return None;
     }
+    let Some(rest) = rest.strip_suffix(')') else {
+        return Some(Command::Invalid);
+    };
+    let mut parts = rest.split_ascii_whitespace();
     let command = match parts.next() {
         None => Command::Show,
         Some("air") => Command::Calibrate(AIR),
@@ -295,7 +303,7 @@ fn centi(text: &str) -> Option<i16> {
 /// Collects USB bytes into lines. A line that is too long is dropped whole.
 #[derive(Default)]
 pub struct LineReader {
-    bytes: [u8; 16],
+    bytes: [u8; 32],
     len: usize,
 }
 
@@ -322,7 +330,74 @@ pub enum CalError {
     Unstable,
     /// The gain would be outside `GAIN_MIN..=GAIN_MAX`.
     OutOfRange,
+    /// The cell has not been powered for long enough.
+    WarmingUp,
+    /// The new gain could not be saved.
+    FlashWrite,
+    /// The command was not understood.
+    BadCommand,
 }
+
+/// Answer to a `Command`, printed as an S-expression. The list is named
+/// `calibration`, not `cal`, so a host that echoes it does not send a command.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Reply {
+    Started,
+    Running,
+    Gain(u16),
+    Error(CalError),
+}
+
+impl core::fmt::Display for Reply {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        let error = match self {
+            Reply::Started => return f.write_str("(calibration (status started))"),
+            Reply::Running => return f.write_str("(calibration (status running))"),
+            Reply::Gain(g) => {
+                return write!(f, "(calibration (gain {}.{:04}))", g / 10_000, g % 10_000)
+            }
+            Reply::Error(error) => match error {
+                CalError::NoReading => "no-reading",
+                CalError::Unstable => "not-steady",
+                CalError::OutOfRange => "out-of-range",
+                CalError::WarmingUp => "warming-up",
+                CalError::FlashWrite => "flash-write",
+                CalError::BadCommand => "bad-command",
+            },
+        };
+        write!(f, "(calibration (error {error}))")
+    }
+}
+
+/// One set of measurements, printed as an S-expression. Unknown values are
+/// left out.
+pub struct Reading {
+    pub millis: u64,
+    pub words: Option<[u16; 4]>,
+    pub adc: u16,
+    pub gain: u16,
+}
+
+impl core::fmt::Display for Reading {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        write!(f, "(reading (ms {})", self.millis)?;
+        if let Some(words) = &self.words {
+            write!(f, " (co2-ppm {})", co2(words))?;
+        }
+        write!(f, " (o2-adc {})", self.adc)?;
+        if let Some(words) = &self.words {
+            let temp = temperature(words);
+            write!(f, " (temp-c {})", Centi(temp))?;
+            if let Some(o2) = oxygen(self.adc, temp) {
+                write!(f, " (o2-percent {})", Centi(calibrated(o2, self.gain)))?;
+            }
+        }
+        f.write_str(")")
+    }
+}
+
+/// Room for the longest line, with its `\r\n`.
+pub const LINE_MAX: usize = 128;
 
 /// A running span calibration, fed one nominal `oxygen` reading a second.
 pub struct Calibration {
@@ -467,41 +542,129 @@ mod tests {
         // The largest reading and gain still fit.
         assert_eq!(calibrated(5600, GAIN_MAX), 8960);
     }
+    fn run(text: &str) -> std::vec::Vec<Command> {
+        let mut reader = LineReader::default();
+        text.bytes().filter_map(|b| reader.push(b)).collect()
+    }
     #[test]
     fn commands() {
-        let run = |text: &str| {
-            let mut reader = LineReader::default();
-            text.bytes()
-                .filter_map(|b| reader.push(b))
-                .collect::<std::vec::Vec<_>>()
-        };
         use Command::*;
-        assert_eq!(run("cal\r\n"), [Show]);
+        assert_eq!(run("(cal)\r\n"), [Show]);
         assert_eq!(
-            run("cal air\n cal  20.95 \ncal 18\r"),
+            run("(cal air)\n ( cal  20.95 ) \n(cal 18)\r"),
             [Calibrate(2090), Calibrate(2095), Calibrate(1800)]
         );
-        assert_eq!(run("cal reset\n"), [Reset]);
+        assert_eq!(run("(cal reset)\n"), [Reset]);
         for bad in [
-            "cal 9.99\n",
-            "cal 25.01\n",
-            "cal -20\n",
-            "cal 20.\n",
-            "cal 20.955\n",
-            "cal +9\n",
-            "cal x\n",
-            "cal air 2\n",
+            "(cal 9.99)",
+            "(cal 25.01)",
+            "(cal -20)",
+            "(cal 20.)",
+            "(cal 20.955)",
+            "(cal +9)",
+            "(cal x)",
+            "(cal air 2)",
+            "(cal air",
+            "(cal",
+            "(cal (air))",
+            "(cal)(cal)",
+            "(cal air))",
+            "(cal air) x",
         ] {
-            assert_eq!(run(bad), [Invalid], "{bad}");
+            assert_eq!(run(&std::format!("{bad}\n")), [Invalid], "{bad}");
         }
-        // Modem probes, echoed output, long lines and unfinished lines.
+        // Modem probes, other lists, bare words, long and unfinished lines.
         assert_eq!(
-            run("AT\r\n1000,612,2100,25.00,20.90\r\n# cal gain 1.0000\r\n\n"),
+            run("AT\r\ncal air\n()\n(\n)\n(calx)\n(other 1)\n\n(cal)"),
             []
         );
-        assert_eq!(run("cal air             \ncal"), []);
-        assert_eq!(run("xxxxxxxxxxxxxxxxxxxxxxxxxxxxcal air\ncal\n"), [Show]);
+        assert_eq!(run("(cal air                            )\n"), []);
+        assert_eq!(
+            run("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx(cal air)\n(cal)\n"),
+            [Show]
+        );
         assert_eq!(LineReader::default().push(0xff), None);
+    }
+    #[test]
+    fn output() {
+        let mut r = Reading {
+            millis: 61000,
+            words: Some([612, 26214, 0, 0]),
+            adc: 1452,
+            gain: GAIN_ONE,
+        };
+        assert_eq!(
+            r.to_string(),
+            "(reading (ms 61000) (co2-ppm 612) (o2-adc 1452) (temp-c 25.00) (o2-percent 10.43))"
+        );
+        // The example in README.md.
+        r.adc = 853;
+        let example = r.to_string();
+        assert_eq!(
+            example,
+            "(reading (ms 61000) (co2-ppm 612) (o2-adc 853) (temp-c 25.00) (o2-percent 20.92))"
+        );
+        assert!(include_str!("../../README.md").contains(&example));
+        r.adc = 1452;
+        r.gain = 12_000;
+        assert!(r.to_string().ends_with("(o2-percent 12.51))"));
+        r.adc = 0;
+        assert_eq!(
+            r.to_string(),
+            "(reading (ms 61000) (co2-ppm 612) (o2-adc 0) (temp-c 25.00))"
+        );
+        r.words = None;
+        assert_eq!(r.to_string(), "(reading (ms 61000) (o2-adc 0))");
+        assert_eq!(
+            Reply::Gain(10_432).to_string(),
+            "(calibration (gain 1.0432))"
+        );
+        assert_eq!(
+            Reply::Gain(GAIN_MIN).to_string(),
+            "(calibration (gain 0.7000))"
+        );
+
+        use CalError::*;
+        let mut lines = std::vec![
+            Reply::Started.to_string(),
+            Reply::Running.to_string(),
+            Reply::Gain(GAIN_MAX).to_string()
+        ];
+        for e in [
+            NoReading, Unstable, OutOfRange, WarmingUp, FlashWrite, BadCommand,
+        ] {
+            lines.push(Reply::Error(e).to_string());
+        }
+        for adc in [0, 21, 4095] {
+            for temp in [0, 65535] {
+                let words = Some([0x8000, temp, 0, 0]);
+                lines.push(
+                    Reading {
+                        millis: u64::MAX,
+                        words,
+                        adc,
+                        gain: GAIN_MAX,
+                    }
+                    .to_string(),
+                );
+            }
+        }
+        for line in lines {
+            assert!(line.len() + 2 <= LINE_MAX, "{line}");
+            // Balanced, and closed only at the very end.
+            let mut depth = 0;
+            for (i, c) in line.char_indices() {
+                depth += match c {
+                    '(' => 1,
+                    ')' => -1,
+                    _ => 0,
+                };
+                assert_eq!(depth == 0, i == line.len() - 1, "{line}");
+            }
+            // A host that echoes a line never triggers a command.
+            assert_eq!(parse(line.as_bytes()), None, "{line}");
+            assert_eq!(run(&std::format!("{line}\r\n")), [], "{line}");
+        }
     }
     #[test]
     fn calibration_storage() {

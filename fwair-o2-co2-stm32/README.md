@@ -168,8 +168,8 @@ can be cut to isolate `SENSOR_VCC` even after `BZ1` is soldered.
 ## Firmware
 
 `firmware/` is a Rust `no_std` crate. `src/lib.rs` holds the alarm, colour,
-O₂ and temperature conversion, O₂ calibration, CRC, record, and flash-log
-sequence logic and runs on the host:
+O₂ and temperature conversion, O₂ calibration, USB protocol, CRC, record, and
+flash-log sequence logic and runs on the host:
 
 ```sh
 cd fwair-o2-co2-stm32/firmware
@@ -184,10 +184,9 @@ cargo test
 - Polls `STCC4` over I²C1 with a 50 ms power-on delay and automatic
   `START_CONTINUOUS` recovery after 5 consecutive missed reads.
 - Averages 16 hardware-calibrated ADC samples per O₂ reading.
-- Streams CSV over USB CDC as `millis,ppm,adc,temp_c,o2_percent`, ending in
-  `\r\n` and with unknown fields left empty. A 20 ms TX timeout and a dedicated
-  RX task keep a sleeping or non-reading host from stalling the local
-  alarm or flash log.
+- Streams one [S-expression](#usb-protocol) per second over USB CDC. A 20 ms TX
+  timeout and a dedicated RX task keep a sleeping or non-reading host from
+  stalling the local alarm or flash log.
 - Logs one 16-byte CRC-protected record per minute into the top 32 kB of flash
   (`0x08018000..0x08020000`), skipping any slot left dirty by power loss.
 - Keeps the O₂ calibration in the two flash pages below the log
@@ -203,27 +202,62 @@ cargo build --release --target thumbv6m-none-eabi -Zbuild-std=core
 
 Nothing here has run on hardware yet.
 
-### Oxygen calibration
+### USB protocol
 
-Send these lines to the card's USB serial port. Replies start with `# cal` and
-come between CSV lines, so a CSV reader should skip lines starting with `#`.
+The card's USB serial port uses S-expressions in both directions, one per line.
+The card ends its lines with `\r\n` and accepts `\r` or `\n`. It sends a reading
+every second:
+
+```lisp
+(reading (ms 61000) (co2-ppm 612) (o2-adc 853) (temp-c 25.00) (o2-percent 20.92))
+```
+
+| Field | Meaning |
+|---|---|
+| `ms` | Time since power-up |
+| `co2-ppm` | CO₂ |
+| `o2-adc` | Raw 12-bit O₂ signal, never adjusted |
+| `temp-c` | Temperature in °C |
+| `o2-percent` | O₂ in % vol., corrected for temperature and calibration |
+
+Look fields up by name. A value that is not known is left out: `co2-ppm`,
+`temp-c` and `o2-percent` when the CO₂ sensor does not answer, and `o2-percent`
+when the O₂ amplifier is saturated.
+
+Commands are at most 32 characters long:
 
 | Command | Effect |
 |---|---|
-| `cal air` | Calibrate to fresh air (20.9%) |
-| `cal 20.5` | Calibrate to a known gas, 10–25% O₂ |
-| `cal` | Show the stored gain |
-| `cal reset` | Go back to the nominal 0.23 nA/ppm (gain 1.0000) |
+| `(cal air)` | Calibrate to fresh air (20.9%) |
+| `(cal 20.5)` | Calibrate to a known gas, 10–25% O₂ |
+| `(cal)` | Show the stored gain |
+| `(cal reset)` | Go back to the nominal 0.23 nA/ppm (gain 1.0000) |
+
+Replies come between readings:
+
+| Reply | Meaning |
+|---|---|
+| `(calibration (gain 1.0432))` | The gain now in use |
+| `(calibration (status started))` | Calibration started, takes 30 to 60 seconds |
+| `(calibration (status running))` | Answer to `(cal)` during a calibration |
+| `(calibration (error warming-up))` | Powered for less than 15 minutes |
+| `(calibration (error no-reading))` | Too few valid readings |
+| `(calibration (error not-steady))` | Readings moved by more than 0.5% O₂ |
+| `(calibration (error out-of-range))` | The gain would be outside 0.7–1.6 |
+| `(calibration (error flash-write))` | The gain could not be saved |
+| `(calibration (error bad-command))` | Malformed `(cal ...)` |
+
+After an error the card keeps its old gain. Any other input is ignored without
+a reply, so that echoed output and modem probes are harmless.
+
+### Oxygen calibration
 
 1. Power the card for at least 15 minutes in fresh air, away from drafts.
-   Earlier calibrations are refused, because the cell is still warming up.
-2. Send `cal air` and leave the card alone for 30 seconds.
-3. Wait for `# cal gain 1.0432` (example). The gain is saved and used at once.
+2. Send `(cal air)` and leave the card alone for 30 seconds.
+3. Wait for `(calibration (gain ...))`. The gain is saved and used at once.
 
-The card keeps its old gain if there are too few valid readings, if they move
-by more than 0.5% O₂, or if the new gain falls outside 0.7–1.6. This is a
-one-point span calibration: it is most accurate near the calibration gas and
-does not correct a zero offset. `adc` in the CSV and flash log stays raw.
+This is a one-point span calibration: it is most accurate near the calibration
+gas and does not correct a zero offset. The flash log keeps the raw O₂ signal.
 Repeat it now and then, since the cell drifts by up to 5% a year.
 
 ## Validation and fabrication outputs

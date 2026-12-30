@@ -7,8 +7,29 @@ pub const BASE: u32 = 96 * 1024;
 pub const PAGE: u32 = 2048;
 pub const SLOTS: u32 = 2048;
 
-pub fn offset(seq: u32) -> u32 {
-    BASE + (seq % SLOTS) * 16
+/// A ring of 16-byte records in flash. A page is erased only when the ring
+/// reaches its first slot, so the newest older record always survives.
+#[derive(Clone, Copy)]
+pub struct Ring {
+    pub base: u32,
+    pub slots: u32,
+}
+
+/// The measurement log, in the last 32 kB of flash.
+pub const LOG: Ring = Ring {
+    base: BASE,
+    slots: SLOTS,
+};
+/// O2 calibrations, in the two pages below the log.
+pub const CAL: Ring = Ring {
+    base: BASE - 2 * PAGE,
+    slots: 2 * PAGE / 16,
+};
+
+impl Ring {
+    pub fn offset(&self, seq: u32) -> u32 {
+        self.base + (seq % self.slots) * 16
+    }
 }
 
 /// One colour of the RGB LED, 0 = off and 255 = full brightness.
@@ -151,8 +172,8 @@ const O2_ADC_MIN: u16 = 20;
 /// O2 in 0.01 % vol., corrected to 25 degC, from the averaged ADC code and
 /// the temperature in 0.01 degC. `None` when the amplifier is saturated.
 ///
-/// Uses the nominal 0.23 nA/ppm, so each cell needs a span calibration: the
-/// datasheet tolerance is +/- 0.04 nA/ppm. The amplifier output is
+/// Uses the nominal 0.23 nA/ppm. The datasheet tolerance is +/- 0.04 nA/ppm,
+/// so apply the cell's calibration with `calibrated`. The amplifier output is
 /// VDD / 2 - I * 20 kOhm and the ADC reference is the same 3.3 V rail.
 pub fn oxygen(adc: u16, temp: i16) -> Option<i16> {
     if adc <= O2_ADC_MIN {
@@ -200,6 +221,162 @@ pub fn sequence(r: &[u8; 16]) -> Option<u32> {
     Some(u32::from_le_bytes(r[..4].try_into().unwrap()))
 }
 
+/// Span gain in 1/10000 for a cell of nominal sensitivity.
+pub const GAIN_ONE: u16 = 10_000;
+/// Accepted gains. New cells need 0.85 to 1.21 (0.27 to 0.19 nA/ppm); the
+/// rest allows for ageing (< 5 % a year) and amplifier offset.
+pub const GAIN_MIN: u16 = 7_000;
+pub const GAIN_MAX: u16 = 16_000;
+/// O2 in fresh air, in 0.01 % vol.
+pub const AIR: i16 = 2090;
+/// Accepted calibration gas, in 0.01 % vol. A lower one would magnify offset.
+pub const GAS_MIN: i16 = 1000;
+pub const GAS_MAX: i16 = 2500;
+
+/// Apply the span gain to a nominal `oxygen` reading.
+pub fn calibrated(o2: i16, gain: u16) -> i16 {
+    (i32::from(o2) * i32::from(gain) / i32::from(GAIN_ONE)) as i16
+}
+
+/// The gain held in a `CAL` record, if the record is valid.
+pub fn stored_gain(r: &[u8; 16]) -> Option<u16> {
+    sequence(r)?;
+    let gain = u16::from_le_bytes([r[4], r[5]]);
+    (GAIN_MIN..=GAIN_MAX).contains(&gain).then_some(gain)
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Command {
+    /// `cal`: show the calibration.
+    Show,
+    /// `cal air` or `cal 20.5`: calibrate to this O2 level, in 0.01 % vol.
+    Calibrate(i16),
+    /// `cal reset`: go back to the nominal sensitivity.
+    Reset,
+    /// Any other `cal ...` line.
+    Invalid,
+}
+
+/// Parse one line from the host. Lines that do not start with `cal` give
+/// `None`, so echoed output and modem probes stay unanswered.
+pub fn parse(line: &[u8]) -> Option<Command> {
+    let mut parts = core::str::from_utf8(line).ok()?.split_ascii_whitespace();
+    if parts.next()? != "cal" {
+        return None;
+    }
+    let command = match parts.next() {
+        None => Command::Show,
+        Some("air") => Command::Calibrate(AIR),
+        Some("reset") => Command::Reset,
+        Some(gas) => match centi(gas) {
+            Some(gas) if (GAS_MIN..=GAS_MAX).contains(&gas) => Command::Calibrate(gas),
+            _ => Command::Invalid,
+        },
+    };
+    Some(if parts.next().is_some() {
+        Command::Invalid
+    } else {
+        command
+    })
+}
+
+/// Parse `20`, `20.9` or `20.95` into hundredths.
+fn centi(text: &str) -> Option<i16> {
+    let (whole, frac) = text.split_once('.').unwrap_or((text, "0"));
+    let digits =
+        |s: &str, max| (1..=max).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_digit());
+    if !digits(whole, 2) || !digits(frac, 2) {
+        return None;
+    }
+    let scale = if frac.len() == 1 { 10 } else { 1 };
+    Some(whole.parse::<i16>().ok()? * 100 + frac.parse::<i16>().ok()? * scale)
+}
+
+/// Collects USB bytes into lines. A line that is too long is dropped whole.
+#[derive(Default)]
+pub struct LineReader {
+    bytes: [u8; 16],
+    len: usize,
+}
+
+impl LineReader {
+    pub fn push(&mut self, byte: u8) -> Option<Command> {
+        if byte == b'\r' || byte == b'\n' {
+            let command = self.bytes.get(..self.len).and_then(parse);
+            self.len = 0;
+            return command;
+        }
+        if let Some(slot) = self.bytes.get_mut(self.len) {
+            *slot = byte;
+        }
+        self.len = (self.len + 1).min(self.bytes.len() + 1);
+        None
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum CalError {
+    /// Too few valid O2 and temperature readings.
+    NoReading,
+    /// The readings moved by more than `Calibration::SPREAD`.
+    Unstable,
+    /// The gain would be outside `GAIN_MIN..=GAIN_MAX`.
+    OutOfRange,
+}
+
+/// A running span calibration, fed one nominal `oxygen` reading a second.
+pub struct Calibration {
+    gas: i16,
+    sum: i32,
+    count: u8,
+    tries: u8,
+    min: i16,
+    max: i16,
+}
+
+impl Calibration {
+    pub const SAMPLES: u8 = 30;
+    pub const TRIES: u8 = 60;
+    /// Largest allowed change during the calibration, in 0.01 % vol.
+    pub const SPREAD: i16 = 50;
+
+    pub fn new(gas: i16) -> Self {
+        Self {
+            gas,
+            sum: 0,
+            count: 0,
+            tries: 0,
+            min: i16::MAX,
+            max: i16::MIN,
+        }
+    }
+
+    /// Returns the new gain or an error once finished, `None` until then.
+    pub fn update(&mut self, o2: Option<i16>) -> Option<Result<u16, CalError>> {
+        self.tries += 1;
+        if let Some(o2) = o2 {
+            self.sum += i32::from(o2);
+            self.count += 1;
+            self.min = self.min.min(o2);
+            self.max = self.max.max(o2);
+        }
+        if self.count < Self::SAMPLES {
+            return (self.tries >= Self::TRIES).then_some(Err(CalError::NoReading));
+        }
+        if i32::from(self.max) - i32::from(self.min) > i32::from(Self::SPREAD) {
+            return Some(Err(CalError::Unstable));
+        }
+        if self.sum <= 0 {
+            return Some(Err(CalError::OutOfRange));
+        }
+        let gain = i32::from(self.gas) * i32::from(GAIN_ONE) * i32::from(self.count) / self.sum;
+        Some(match u16::try_from(gain) {
+            Ok(gain) if (GAIN_MIN..=GAIN_MAX).contains(&gain) => Ok(gain),
+            _ => Err(CalError::OutOfRange),
+        })
+    }
+}
+
 #[cfg(test)]
 mod tests {
     extern crate std;
@@ -243,8 +420,120 @@ mod tests {
             assert!((o2 - O2_CURVE_25C as i16).abs() <= 4, "{i} {o2}");
         }
     }
+    fn calibrate(gas: i16, readings: &[Option<i16>]) -> Option<Result<u16, CalError>> {
+        let mut c = Calibration::new(gas);
+        readings.iter().find_map(|r| c.update(*r))
+    }
     #[test]
-    fn centi() {
+    fn calibration_corrects_cell() {
+        // Every cell in the datasheet tolerance reads right after `cal air`,
+        // also at another temperature and O2 level.
+        for sens in [0.19, 0.21, 0.23, 0.25, 0.27] {
+            let at = |percent: f64, i: usize| {
+                let curve = f64::from(O2_CURVE[i]) / f64::from(O2_CURVE_25C);
+                oxygen(code(percent * 1e4 * sens * curve), i as i16 * 1000 - 4000).unwrap()
+            };
+            let gain = calibrate(AIR, &[Some(at(20.9, 7)); 30]).unwrap().unwrap();
+            assert!(
+                (f64::from(gain) - 2300.0 / sens).abs() < 30.0,
+                "{sens} {gain}"
+            );
+            for (percent, i) in [(20.9, 7), (20.9, 5), (20.9, 9), (15.0, 6), (10.0, 8)] {
+                let o2 = calibrated(at(percent, i), gain);
+                assert!(
+                    (f64::from(o2) - percent * 100.0).abs() < 8.0,
+                    "{sens} {percent} {o2}"
+                );
+            }
+        }
+    }
+    #[test]
+    fn calibration_rejects() {
+        use CalError::*;
+        assert_eq!(calibrate(AIR, &[Some(2090); 29]), None);
+        assert_eq!(calibrate(AIR, &[Some(2090); 30]), Some(Ok(GAIN_ONE)));
+        assert_eq!(calibrate(AIR, &[None; 60]), Some(Err(NoReading)));
+        // Missed reads are skipped while there is time left.
+        let mut gaps = [Some(2090); 45];
+        gaps[..15].fill(None);
+        assert_eq!(calibrate(AIR, &gaps), Some(Ok(GAIN_ONE)));
+        let mut step = [Some(2090); 30];
+        step[29] = Some(2090 - Calibration::SPREAD - 1);
+        assert_eq!(calibrate(AIR, &step), Some(Err(Unstable)));
+        // No cell fitted, reversed current, dead cell, far too sensitive.
+        for reading in [0, -2090, 5, 1200, 3100] {
+            assert_eq!(calibrate(AIR, &[Some(reading); 30]), Some(Err(OutOfRange)));
+        }
+        // The largest reading and gain still fit.
+        assert_eq!(calibrated(5600, GAIN_MAX), 8960);
+    }
+    #[test]
+    fn commands() {
+        let run = |text: &str| {
+            let mut reader = LineReader::default();
+            text.bytes()
+                .filter_map(|b| reader.push(b))
+                .collect::<std::vec::Vec<_>>()
+        };
+        use Command::*;
+        assert_eq!(run("cal\r\n"), [Show]);
+        assert_eq!(
+            run("cal air\n cal  20.95 \ncal 18\r"),
+            [Calibrate(2090), Calibrate(2095), Calibrate(1800)]
+        );
+        assert_eq!(run("cal reset\n"), [Reset]);
+        for bad in [
+            "cal 9.99\n",
+            "cal 25.01\n",
+            "cal -20\n",
+            "cal 20.\n",
+            "cal 20.955\n",
+            "cal +9\n",
+            "cal x\n",
+            "cal air 2\n",
+        ] {
+            assert_eq!(run(bad), [Invalid], "{bad}");
+        }
+        // Modem probes, echoed output, long lines and unfinished lines.
+        assert_eq!(
+            run("AT\r\n1000,612,2100,25.00,20.90\r\n# cal gain 1.0000\r\n\n"),
+            []
+        );
+        assert_eq!(run("cal air             \ncal"), []);
+        assert_eq!(run("xxxxxxxxxxxxxxxxxxxxxxxxxxxxcal air\ncal\n"), [Show]);
+        assert_eq!(LineReader::default().push(0xff), None);
+    }
+    #[test]
+    fn calibration_storage() {
+        assert_eq!(CAL.offset(0) % PAGE, 0);
+        assert_eq!(CAL.offset(CAL.slots - 1) + 16, LOG.base);
+        assert_eq!(stored_gain(&[0xff; 16]), None);
+        assert_eq!(
+            stored_gain(&record(3, Some([GAIN_MAX + 1, 0, 0, 0]), 0)),
+            None
+        );
+        // Losing power right after any page erase still leaves the last gain.
+        let mut mem = [0xffu8; 2 * PAGE as usize];
+        let newest = |mem: &[u8]| {
+            mem.chunks_exact(16)
+                .filter_map(|r| r.try_into().ok())
+                .filter_map(|r: &[u8; 16]| Some((sequence(r)?, stored_gain(r)?)))
+                .max()
+        };
+        for seq in 0..1000u32 {
+            let at = (CAL.offset(seq) - CAL.base) as usize;
+            if at % PAGE as usize == 0 {
+                mem[at..at + PAGE as usize].fill(0xff);
+                let last = seq.checked_sub(1).map(|s| (s, GAIN_MIN + s as u16));
+                assert_eq!(newest(&mem), last);
+            }
+            let r = record(seq, Some([GAIN_MIN + seq as u16, 0, 0, 0]), 0);
+            mem[at..at + 16].copy_from_slice(&r);
+            assert_eq!(newest(&mem), Some((seq, GAIN_MIN + seq as u16)));
+        }
+    }
+    #[test]
+    fn centi_display() {
         assert_eq!(Centi(2093).to_string(), "20.93");
         assert_eq!(Centi(-5).to_string(), "-0.05");
         assert_eq!(Centi(i16::MIN).to_string(), "-327.68");
@@ -275,7 +564,7 @@ mod tests {
     #[test]
     fn sequence_progression() {
         assert_eq!(next_sequence(None), 0);
-        assert_eq!(offset(next_sequence(None)) % PAGE, 0);
+        assert_eq!(LOG.offset(next_sequence(None)) % PAGE, 0);
         assert_eq!(next_sequence(Some(0)), 1);
         assert_eq!(next_sequence(Some(u32::MAX)), 0);
     }
@@ -307,8 +596,8 @@ mod tests {
         r[8..].fill(255);
         assert_eq!(sequence(&r), None);
         assert_eq!(sequence(&[255; 16]), None);
-        assert_eq!(offset(SLOTS), BASE);
-        assert_eq!(offset(SLOTS - 1) + 16, 128 * 1024);
+        assert_eq!(LOG.offset(SLOTS), BASE);
+        assert_eq!(LOG.offset(SLOTS - 1) + 16, 128 * 1024);
     }
 
     #[test]
@@ -320,7 +609,7 @@ mod tests {
         let scan_last = |mem: &[u8]| -> Option<u32> {
             let mut last: Option<u32> = None;
             for slot in 0..SLOTS {
-                let idx = (offset(slot) - BASE) as usize;
+                let idx = (LOG.offset(slot) - BASE) as usize;
                 let buf: &[u8; 16] = mem[idx..idx + 16].try_into().unwrap();
                 if let Some(seq) = sequence(buf) {
                     if last.is_none_or(|prev| seq.wrapping_sub(prev) < (u32::MAX / 2)) {
@@ -334,7 +623,7 @@ mod tests {
         let write_sim = |mem: &mut [u8], last: &mut Option<u32>, ppm: Option<u16>, adc: u16| {
             let mut seq = next_sequence(*last);
             for _ in 0..SLOTS {
-                let at = offset(seq);
+                let at = LOG.offset(seq);
                 let idx = (at - BASE) as usize;
                 if at % PAGE == 0 {
                     let page_start = idx;
@@ -346,7 +635,7 @@ mod tests {
                 }
                 seq = seq.wrapping_add(1);
             }
-            let idx = (offset(seq) - BASE) as usize;
+            let idx = (LOG.offset(seq) - BASE) as usize;
             let words = ppm.map(|p| [p, 25000, 30000, 0]);
             mem[idx..idx + 16].copy_from_slice(&record(seq, words, adc));
             *last = Some(seq);
@@ -357,7 +646,7 @@ mod tests {
             if minute == 500 || minute == 2050 {
                 // Simulate an interrupted write leaving a dirty (non-0xFF, bad CRC) slot right after last_seq
                 let dirty_seq = next_sequence(last_seq);
-                let dirty_idx = (offset(dirty_seq) - BASE) as usize;
+                let dirty_idx = (LOG.offset(dirty_seq) - BASE) as usize;
                 flash[dirty_idx..dirty_idx + 8].fill(0x00);
                 // Reboot: recover last_seq by scanning flash
                 last_seq = scan_last(&flash);

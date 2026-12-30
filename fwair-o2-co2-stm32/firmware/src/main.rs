@@ -23,14 +23,17 @@ use embassy_stm32::timer::simple_pwm::{PwmPin, SimplePwm};
 use embassy_stm32::timer::Channel;
 use embassy_stm32::usb::{self, Driver};
 use embassy_stm32::{bind_interrupts, peripherals};
+use embassy_sync::blocking_mutex::raw::CriticalSectionRawMutex;
+use embassy_sync::channel::Channel as Queue;
 use embassy_time::{Duration, Instant, Timer};
-use embassy_usb::class::cdc_acm::{CdcAcmClass, Receiver, State as CdcState};
+use embassy_usb::class::cdc_acm::{CdcAcmClass, Receiver, Sender, State as CdcState};
 use embassy_usb::{Builder, UsbDevice};
 use embedded_hal::i2c::I2c as _;
 
 use airlog::{
-    beep, co2, decode, led_colour, next_sequence, offset, oxygen, record, sequence, temperature,
-    Alarm, Centi, Rgb, PAGE, SLOTS,
+    beep, calibrated, co2, decode, led_colour, next_sequence, oxygen, record, sequence,
+    stored_gain, temperature, Alarm, CalError, Calibration, Centi, Command, LineReader, Rgb, Ring,
+    CAL, GAIN_ONE, LOG, PAGE,
 };
 
 const STCC4: u8 = 0x64;
@@ -42,6 +45,11 @@ const LOG_INTERVAL_MS: u64 = 60_000;
 const ADC_AVG_SAMPLES: u32 = 16;
 /// Re-send START_CONTINUOUS after this many consecutive failed CO2 reads.
 const I2C_RETRY_LIMIT: u8 = 5;
+/// O2 cell warm-up from the datasheet; calibration is refused before this.
+const O2_WARM_UP: Duration = Duration::from_secs(15 * 60);
+
+/// Calibration commands from the USB receive task to the main loop.
+static COMMANDS: Queue<CriticalSectionRawMutex, Command, 2> = Queue::new();
 
 /// A one-shot cell for USB buffers. The card is single core and each cell is
 /// taken exactly once during startup, before any interrupt uses it.
@@ -78,14 +86,36 @@ async fn usb_task(mut usb: UsbDevice<'static, Driver<'static, peripherals::USB>>
     usb.run().await;
 }
 
-/// Drain host-to-device CDC bytes so a host terminal write never stalls on a
-/// full OUT endpoint.
+/// Read calibration commands, and drain every host-to-device CDC byte so a
+/// host terminal write never stalls on a full OUT endpoint.
 #[embassy_executor::task]
 async fn usb_rx_task(mut receiver: Receiver<'static, Driver<'static, peripherals::USB>>) {
     let mut buf = [0u8; 64];
     loop {
         receiver.wait_connection().await;
-        while receiver.read_packet(&mut buf).await.is_ok() {}
+        let mut reader = LineReader::default();
+        while let Ok(size) = receiver.read_packet(&mut buf).await {
+            for command in buf[..size].iter().filter_map(|&b| reader.push(b)) {
+                // Drop commands sent faster than the main loop takes them.
+                let _ = COMMANDS.try_send(command);
+            }
+        }
+    }
+}
+
+/// Send one line. Never block the alarm/LED/log loop if the host sleeps or
+/// stops reading while DTR stays asserted.
+async fn send(sender: &mut Sender<'static, Driver<'static, peripherals::USB>>, bytes: &[u8]) {
+    let size = usize::from(sender.max_packet_size());
+    let timeout = Duration::from_millis(20);
+    for chunk in bytes.chunks(size) {
+        match select(sender.write_packet(chunk), Timer::after(timeout)).await {
+            Either::First(Ok(())) => {}
+            _ => return,
+        }
+    }
+    if bytes.len() % size == 0 {
+        let _ = select(sender.write_packet(&[]), Timer::after(timeout)).await;
     }
 }
 
@@ -124,13 +154,13 @@ impl Write for Line {
     }
 }
 
-/// Return the highest valid log sequence number found in flash, or `None` if
-/// the log area has no valid records yet.
-fn last_sequence(flash: &mut Flash<'_, embassy_stm32::flash::Blocking>) -> Option<u32> {
+/// Return the highest valid log sequence number found in a ring, or `None` if
+/// it has no valid records yet.
+fn last_sequence(flash: &mut Flash<'_, embassy_stm32::flash::Blocking>, ring: Ring) -> Option<u32> {
     let mut last: Option<u32> = None;
     let mut buffer = [0u8; 16];
-    for slot in 0..SLOTS {
-        if flash.blocking_read(offset(slot), &mut buffer).is_ok() {
+    for slot in 0..ring.slots {
+        if flash.blocking_read(ring.offset(slot), &mut buffer).is_ok() {
             if let Some(seq) = sequence(&buffer) {
                 if last.is_none_or(|prev| seq.wrapping_sub(prev) < (u32::MAX / 2)) {
                     last = Some(seq);
@@ -142,20 +172,21 @@ fn last_sequence(flash: &mut Flash<'_, embassy_stm32::flash::Blocking>) -> Optio
 }
 
 /// Write a record to the next clean slot, erasing on page boundaries and
-/// skipping any slot left dirty by an interrupted write.
-fn write_log_record(
+/// skipping any slot left dirty by an interrupted write. True on success.
+fn write_record(
     flash: &mut Flash<'_, embassy_stm32::flash::Blocking>,
+    ring: Ring,
     last: &mut Option<u32>,
     words: Option<[u16; 4]>,
     adc_value: u16,
-) {
+) -> bool {
     let mut seq = next_sequence(*last);
     let mut existing = [0u8; 16];
-    for _ in 0..SLOTS {
-        let at = offset(seq);
+    for _ in 0..ring.slots {
+        let at = ring.offset(seq);
         if at % PAGE == 0 {
             if flash.blocking_erase(at, at + PAGE).is_err() {
-                return;
+                return false;
             }
             break;
         }
@@ -165,13 +196,13 @@ fn write_log_record(
         // Slot is non-erased (e.g. interrupted write before power loss); advance.
         seq = seq.wrapping_add(1);
     }
-    let at = offset(seq);
-    if flash
-        .blocking_write(at, &record(seq, words, adc_value))
-        .is_ok()
-    {
+    let written = flash
+        .blocking_write(ring.offset(seq), &record(seq, words, adc_value))
+        .is_ok();
+    if written {
         *last = Some(seq);
     }
+    written
 }
 
 #[embassy_executor::main]
@@ -243,7 +274,16 @@ async fn main(spawner: Spawner) {
     let mut blue = OutputOpenDrain::new(p.PB4, Level::High, Speed::Low);
 
     let mut flash = Flash::new_blocking(p.FLASH);
-    let mut last_seq = last_sequence(&mut flash);
+    let mut last_seq = last_sequence(&mut flash, LOG);
+    let mut cal_seq = last_sequence(&mut flash, CAL);
+    let mut gain = cal_seq
+        .and_then(|seq| {
+            let mut r = [0u8; 16];
+            flash.blocking_read(CAL.offset(seq), &mut r).ok()?;
+            stored_gain(&r)
+        })
+        .unwrap_or(GAIN_ONE);
+    let mut calibration: Option<Calibration> = None;
     let mut line = Line::new();
     let mut alarm = Alarm::default();
     let mut level = Rgb::IDLE;
@@ -323,6 +363,79 @@ async fn main(spawner: Spawner) {
             alarm.update(ppm);
             level = led_colour(ppm, alarm.high);
 
+            let mut reply: Option<&str> = None;
+            let mut new_gain: Option<u16> = None;
+            if let Some(run) = calibration.as_mut() {
+                let o2 = words.and_then(|w| oxygen(adc_value, temperature(&w)));
+                if let Some(result) = run.update(o2) {
+                    calibration = None;
+                    match result {
+                        Ok(value) => new_gain = Some(value),
+                        Err(CalError::NoReading) => reply = Some("failed: no valid reading"),
+                        Err(CalError::Unstable) => reply = Some("failed: reading not steady"),
+                        Err(CalError::OutOfRange) => {
+                            reply = Some("failed: cell signal out of range")
+                        }
+                    }
+                }
+            }
+            // Report a finished calibration before taking the next command.
+            let finished = reply.is_some() || new_gain.is_some();
+            let command = if finished {
+                None
+            } else {
+                COMMANDS.try_receive().ok()
+            };
+            match command {
+                Some(Command::Show) if calibration.is_some() => reply = Some("running"),
+                Some(Command::Show) => new_gain = Some(gain),
+                Some(Command::Calibrate(_))
+                    if Instant::now().as_ticks() < O2_WARM_UP.as_ticks() =>
+                {
+                    reply = Some("refused: wait 15 minutes after power-up")
+                }
+                Some(Command::Calibrate(gas)) => {
+                    calibration = Some(Calibration::new(gas));
+                    reply = Some("started: keep the gas steady for 30 s");
+                }
+                Some(Command::Reset) => {
+                    calibration = None;
+                    new_gain = Some(GAIN_ONE);
+                }
+                Some(Command::Invalid) => {
+                    reply = Some("usage: cal | cal air | cal <10-25 % O2> | cal reset")
+                }
+                None => {}
+            }
+            if let Some(value) = new_gain {
+                let stored = value == gain
+                    || write_record(
+                        &mut flash,
+                        CAL,
+                        &mut cal_seq,
+                        Some([value, 0, 0, 0]),
+                        adc_value,
+                    );
+                if stored {
+                    gain = value;
+                } else {
+                    reply = Some("failed: flash write error");
+                }
+            }
+            if sender.dtr() && (reply.is_some() || new_gain.is_some()) {
+                line.clear();
+                let _ = match reply {
+                    Some(text) => write!(line, "# cal {text}\r\n"),
+                    None => write!(
+                        line,
+                        "# cal gain {}.{:04}\r\n",
+                        gain / 10_000,
+                        gain % 10_000
+                    ),
+                };
+                send(&mut sender, line.as_bytes()).await;
+            }
+
             if sender.dtr() {
                 line.clear();
                 // millis,ppm,adc,temp_c,o2_percent; unknown fields stay empty.
@@ -330,7 +443,7 @@ async fn main(spawner: Spawner) {
                     Some(w) => {
                         let temp = temperature(&w);
                         let _ = write!(line, "{millis},{},{adc_value},{},", co2(&w), Centi(temp));
-                        if let Some(o2) = oxygen(adc_value, temp) {
+                        if let Some(o2) = oxygen(adc_value, temp).map(|o2| calibrated(o2, gain)) {
                             let _ = write!(line, "{}", Centi(o2));
                         }
                         let _ = write!(line, "\r\n");
@@ -339,39 +452,13 @@ async fn main(spawner: Spawner) {
                         let _ = write!(line, "{millis},,{adc_value},,\r\n");
                     }
                 }
-                let size = usize::from(sender.max_packet_size());
-                if size > 0 {
-                    let mut ok = true;
-                    for chunk in line.as_bytes().chunks(size) {
-                        // Never block the alarm/LED/log loop if the host sleeps
-                        // or stops reading while DTR stays asserted.
-                        match select(
-                            sender.write_packet(chunk),
-                            Timer::after(Duration::from_millis(20)),
-                        )
-                        .await
-                        {
-                            Either::First(Ok(())) => {}
-                            _ => {
-                                ok = false;
-                                break;
-                            }
-                        }
-                    }
-                    if ok && line.as_bytes().len() % size == 0 {
-                        let _ = select(
-                            sender.write_packet(&[]),
-                            Timer::after(Duration::from_millis(20)),
-                        )
-                        .await;
-                    }
-                }
+                send(&mut sender, line.as_bytes()).await;
             }
         }
 
         if Instant::now() >= next_log {
             next_log = Instant::now() + Duration::from_millis(LOG_INTERVAL_MS);
-            write_log_record(&mut flash, &mut last_seq, words, adc_value);
+            write_record(&mut flash, LOG, &mut last_seq, words, adc_value);
         }
     }
 }

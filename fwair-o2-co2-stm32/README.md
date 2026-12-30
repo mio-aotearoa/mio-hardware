@@ -94,7 +94,7 @@ Checked against the
   becomes about 21.8% at 40 °C and 19.0% at 0 °C. `airlog::oxygen` corrects
   this to 25 °C with the temperature from the `STCC4`/`SHT40` pair.
 - The O₂ percentage uses the nominal 0.23 nA/ppm. A cell can differ by about
-  ±17%, so calibrate each one, for example against fresh air (20.9%).
+  ±17%, so [calibrate](#oxygen-calibration) each one.
 - Allow 15 minutes of warm-up. Never clean the cell with alcohol, acetone, or
   other strong solvents. Store spares at 4–6 °C; storage life is 12 months.
 
@@ -168,8 +168,8 @@ can be cut to isolate `SENSOR_VCC` even after `BZ1` is soldered.
 ## Firmware
 
 `firmware/` is a Rust `no_std` crate. `src/lib.rs` holds the alarm, colour,
-O₂ and temperature conversion, CRC, record, and flash-log sequence logic and
-runs on the host:
+O₂ and temperature conversion, O₂ calibration, CRC, record, and flash-log
+sequence logic and runs on the host:
 
 ```sh
 cd fwair-o2-co2-stm32/firmware
@@ -186,10 +186,13 @@ cargo test
 - Averages 16 hardware-calibrated ADC samples per O₂ reading.
 - Streams CSV over USB CDC as `millis,ppm,adc,temp_c,o2_percent`, ending in
   `\r\n` and with unknown fields left empty. A 20 ms TX timeout and a dedicated
-  RX drain task keep a sleeping or non-reading host from stalling the local
+  RX task keep a sleeping or non-reading host from stalling the local
   alarm or flash log.
 - Logs one 16-byte CRC-protected record per minute into the top 32 kB of flash
   (`0x08018000..0x08020000`), skipping any slot left dirty by power loss.
+- Keeps the O₂ calibration in the two flash pages below the log
+  (`0x08017000..0x08018000`), so it survives power loss, even during a save.
+  A mass erase clears it.
 
 Build the firmware for the MCU with a Rust toolchain that has `rust-src`:
 
@@ -199,6 +202,29 @@ cargo build --release --target thumbv6m-none-eabi -Zbuild-std=core
 ```
 
 Nothing here has run on hardware yet.
+
+### Oxygen calibration
+
+Send these lines to the card's USB serial port. Replies start with `# cal` and
+come between CSV lines, so a CSV reader should skip lines starting with `#`.
+
+| Command | Effect |
+|---|---|
+| `cal air` | Calibrate to fresh air (20.9%) |
+| `cal 20.5` | Calibrate to a known gas, 10–25% O₂ |
+| `cal` | Show the stored gain |
+| `cal reset` | Go back to the nominal 0.23 nA/ppm (gain 1.0000) |
+
+1. Power the card for at least 15 minutes in fresh air, away from drafts.
+   Earlier calibrations are refused, because the cell is still warming up.
+2. Send `cal air` and leave the card alone for 30 seconds.
+3. Wait for `# cal gain 1.0432` (example). The gain is saved and used at once.
+
+The card keeps its old gain if there are too few valid readings, if they move
+by more than 0.5% O₂, or if the new gain falls outside 0.7–1.6. This is a
+one-point span calibration: it is most accurate near the calibration gas and
+does not correct a zero offset. `adc` in the CSV and flash log stays raw.
+Repeat it now and then, since the cell drifts by up to 5% a year.
 
 ## Validation and fabrication outputs
 

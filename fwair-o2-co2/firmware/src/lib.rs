@@ -253,18 +253,26 @@ pub enum Command {
     Calibrate(i16),
     /// `(cal reset)`: go back to the nominal sensitivity.
     Reset,
+    /// `(dfu)`: reboot into the STM32 USB DFU bootloader.
+    Dfu,
     /// Any other `(cal ...` line.
     Invalid,
 }
 
 /// Parse one line from the host, holding one S-expression. Lines that are not
-/// a `(cal ...` list give `None`, so echoed output and modem probes stay
-/// unanswered.
+/// a `(cal ...` or `(dfu)` list give `None`, so echoed output and modem probes
+/// stay unanswered.
 pub fn parse(line: &[u8]) -> Option<Command> {
     let text = core::str::from_utf8(line).ok()?.trim_ascii();
     let text = text.strip_prefix('(')?.trim_ascii_start();
     let end = text.find(|c: char| c.is_ascii_whitespace() || c == '(' || c == ')');
     let (head, rest) = text.split_at(end.unwrap_or(text.len()));
+    if head == "dfu" {
+        return rest
+            .strip_suffix(')')
+            .filter(|r| r.trim_ascii().is_empty())
+            .map(|_| Command::Dfu);
+    }
     if head != "cal" {
         return None;
     }
@@ -338,13 +346,15 @@ pub enum CalError {
     BadCommand,
 }
 
-/// Answer to a `Command`, printed as an S-expression. The list is named
-/// `calibration`, not `cal`, so a host that echoes it does not send a command.
+/// Answer to a `Command`, printed as an S-expression. The lists are named
+/// `calibration` and `bootloader`, not `cal` or `dfu`, so a host that echoes
+/// them does not send a command.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Reply {
     Started,
     Running,
     Gain(u16),
+    Bootloader,
     Error(CalError),
 }
 
@@ -356,6 +366,7 @@ impl core::fmt::Display for Reply {
             Reply::Gain(g) => {
                 return write!(f, "(calibration (gain {}.{:04}))", g / 10_000, g % 10_000)
             }
+            Reply::Bootloader => return f.write_str("(bootloader (status entering))"),
             Reply::Error(error) => match error {
                 CalError::NoReading => "no-reading",
                 CalError::Unstable => "not-steady",
@@ -555,6 +566,11 @@ mod tests {
             [Calibrate(2090), Calibrate(2095), Calibrate(1800)]
         );
         assert_eq!(run("(cal reset)\n"), [Reset]);
+        assert_eq!(run("(dfu)\r\n ( dfu ) \n"), [Dfu, Dfu]);
+        assert_eq!(
+            run("(dfu 1)\n(dfu\n(dfu))\n(dfux)\n(dfu)(dfu)\n"),
+            []
+        );
         for bad in [
             "(cal 9.99)",
             "(cal 25.01)",
@@ -628,7 +644,8 @@ mod tests {
         let mut lines = std::vec![
             Reply::Started.to_string(),
             Reply::Running.to_string(),
-            Reply::Gain(GAIN_MAX).to_string()
+            Reply::Gain(GAIN_MAX).to_string(),
+            Reply::Bootloader.to_string(),
         ];
         for e in [
             NoReading, Unstable, OutOfRange, WarmingUp, FlashWrite, BadCommand,

@@ -96,7 +96,7 @@ electrolyte, and last 5+ years:
   bottom-entry SMD header on `F.Cu` with `ES1-O2-25-01` plugged upward against
   `B.Cu`. Simplest build (single PCB, single-sided SMT) and thicker `0.70 mm`
   solid lid roof; protrudes **`2.75 mm`** (`9.55 mm` total) — verify desk gap
-  `≥ 2.9 mm` first. See [card-plan.md](card-plan.md).
+  `≥ 2.9 mm` first. See [README.md](README.md) and [card-fit.scad](mechanical/card-fit.scad).
 - **External pod (earlier Rev A):** Flush `6.8 mm` card shell with 4-wire cable
   to an external pod; works with `ES1-O2-25-01` or larger sensors like
   `LuminOx LOX-02-S`.
@@ -131,9 +131,10 @@ electrolyte, and last 5+ years:
   pin-compatible alternate **TI `OPA2391DGKR`** (`C44383322`).
 - **Locked potentiostat/TIA values:** `−535 mV` bias (`WE` below `RE`),
   `R16 = 100 Ω` in series with `WE`, `20 kΩ` TIA feedback (`0.30–1.65 V` swing
-  over `0–25%` O₂). See [board-review.md](board-review.md).
-- **ADC:** Default `RP2354A` 12-bit `ADC0` (`GP26`) with RC-filtered
-  `ADC_AVDD`; optional upgrade to an external 16-bit I²C ADC on `GP2/GP3` if
+  over `0–25%` O₂). See [README.md](README.md#o₂-cell-es1-o2-25-01).
+- **ADC:** `STM32C071` 12-bit `ADC1` (`PA0`/`ADC_IN0`, 16-sample hardware-calibrated
+  average); optional upgrade to an external 16-bit I²C ADC if lower noise floor
+  is ever needed.
   needed after noise testing.
 
 ---
@@ -143,7 +144,7 @@ electrolyte, and last 5+ years:
 1. **Best buildable all-in-one card today:** **`EC Sense ES1-O2-25-01`**
    (Taobao) — or **`Amphenol SGX PS1-O2-25%`** if sourcing from Western
    distributors (Mouser/DigiKey/RS/Farnell) — in the
-   [single-PCB direct](card-plan.md) card design.
+   [single-PCB direct](README.md) card design.
 2. **Only ways to hit zero protrusion (`≤ 6.8 mm`):** Request a B2B eval
    sample/quote for **`FaradaIC Faraday-Ox`** (`2 × 2 × 1 mm` MEMS chip), or
    build a **custom SMD phase-fluorometer** reading a `Ø5 mm` **`PreSens

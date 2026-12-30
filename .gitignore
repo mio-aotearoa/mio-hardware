@@ -14,7 +14,6 @@
 !/fwair/pcb/fab/README.md
 /fwair/mechanical/stl/
 /fwair-o2-co2/mechanical/stl/
-/fwair-o2-co2-stm32/mechanical/stl/
 # Local editor/file history directories.
 .history/
 

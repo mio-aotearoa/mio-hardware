@@ -10,8 +10,6 @@ Every board footprint becomes a symbol with one schematic pin per unique pad
 number.  Pins with a board net get a global label with that exact net name;
 pins without a net get a no-connect flag.  The generated schematic therefore
 contains the same components and pin-to-net connections as the routed board.
-The separately installed 21VOC module is shown on the schematic and excluded
-from the carrier PCB and fabrication lists.
 """
 
 from __future__ import annotations
@@ -38,42 +36,40 @@ LIB_OUT = Path(__file__).with_name("o2-co2-card.kicad_sym")
 ROOT_UUID = "1c7b5e42-9f60-4d3a-8e17-5a2c4d9b6f01"
 
 LCSC = {
-    "U1": "C41378174",  # RP2354A, Raspberry Pi (owned)
+    "U1": "C42116634",  # STM32C071KBU6, STMicroelectronics (UFQFPN-32, JLCPCB Extended)
     "U2": "C156285",    # AP2127K-3.3TRG1, Diodes Inc. (owned)
-    "U3": "C49191471",  # STCC4-D-R3, Sensirion (Taobao / distributor)
-    "U4": "C2848306",   # SHT40-AD1B-R3, Sensirion (alt C2909890 -R2, Taobao / distributor)
-    "U5": "C527573",    # TLV2333IDGKR, TI (JLC/LCSC in stock, Taobao)
-    "L1": "C42411119",  # AOTA-B201610S3R3-101-T, Abracon (JLC/LCSC in stock)
-    "Y1": "C20625731",  # ABM8-272-T3, Abracon (owned)
-    "P1": "C54829850",  # PTCMW-H16B-023, YWF (owned, 0.8 mm straddle plug)
+    "U3": "C49191471",  # STCC4-D-R3, Sensirion (JLCPCB local stock)
+    "U4": "C2848306",   # SHT40-AD1B-R3, Sensirion (JLCPCB local stock)
+    "U5": "C527573",    # TLV2333IDGKR, TI (JLCPCB local stock)
+    "P1": "C54829850",  # PTCMW-H16B-023, YWF (owned, 0.8 mm straddle plug, hand-solder)
     "D1": "C2844720",   # TPD2EUSB30DRTR-TP, Tech Public (owned, SOT-723)
+    "D2": "C965884",    # XL-3210RGBC-YG, XINGLIGHT (side-view RGB LED, common anode, JLCPCB local stock)
+    "BZ1": "C49246958", # SMD9018, XHXDZ (JLCPCB local stock, 9.0x9.0x1.8mm 4 kHz passive piezo)
     "J1": "C6293298",   # M50-3150542, Harwin (JLC in stock, 1.27mm 2x5P H=2.20mm dual-entry SMD)
+    "SW1": "C231329",   # B3U-1000P, Omron (3.0x2.5x1.6mm top-actuated SMD tactile switch, BOOT0)
 }
 for _ref in (
-    "C8", "C9", "C10", "C11", "C12", "C13", "C14", "C15", "C16", "C17", "C18", "C19",
-    "C22", "C23", "C24", "C26", "C27", "C28", "C29", "C31",
+    "C8",
+    "C22", "C23", "C24", "C26", "C27", "C28", "C29",
 ):
     LCSC[_ref] = "C60474"    # 100 nF 16 V X7R 0402, Yageo (owned; alt C307331 Samsung)
 for _ref in ("C5", "C6", "C25"):
     LCSC[_ref] = "C52923"    # 1 uF 25 V X5R 0402, Samsung (owned, Basic)
-for _ref in ("C1", "C2", "C3", "C4", "C30"):
+for _ref in ("C1",):
     LCSC[_ref] = "C368809"   # 4.7 uF 10 V X5R 0402, Samsung (owned)
 LCSC["C7"] = "C96446"        # 10 uF 25 V X5R 0603, Samsung (owned, <=1.0 mm)
-for _ref in ("C20", "C21"):
-    LCSC[_ref] = "C86285"    # 15 pF 50 V C0G 0402, Samsung (owned)
-for _ref in ("R2", "R3"):
-    LCSC[_ref] = "C2483156"  # 27 Ohm 1 % 0402, Stackpole (owned)
-for _ref in ("R4", "R19"):
-    LCSC[_ref] = "C138002"   # 33 Ohm 1 % 0402, Yageo (owned)
-for _ref in ("R1", "R6", "R14"):
+for _ref in ("R1", "R14"):
     LCSC[_ref] = "C25905"    # 5.1 kOhm 1 % 0402, UNI-ROYAL (owned, Basic)
-for _ref in ("R7", "R8", "R17"):
+for _ref in ("R17", "R25"):
     LCSC[_ref] = "C11702"    # 1 kOhm 1 % 0402, UNI-ROYAL (owned, Basic)
 for _ref in ("R10", "R11"):
     LCSC[_ref] = "C4109"     # 2.0 kOhm 1 % 0402, UNI-ROYAL (owned, Basic)
 for _ref in ("R12", "R13", "R15", "R18", "R20"):
     LCSC[_ref] = "C25744"    # 10 kOhm 1 % 0402, UNI-ROYAL (owned, Basic)
 LCSC["R16"] = "C106232"      # 100 Ohm 1 % 0402, Yageo (owned)
+LCSC["R21"] = "C25117"       # 470 Ohm 1 % 0402, UNI-ROYAL (JLCPCB Basic)
+for _ref in ("R22", "R23", "R24"):
+    LCSC[_ref] = "C25104"    # 330 Ohm 1 % 0402, UNI-ROYAL (JLCPCB Basic)
 
 
 # Deterministic UUIDs: the schematic is generated from the board, so every
@@ -210,7 +206,7 @@ def main() -> None:
             i += 2
         col = i // 13
         row = i % 13
-        placements[sym.ref] = (309.88 + col * 69.85, 25.4 + row * 27.94)
+        placements[sym.ref] = (240.03 + col * 69.85, 25.4 + row * 27.94)
 
     out = []
     out.append("(kicad_sch")
@@ -221,11 +217,11 @@ def main() -> None:
     out.append('\t(paper "A2")')
     out.append("\t(title_block")
     out.append('\t\t(title "O2 and CO2 Expansion Card")')
-    out.append('\t\t(date "2026-12-22")')
+    out.append('\t\t(date "2026-12-30")')
     out.append('\t\t(rev "Rev A")')
     out.append('\t\t(company "fwair")')
-    out.append('\t\t(comment 1 "STCC4 CO2, SHT40 compensation, O2 analog front-end")')
-    out.append('\t\t(comment 2 "See card-plan.md for layout and fab notes")')
+    out.append('\t\t(comment 1 "STM32C071, STCC4 CO2, SHT40, O2 AFE, RGB LED, piezo buzzer")')
+    out.append('\t\t(comment 2 "See README.md for layout, BOM, and fab notes")')
     out.append("\t)")
     out.append("\t(lib_symbols")
     for sym in symbols:

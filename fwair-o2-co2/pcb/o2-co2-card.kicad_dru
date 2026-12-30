@@ -44,6 +44,12 @@
 	(constraint annular_width (min 0.075mm))
 )
 
+# Smaller vias with a 0.2 or 0.25 mm hole cost more.
+(rule "JLC via diameter 0.45 mm, no surcharge"
+	(condition "A.Type == 'Via'")
+	(constraint via_diameter (min 0.45mm))
+)
+
 # 0.20 mm recommended, 0.15 mm absolute minimum.
 (rule "JLC PTH pad ring"
 	(condition "A.Type == 'Pad' && A.isPlated()")
@@ -118,10 +124,8 @@
 	(constraint clearance (min 0.15mm))
 )
 
-# U1 (RP2354A, 0.4 mm pitch QFN) needs 0.2 mm wide pads. Confirm them with
-# JLCPCB before ordering this board.
 (rule "JLC SMD pad size 0.25 mm"
-	(condition "A.Type == 'Pad' && A.Pad_Type == 'SMD' && !A.memberOfFootprint('U1')")
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'SMD'")
 	(constraint assertion "A.Size_X >= 0.25mm && A.Size_Y >= 0.25mm")
 )
 

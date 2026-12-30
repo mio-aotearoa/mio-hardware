@@ -7,6 +7,7 @@
 
 use core::cell::UnsafeCell;
 use core::fmt::{self, Write};
+use core::mem::MaybeUninit;
 
 use panic_halt as _;
 
@@ -47,6 +48,61 @@ const ADC_AVG_SAMPLES: u32 = 16;
 const I2C_RETRY_LIMIT: u8 = 5;
 /// O2 cell warm-up from the datasheet; calibration is refused before this.
 const O2_WARM_UP: Duration = Duration::from_secs(15 * 60);
+/// STM32C071 system memory (ROM USB DFU bootloader) base address (AN2606).
+const SYSTEM_MEMORY: u32 = 0x1FFF_0000;
+/// RM0490 register addresses for remapping System Flash to `0x0000_0000`.
+const RCC_APBENR2: *mut u32 = 0x4002_1040 as *mut u32;
+const RCC_APBENR2_SYSCFGEN: u32 = 1 << 0;
+const SYSCFG_CFGR1: *mut u32 = 0x4001_0000 as *mut u32;
+const SYSCFG_CFGR1_MEM_MODE_MASK: u32 = 0x3;
+const SYSCFG_CFGR1_MEM_MODE_SYSTEM_FLASH: u32 = 0x1;
+/// Magic pair in `.uninit` SRAM requesting a jump to the ROM bootloader on the
+/// next soft reset. Two complementary words avoid false triggers on cold boot.
+const DFU_MAGIC: [u32; 2] = [0x4446_5530, !0x4446_5530];
+
+#[link_section = ".uninit.DFU_FLAG"]
+static mut DFU_FLAG: MaybeUninit<[u32; 2]> = MaybeUninit::uninit();
+
+/// If the previous run requested DFU via `enter_dfu()`, jump into the STM32C071
+/// ROM USB DFU bootloader before any clock or peripheral is initialized.
+fn maybe_bootload_dfu() {
+    unsafe {
+        let ptr = core::ptr::addr_of_mut!(DFU_FLAG) as *mut [u32; 2];
+        if core::ptr::read_volatile(ptr) == DFU_MAGIC {
+            // Clear immediately so the next reset after DFU boots normally.
+            core::ptr::write_volatile(ptr, [0, 0]);
+            cortex_m::interrupt::disable();
+            // Wait ~100 ms at reset 12 MHz HSISYS while USB DPPU is off so the
+            // host sees a clean disconnect before the ROM bootloader enumerates.
+            cortex_m::asm::delay(1_200_000);
+            // Enable SYSCFG clock and map System Flash (0x1FFF_0000) to 0x0000_0000.
+            let apbenr2 = core::ptr::read_volatile(RCC_APBENR2);
+            core::ptr::write_volatile(RCC_APBENR2, apbenr2 | RCC_APBENR2_SYSCFGEN);
+            // Dummy read-back ensures the APB clock enable takes effect before SYSCFG access.
+            let _ = core::ptr::read_volatile(RCC_APBENR2);
+            cortex_m::asm::dsb();
+            let cfgr1 = core::ptr::read_volatile(SYSCFG_CFGR1);
+            core::ptr::write_volatile(
+                SYSCFG_CFGR1,
+                (cfgr1 & !SYSCFG_CFGR1_MEM_MODE_MASK) | SYSCFG_CFGR1_MEM_MODE_SYSTEM_FLASH,
+            );
+            cortex_m::asm::dsb();
+            cortex_m::asm::isb();
+            cortex_m::asm::bootload(SYSTEM_MEMORY as *const u32);
+        }
+    }
+}
+
+/// Trigger a clean system reset into the STM32C071 ROM USB DFU bootloader.
+fn enter_dfu() -> ! {
+    cortex_m::interrupt::disable();
+    unsafe {
+        let ptr = core::ptr::addr_of_mut!(DFU_FLAG) as *mut [u32; 2];
+        core::ptr::write_volatile(ptr, DFU_MAGIC);
+    }
+    cortex_m::asm::dsb();
+    cortex_m::peripheral::SCB::sys_reset();
+}
 
 /// Calibration commands from the USB receive task to the main loop.
 static COMMANDS: Queue<CriticalSectionRawMutex, Command, 2> = Queue::new();
@@ -207,6 +263,8 @@ fn write_record(
 
 #[embassy_executor::main]
 async fn main(spawner: Spawner) {
+    maybe_bootload_dfu();
+
     // Enable HSI48 with USB SOF Clock Recovery System (CRS) so crystal-less
     // Full-Speed USB stays inside the +/-0.25% spec. Keep default 12 MHz
     // SYSCLK (HSI/4) to minimize MCU self-heating near the STCC4 sensor.
@@ -397,6 +455,19 @@ async fn main(spawner: Spawner) {
                 Some(Command::Reset) => {
                     calibration = None;
                     new_gain = Some(GAIN_ONE);
+                }
+                Some(Command::Dfu) => {
+                    red.set_level(Level::High);
+                    green.set_level(Level::High);
+                    blue.set_level(Level::High);
+                    tone.disable();
+                    if sender.dtr() {
+                        line.clear();
+                        let _ = write!(line, "{}\r\n", Reply::Bootloader);
+                        send(&mut sender, line.as_bytes()).await;
+                        Timer::after(Duration::from_millis(50)).await;
+                    }
+                    enter_dfu();
                 }
                 Some(Command::Invalid) => reply = Some(Reply::Error(CalError::BadCommand)),
                 None => {}

@@ -1,11 +1,16 @@
-// Fit model for the single-PCB all-in-one Framework O2 and CO2 expansion card.
+// Fit model for the single-PCB STM32C071 Framework O2 and CO2 expansion card.
 // Dimensions in millimeters. Uses the Framework reference card body:
 // 30 x 32 x 6.8 mm upper card shell with ONE 26 x 30 x 0.8 mm 4-layer PCB.
-// A JLCPCB in-stock Harwin M50-3150542 (LCSC C6293298) 1.27 mm 2x5P H = 2.20 mm
-// dual-entry SMD female header sits directly on F.Cu (Z = 3.85..6.05 mm, leaving
-// 0.75 mm solid lid roof), and the ES1-O2-25-01 plugs straight upward against
-// B.Cu (Z = 3.05 mm), protruding 2.75 mm below Z = 0 (total 9.55 mm — verify
-// your laptop desk gap >= 2.9 mm).
+//
+// Key hardware heights & lid reliefs:
+// - U1 is STM32C071KBU6 (UFQFPN32, 5.0 x 5.0 x 0.6 mm); no external crystal or inductor.
+// - SW1 (Omron B3U-1000P, 3.0 x 2.5 x 1.6 mm, top Z = 5.45 mm):
+//   0.30 mm lid relief pocket + 2.2 mm pinhole above the BOOT0 actuator.
+// - BZ1 (XHXDZ SMD9018, 9.0 x 9.0 x 1.8 mm, top Z = 5.65 mm):
+//   0.50 mm lid relief pocket + 3.0 mm sound port above the transducer center.
+// - D2 (XINGLIGHT XL-3210RGBC-YG side-view RGB LED, 3.2 x 1.5 x 1.0 mm,
+//   1.25 mm max height, top Z = 5.10 mm): fits under the flat lid and shines
+//   straight out of the open Y = 0 end of the card.
 //
 // Case frame: X = 0..30 (width), Y = 0..32 (Y = 0 exposed end, Y = 32 USB-C end),
 // Z = 0..6.8 (Z = 0 card floor, Z = 6.8 bay roof). Main PCB: Z = 3.05..3.85.
@@ -36,10 +41,6 @@ slot_h = 1.0;
 slot_spans = [[3.2, 10.8], [19.2, 26.8]];
 
 // ---- Direct B.Cu ES1-O2-25-01 + F.Cu bottom-entry 1.27 mm SMD header --------
-// J1 (Harwin M50-3150542, C6293298) sits directly on F.Cu (Z = 3.85..6.05 mm),
-// centered at case (15.00, 10.115) so Row 1 D0.65 mm NPTH bottom-entry holes
-// sit at case Y = 10.75 (X = 12.46, 15.00, 17.54) and 2x D0.70 mm locating-peg
-// holes sit at case Y = 10.115 (X = 13.095, 16.905).
 hdr_ctr = [15.00, 10.115];
 hdr_size = [6.86, 3.40, 2.20];
 pin_row_y = 10.75;
@@ -49,10 +50,6 @@ peg_xs = [15.00 - 1.905, 15.00 + 1.905];
 peg_hole_d = 0.70;
 
 // EC Sense ES1-O2-25-01 seated flush against main PCB B.Cu (Z = +3.05 mm):
-//   main square body: 11.5 x 11.5 x 4.8 mm (Z = -1.75..+3.05)
-//   side tabs:        12.5 x 5.0 x 1.5 mm (Z = +1.55..+3.05)
-//   inlet boss:       D = 6.0 mm, h = 1.0 mm (Z = -2.75..-1.75)
-//   white membrane:   D = 5.0 mm flush at Z = -2.75 mm
 es1_ctr = [15.00, 6.75];
 es1_body = [11.5, 11.5, 4.8];
 es1_tabs = [12.5, 5.0, 0.9]; // thickness scaled from the datasheet drawing
@@ -81,14 +78,25 @@ vent_rows = 3;
 vent_pitch = 2.0;
 vent_d = 1.4;
 
+// ---- Local indication: RGB LED D2 and piezo buzzer BZ1 ----------------------
+bz1_ctr = [6.52, 17.90];      // KiCad (131.52, 139.10)
+bz1_size = [9.00, 9.00, 1.80];
+bz1_sound_d = 3.0;
+
+d2_ctr = [15.00, 0.95];       // lens tip at Y = 0.20 (KiCad Y = 156.80)
+d2_size = [3.20, 1.50, 1.25]; // 1.00 nominal + 0.25 tolerance on height
+
+// ---- BOOT0 tactile switch SW1 (Omron B3U-1000P) -----------------------------
+sw1_ctr = [21.80, 28.45];     // KiCad (146.80, 128.55)
+sw1_size = [3.00, 2.50, 1.60];
+sw1_hole_d = 2.2;
+
 top_parts = [
-    ["U1 RP2354A", [23.60, 23.32], [7.0, 7.0, 0.9]],
-    ["L1 3.3uH", [24.45, 28.55], [2.0, 1.6, 1.0]],
-    ["Y1 crystal", [11.60, 18.20], [3.2, 2.5, 0.8]],
-    ["U2 AP2127K-3.3", [6.20, 25.60], [2.9, 2.8, 1.3]],
-    ["D1 TPD2EUSB30", [15.00, 20.65], [1.2, 0.8, 0.5]],
-    ["C7 0603 10uF", [6.00, 28.45], [1.6, 0.8, 0.9]],
-    ["U5 TLV2333", [24.45, 6.10], [3.0, 3.0, 1.1]],
+    ["U1 STM32C071KBU6", [22.60, 22.80], [5.0, 5.0, 0.6]],
+    ["U2 AP2127K-3.3",   [6.20, 25.60],  [2.9, 2.8, 1.3]],
+    ["D1 TPD2EUSB30",    [15.00, 20.15], [1.2, 0.8, 0.5]],
+    ["C7 0603 10uF",     [6.00, 28.45],  [1.6, 0.8, 0.9]],
+    ["U5 TLV2333",       [24.45, 6.30],  [3.0, 3.0, 1.1]],
 ];
 
 plug_ctr = [15.0, 31.125];
@@ -109,9 +117,15 @@ echo(below_card_floor_mm = -shroud_z0);
 echo(pcb_to_lid_mm = lid_z - pcb_top);
 echo(stcc4_top_to_lid_mm = lid_z - (pcb_top + stcc4_size[2]));
 echo(sht40_top_to_lid_mm = lid_z - (pcb_top + sht40_size[2]));
-echo(rp2354a_top_to_lid_mm = lid_z - (pcb_top + 0.9));
+echo(stm32_top_to_lid_mm = lid_z - (pcb_top + 0.6));
+echo(bz1_top_z_mm = pcb_top + bz1_size[2]);
+echo(lid_wall_over_bz1_mm = base[2] - (pcb_top + bz1_size[2] + 0.15));
+echo(sw1_top_z_mm = pcb_top + sw1_size[2]);
+echo(lid_wall_over_sw1_mm = base[2] - (pcb_top + sw1_size[2] + 0.15));
+echo(d2_max_top_z_mm = pcb_top + d2_size[2]);
+echo(d2_to_lid_min_mm = lid_z - (pcb_top + d2_size[2]));
 echo(socket_top_z_mm = pcb_top + hdr_size[2]);
-echo(lid_wall_over_socket_mm = base[2] - (pcb_top + hdr_size[2]));
+echo(lid_wall_over_socket_mm = base[2] - (pcb_top + hdr_size[2] + 0.05));
 echo(es1_body_bottom_z_mm = pcb_h - es1_body[2]);
 echo(es1_inlet_bottom_z_mm = es1_bottom_z);
 
@@ -119,6 +133,7 @@ echo(es1_inlet_bottom_z_mm = es1_bottom_z);
 module card_lid() {
     difference() {
         expansion_card_lid();
+        // 3x3 CO2/RH vent grille over STCC4 and SHT40
         for (r = [0 : vent_rows - 1], c = [0 : vent_cols - 1])
             translate([
                 vent_ctr[0] + (c - (vent_cols - 1) / 2) * vent_pitch,
@@ -129,12 +144,28 @@ module card_lid() {
         // 0.40 mm relief pocket over PTCMW-H16B-023 rear housing (max Z = 5.35 mm)
         translate([plug_rear_ctr[0] - 4.5, plug_rear_ctr[1] - 2.0, lid_z - 0.1])
             cube([9.0, 4.0, 0.5]);
-        // 0.80 mm relief pocket over J1 Harwin M50-3150542 (top Z = 6.05 mm,
-        // leaving 0.70 mm solid plastic lid roof below Z = 6.80 mm bay roof)
+        // 0.80 mm relief pocket over J1 Harwin M50-3150542 (top Z = 6.05 mm)
         translate([hdr_ctr[0] - hdr_size[0] / 2 - 0.30,
                    hdr_ctr[1] - hdr_size[1] / 2 - 0.30,
                    lid_z - 0.1])
             cube([hdr_size[0] + 0.60, hdr_size[1] + 0.60, 0.90]);
+        // 0.50 mm relief pocket over BZ1 SMD9018 (top Z = 5.65 mm,
+        // leaving 1.00 mm solid lid roof + 0.15 mm vertical clearance)
+        translate([bz1_ctr[0] - bz1_size[0] / 2 - 0.30,
+                   bz1_ctr[1] - bz1_size[1] / 2 - 0.30,
+                   lid_z - 0.1])
+            cube([bz1_size[0] + 0.60, bz1_size[1] + 0.60, 0.60]);
+        // Sound port through the lid roof above BZ1
+        translate([bz1_ctr[0], bz1_ctr[1], lid_z - 0.1])
+            cylinder(d = bz1_sound_d, h = side_wall + 0.2, $fn = 32);
+        // 0.30 mm relief pocket + pinhole over BOOT0 switch SW1 (top Z = 5.45 mm,
+        // leaving 1.20 mm solid lid roof + 0.15 mm vertical clearance)
+        translate([sw1_ctr[0] - sw1_size[0] / 2 - 0.30,
+                   sw1_ctr[1] - sw1_size[1] / 2 - 0.30,
+                   lid_z - 0.1])
+            cube([sw1_size[0] + 0.60, sw1_size[1] + 0.60, 0.40]);
+        translate([sw1_ctr[0], sw1_ctr[1], lid_z - 0.1])
+            cylinder(d = sw1_hole_d, h = side_wall + 0.2, $fn = 24);
     }
 }
 
@@ -168,12 +199,10 @@ module card_pcb() {
 }
 
 module o2_socket_and_sensor() {
-    // 1.27 mm 2x5P H = 2.20 mm bottom-entry SMD header directly on F.Cu (Z = 3.85..6.05)
     color([0.12, 0.12, 0.14])
         translate([hdr_ctr[0] - hdr_size[0] / 2, hdr_ctr[1] - hdr_size[1] / 2, pcb_top])
             cube(hdr_size);
 
-    // ES1-O2-25-01 plugged upward against B.Cu (Z = +3.05), inlet facing down
     color([0.18, 0.51, 0.35]) {
         translate([es1_ctr[0] - es1_body[0] / 2, es1_ctr[1] - es1_body[1] / 2, pcb_h - es1_body[2]])
             cube(es1_body);
@@ -194,6 +223,18 @@ module card_components() {
     color([0.90, 0.90, 0.87])
         translate([sht40_ctr[0] - sht40_size[0] / 2, sht40_ctr[1] - sht40_size[1] / 2, pcb_top])
             cube(sht40_size);
+    // Piezo buzzer BZ1
+    color([0.92, 0.80, 0.32])
+        translate([bz1_ctr[0] - bz1_size[0] / 2, bz1_ctr[1] - bz1_size[1] / 2, pcb_top])
+            cube(bz1_size);
+    // RGB LED D2
+    color([0.96, 0.96, 0.94])
+        translate([d2_ctr[0] - d2_size[0] / 2, d2_ctr[1] - d2_size[1] / 2, pcb_top])
+            cube(d2_size);
+    // BOOT0 switch SW1 (Omron B3U-1000P)
+    color([0.22, 0.22, 0.25])
+        translate([sw1_ctr[0] - sw1_size[0] / 2, sw1_ctr[1] - sw1_size[1] / 2, pcb_top])
+            cube(sw1_size);
     color([0.16, 0.17, 0.19])
         for (p = top_parts)
             translate([p[1][0] - p[2][0] / 2, p[1][1] - p[2][1] / 2, pcb_top])

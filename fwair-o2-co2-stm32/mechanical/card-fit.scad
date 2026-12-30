@@ -6,9 +6,9 @@
 // - U1 is STM32C071KBU6 (UFQFPN32, 5.0 x 5.0 x 0.6 mm); Y1 and L1 removed.
 // - BZ1 (XHXDZ SMD9018, 9.0 x 9.0 x 1.8 mm, top Z = 5.65 mm):
 //   0.50 mm lid relief pocket + 3.0 mm sound port above the transducer center.
-// - D2 (Wuerth 150141M173100 PLCC4 RGB LED, 3.5 x 2.8 x 2.1 mm max, top Z = 5.95 mm):
-//   front-edge lid light window (X = 12.8..17.2, Y = 0..3.9) clears the LED body
-//   and lets the indicator shine out the exposed front edge of the card.
+// - D2 (XINGLIGHT XL-3210RGBC-YG side-view RGB LED, 3.2 x 1.5 x 1.0 mm,
+//   1.25 mm max height, top Z = 5.10 mm): fits under the flat lid and shines
+//   straight out of the open Y = 0 end of the card.
 //
 // Case frame: X = 0..30 (width), Y = 0..32 (Y = 0 exposed end, Y = 32 USB-C end),
 // Z = 0..6.8 (Z = 0 card floor, Z = 6.8 bay roof). Main PCB: Z = 3.05..3.85.
@@ -80,8 +80,8 @@ bz1_ctr = [6.52, 17.90];      // KiCad (131.52, 139.10)
 bz1_size = [9.00, 9.00, 1.80];
 bz1_sound_d = 3.0;
 
-d2_ctr = [15.00, 2.00];       // KiCad (140.00, 155.00)
-d2_size = [3.50, 2.80, 2.10]; // 1.90 typ, 2.10 max per Wuerth datasheet
+d2_ctr = [15.00, 0.95];       // lens tip at Y = 0.20 (KiCad Y = 156.80)
+d2_size = [3.20, 1.50, 1.25]; // 1.00 nominal + 0.25 tolerance on height
 
 top_parts = [
     ["U1 STM32C071KBU6", [22.60, 22.80], [5.0, 5.0, 0.6]],
@@ -113,6 +113,7 @@ echo(stm32_top_to_lid_mm = lid_z - (pcb_top + 0.6));
 echo(bz1_top_z_mm = pcb_top + bz1_size[2]);
 echo(lid_wall_over_bz1_mm = base[2] - (pcb_top + bz1_size[2] + 0.15));
 echo(d2_max_top_z_mm = pcb_top + d2_size[2]);
+echo(d2_to_lid_min_mm = lid_z - (pcb_top + d2_size[2]));
 echo(socket_top_z_mm = pcb_top + hdr_size[2]);
 echo(lid_wall_over_socket_mm = base[2] - (pcb_top + hdr_size[2] + 0.05));
 echo(es1_body_bottom_z_mm = pcb_h - es1_body[2]);
@@ -147,12 +148,6 @@ module card_lid() {
         // Sound port through the lid roof above BZ1
         translate([bz1_ctr[0], bz1_ctr[1], lid_z - 0.1])
             cylinder(d = bz1_sound_d, h = side_wall + 0.2, $fn = 32);
-        // Front-edge light window over D2 (150141M173100, max Z = 5.95 mm)
-        // Clears the LED body and exposes the glow at the visible front edge
-        translate([d2_ctr[0] - d2_size[0] / 2 - 0.45,
-                   0.0,
-                   lid_z - 0.1])
-            cube([d2_size[0] + 0.90, d2_ctr[1] + d2_size[1] / 2 + 0.50, side_wall + 0.2]);
     }
 }
 

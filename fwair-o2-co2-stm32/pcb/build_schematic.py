@@ -43,7 +43,7 @@ LCSC = {
     "U5": "C527573",    # TLV2333IDGKR, TI (JLCPCB local stock)
     "P1": "C54829850",  # PTCMW-H16B-023, YWF (owned, 0.8 mm straddle plug, hand-solder)
     "D1": "C2844720",   # TPD2EUSB30DRTR-TP, Tech Public (owned, SOT-723)
-    "D2": "C5342281",   # 150141M173100, Wuerth Elektronik (PLCC4 RGB LED, common anode)
+    "D2": "C965884",    # XL-3210RGBC-YG, XINGLIGHT (side-view RGB LED, common anode, JLCPCB local stock)
     "BZ1": "C49246958", # SMD9018, XHXDZ (JLCPCB local stock, 9.0x9.0x1.8mm 4 kHz passive piezo)
     "J1": "C6293298",   # M50-3150542, Harwin (JLC in stock, 1.27mm 2x5P H=2.20mm dual-entry SMD)
 }
@@ -205,7 +205,7 @@ def main() -> None:
             i += 2
         col = i // 13
         row = i % 13
-        placements[sym.ref] = (309.88 + col * 69.85, 25.4 + row * 27.94)
+        placements[sym.ref] = (240.03 + col * 69.85, 25.4 + row * 27.94)
 
     out = []
     out.append("(kicad_sch")

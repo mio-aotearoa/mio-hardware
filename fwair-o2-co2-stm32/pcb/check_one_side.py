@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check that the card is built to be soldered on one face.
 
-Every part must sit on F.Cu. The ten test pads are bare copper, so they do not
+Every part must sit on F.Cu. The test pads are bare copper, so they do not
 need soldering and may sit on either face; the check reports where they are.
 Run from the pcb directory, or as `make side`.
 """
@@ -10,7 +10,7 @@ from pathlib import Path
 import re
 
 BOARD = Path(__file__).resolve().parent / "o2-co2-card.kicad_pcb"
-TEST_PADS = {f"TP{i}" for i in range(1, 11)}
+TEST_PADS = {f"TP{i}" for i in range(1, 16)}
 
 
 def block_end(text, start):

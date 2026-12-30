@@ -238,9 +238,9 @@ async fn main(spawner: Spawner) {
     // RGB LED, common anode on 5 V VBUS: drive 5V-tolerant PB3/PB4/PB5 as
     // open-drain so Level::High is Hi-Z (no red LED ghosting or VBUS->3V3
     // back-feeding when off) and Level::Low sinks current to light a colour.
-    let mut red = OutputOpenDrain::new(p.PB3, Level::High, Speed::Low);
-    let mut green = OutputOpenDrain::new(p.PB4, Level::High, Speed::Low);
-    let mut blue = OutputOpenDrain::new(p.PB5, Level::High, Speed::Low);
+    let mut red = OutputOpenDrain::new(p.PB5, Level::High, Speed::Low);
+    let mut green = OutputOpenDrain::new(p.PB3, Level::High, Speed::Low);
+    let mut blue = OutputOpenDrain::new(p.PB4, Level::High, Speed::Low);
 
     let mut flash = Flash::new_blocking(p.FLASH);
     let mut last_seq = last_sequence(&mut flash);

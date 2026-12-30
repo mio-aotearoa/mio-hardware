@@ -147,16 +147,40 @@ can be cut to isolate `SENSOR_VCC` even after `BZ1` is soldered.
 
 ## Production BOM and fabrication notes
 
-- **PCB spec:** 4-layer, `0.80 mm` finished thickness (JLCPCB `JLC04081H-7628`
-  or `JLC04081H-3313`), 1 oz outer / 0.5 oz inner copper, ENIG or lead-free
-  HASL, single-sided SMT (`F.Cu` only).
+- **JLCPCB order options:**
+
+  | Option | Choose | Why |
+  |---|---|---|
+  | Layers | 4 | |
+  | PCB thickness | **0.8 mm** | `P1` clamps a 0.80 mm board (YWF drawing `P-TCM-007`, sheet 2); the case and pin lengths assume it too |
+  | Copper | 1 oz outer, 0.5 oz inner | JLCPCB default |
+  | Impedance control | No | USB is full speed over a few millimetres |
+  | Surface finish | ENIG | Flat pads for `U1`, `U3`, and `U4` |
+  | Via covering | Resin filled and copper capped | Four vias in U1 pad 33 and one at C1 pad 1 can wick solder |
+  | Minimum via | 0.2 mm hole, 0.45 mm diameter | Avoids the small-via surcharge |
+
+- **Order remark for JLCPCB:** "J1 has non-plated 0.65 mm and 0.70 mm holes
+  0.223 mm apart, as the connector needs. Please drill as drawn and keep them
+  non-plated. Please confirm the production file before making the boards."
+  Wait for confirmation that the 0.45 mm pad-hole spacing rule excludes these
+  unplated holes. The
+  connector makers' own layouts leave less (Harwin 0.193 mm, GCT 0.173 mm).
+- **Production rules:** `pcb/o2-co2-card.kicad_dru` holds
+  [JLCPCB's published limits](https://jlcpcb.com/capabilities/pcb-capabilities),
+  with the J1 exception above. Run `make check` before export.
+- **Assembly files:** Use the BOM and positions in `pcb/build/fab/assembly/`
+  for 37 SMT parts. The full purchasing BOM also includes hand-soldered P1.
+- **Placement check:** if JLCPCB assembles the board, check the rotation and
+  pin 1 of every IC, `D2`, and `J1` in their preview. KiCad and JLCPCB do not
+  always share the same zero angle.
 - **Assembly rules:** Use **no-clean solder paste only** and **do not wash or
   ultrasonically clean** populated boards (`STCC4`, `SHT40`, and `BZ1` are all
   non-washable).
 - **Hand-soldered / plug-in parts:**
   - `P1` (`PTCMW-H16B-023`, `C54829850`): straddle-mount USB-C plug with pads
     on both `F.Cu` and `B.Cu` — solder post-reflow if ordering single-sided SMT.
-  - `ES1-O2-25-01`: trim the sensor's `3.5 mm` pins to `~2.50 mm` and plug
+  - `ES1-O2-25-01`: trim the sensor's `3.5 mm` pins to `2.5 mm`
+    (`2.4–2.8 mm`), remove any burr, and plug
     straight upward from `B.Cu` into `J1` (`M50-3150542`, `C6293298`) after
     reflow; never solder directly to the sensor pins.
 - **LCSC BOM (`pcb/build/o2-co2-card-bom.csv`):** Every placed SMT part carries

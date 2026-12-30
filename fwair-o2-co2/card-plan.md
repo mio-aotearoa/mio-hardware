@@ -19,7 +19,7 @@ the official `ES1-O2-25-01` datasheet (V1.4, Page 3).
   alternates on the same pads: GCT `BD050-10-A-0-0500-L-D` or Taobao
   `1.27 2*5P 双排 贴片排母 塑高2.1mm 下插`.
 - **`ES1-O2-25-01` plugs directly upward against `B.Cu` (`Z = +3.05 mm`)**
-  through three `Ø0.58 mm` NPTH bottom-entry holes on Row 1 pins `1 / 5 / 9`
+  through three `Ø0.65 mm` NPTH bottom-entry holes on Row 1 pins `1 / 5 / 9`
   (`C / S / R` at `2.54 mm` pitch). Trim pins from `3.5 mm` to `~2.50 mm` so
   tips end at `Z = +5.55 mm` (`0.50 mm` recessed inside the PA6T plastic header
   and `1.25 mm` below the `6.80 mm` aluminum bay roof; well past `M50-315`'s
@@ -100,7 +100,7 @@ post-reflow if using single-sided SMT assembly.
   Y = 12.0–13.0`, `X = 3.2–10.8` and `19.2–26.8`) isolate the entire sensor
   island from `U1` (`RP2354A`), leaving an `8.4 mm` center bridge carrying `J1`.
 - **`J1` socket holes:** `J1` sits dead-center at `case (15.00, 10.115)`
-  (`KiCad (140.00, 146.885)`), with Row 1 `Ø0.58 mm` NPTH bottom-entry holes at
+  (`KiCad (140.00, 146.885)`), with Row 1 `Ø0.65 mm` NPTH bottom-entry holes at
   `case Y = 10.75`, `X = 12.46 / 15.00 / 17.54` (`C = O2_CE`, `S = O2_WE_CELL`,
   `R = O2_RE`) and `2× Ø0.70 mm` locating-peg NPTH holes at `case Y = 10.115`,
   `X = 13.095 / 16.905`.
@@ -176,7 +176,7 @@ No pull-ups on the `SHT40` bus; `STCC4` drives `SCL_C` and includes internal
 - `J1` (`o2-co2:PinSocket_2x05_P1.27mm_H2.15_BottomEntry_SMD`, populated with
   **Harwin `M50-3150542` `C6293298`**) sits on `F.Cu` at `KiCad (140.00,
   146.885)` with Row 1 pins `1` (`O2_CE`), `5` (`O2_WE_CELL`), and `9`
-  (`O2_RE`) directly over three `Ø0.58 mm` NPTH bottom-entry holes at exact
+  (`O2_RE`) directly over three `Ø0.65 mm` NPTH bottom-entry holes at exact
   `2.54 mm` pitch. Trim the sensor's `3.5 mm` pins to **`~2.50 mm`** and plug
   straight upward from `B.Cu` after reflow — never solder directly to sensor
   pins.

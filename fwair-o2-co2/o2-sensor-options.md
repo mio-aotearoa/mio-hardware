@@ -105,7 +105,7 @@ electrolyte, and last 5+ years:
 - **Selected (JLCPCB SMT in stock):** **Harwin `M50-3150542`** (`LCSC C6293298`,
   `1.27 mm 2×5P H = 2.20 mm` dual-entry / bottom-entry SMD female header,
   gold-flash contact + tin tail, `0.40 mm` pin rating, `2× Ø0.70 mm` locating-peg
-  NPTH + `3× Ø0.58 mm` bottom-entry pin NPTH —
+  NPTH + `3× Ø0.65 mm` bottom-entry pin NPTH —
   [Harwin M50-315 Drawing PDF](https://biakom.com/pdf/M50-315.pdf)).
   - Pegless drop-ins on the same SMD pads: **GCT `BD050-10-A-0-0500-L-D`**
     ([BD050 Drawing PDF](https://gct.co/files/drawings/bd050.pdf)) or Taobao

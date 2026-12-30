@@ -8,7 +8,7 @@ reusing 17/22 BOM lines already purchased in LCSC order `SO2612206381`
 (including straddle-mount USB-C plug `P1` YWF `PTCMW-H16B-023` `C54829850`).
 
 The card uses a single `0.80 mm` 4-layer PCB with 100% single-sided SMT on
-`F.Cu` (59 placed parts including `J1`, the JLCPCB in-stock **Harwin
+`F.Cu` (58 placed parts including `J1`, the JLCPCB in-stock **Harwin
 `M50-3150542` `C6293298` `1.27 mm 2×5P H = 2.20 mm` dual-entry / bottom-entry
 SMD female header**), leaving `0.75 mm` of clearance to the bay roof (`0.70 mm`
 solid lid roof; trimmed sensor pins end `1.25 mm` below the bay roof). It
@@ -33,16 +33,19 @@ committed.
 - **PCB:** 4 layers (`F.Cu` / `In1.Cu` / `In2.Cu` / `B.Cu`), `0.80 mm` thick,
   `1 oz` copper, `26 × 30 mm` outline. No controlled-impedance stackup is
   requested (USB is full-speed with 27 Ω series resistors).
-- **Finish:** lead-free HASL or ENIG.
+- **Finish:** ENIG (flat pads for the 0.4 mm pitch `U1`).
+- **Ask JLCPCB to confirm:** the `0.2 mm` wide `U1` pads (their page lists
+  `0.25 mm` as the smallest SMD pad) and the `0.223 mm` between `J1`'s pin and
+  peg holes. The `0.40 mm` vias carry a small-via surcharge.
 - **Routed features (Edge.Cuts):** the USB-C edge notch and the two `1.0 mm`
   wide, round-ended thermal slots. Order the board outline milled.
 - **Drills:** 173 plated (`164 × 0.20 mm`, `9 × 0.25 mm`) and 7 non-plated
-  (`3 × 0.58 mm`, `2 × 0.70 mm`, `2 × 2.20 mm`). The 9 `0.25 mm` holes are the
-  `U1` thermal vias (`0.60 mm` pad) inside the exposed pad; they are tented,
-  not plugged.
+  (`3 × 0.65 mm`, `2 × 0.70 mm`, `2 × 2.20 mm`). The 9 `0.25 mm` holes are the
+  `U1` thermal vias (`0.60 mm` pad) inside the exposed pad; request resin filling
+  and copper capping to prevent solder loss.
 - **Silkscreen:** no reference labels or graphics. Use `card-plan.md` and the
   assembly files for part locations.
-- **Assembly:** single-sided SMT on `F.Cu` (59 placed parts). Order the SMT
+- **Assembly:** single-sided SMT on `F.Cu` (58 placed parts). Order the SMT
   from the BOM and position CSV. Test pads `TP1–TP10`, mounting holes and the
   copper net-tie `JP1` are not in the position file.
 - **Post-reflow, by hand:** solder straddle-mount `P1` (pads on both faces),
@@ -64,7 +67,7 @@ committed.
 - **To buy (O₂ socket `J1`, JLCPCB SMT in stock):**
   - 1× **Harwin `M50-3150542`** (**LCSC/JLCPCB `C6293298`**, `1.27 mm 2×5P
     H = 2.20 mm` dual-entry / bottom-entry SMD female header with `2× Ø0.55 mm`
-    locating pegs; footprint includes `2× Ø0.70 mm` peg NPTH + `3× Ø0.58 mm`
+    locating pegs; footprint includes `2× Ø0.70 mm` peg NPTH + `3× Ø0.65 mm`
     pin pass-through NPTH).
   - Global/Taobao pegless drop-ins on the same pads: GCT `BD050-10-A-0-0500-L-D`,
     Taobao `1.27 2*5P 双排 贴片排母 塑高2.1mm 下插` / `双面插` (avoid top-entry

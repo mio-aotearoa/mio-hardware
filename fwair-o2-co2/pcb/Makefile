@@ -94,7 +94,11 @@ fab: $(if $(filter 1,$(ALLOW_UNROUTED)),,preflight)
 		-o $(FAB)/assembly/$(BOARD)-bom.csv $(BOARD).kicad_sch
 	kicad-cli pcb export pos --side both --format csv --units mm --smd-only \
 		--exclude-dnp -o $(FAB)/assembly/$(BOARD)-pos.csv $(BOARD).kicad_pcb
-	(cd $(FAB) && zip -qr $(BOARD)-fabrication.zip gerbers drill)
+	# P1 straddles both faces and is hand-soldered after reflow.
+	sed -i '/^"P1",/d' $(FAB)/assembly/$(BOARD)-bom.csv $(FAB)/assembly/$(BOARD)-pos.csv
+	sed -i '1s/.*/Designator,Val,Package,Mid X,Mid Y,Rotation,Layer/' $(FAB)/assembly/$(BOARD)-pos.csv
+	rm -f $(FAB)/$(BOARD)-fabrication.zip
+	(cd $(FAB) && zip -q $(BOARD)-fabrication.zip gerbers/$(BOARD)-*.g?? gerbers/$(BOARD)-*.g[12] drill/$(BOARD)-PTH.drl drill/$(BOARD)-NPTH.drl)
 	@echo "wrote fabrication files under $(FAB)/"
 
 clean:

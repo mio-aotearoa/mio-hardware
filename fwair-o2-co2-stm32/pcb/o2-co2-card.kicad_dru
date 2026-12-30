@@ -1,175 +1,150 @@
 (version 1)
-# Custom Design Rules (DRC) for KiCAD 7.0 (Stored in '<project>.kicad_dru' file).
+# JLCPCB production rules: FR-4, 4 layers, 1 oz outer copper, 0.8 mm.
 #
-# Matching JLCPCB capabilities: https://jlcpcb.com/capabilities/pcb-capabilities
-#
-# KiCad documentation: https://docs.kicad.org/master/id/pcbnew/pcbnew_advanced.html#custom_design_rules
-#
-# Inspiration
-# - https://gist.github.com/darkxst/f713268e5469645425eed40115fb8b49 (with comments)
-# - https://gist.github.com/denniskupec/e163d13b0a64c2044bd259f64659485e (with comments)
+# Limits: https://jlcpcb.com/capabilities/pcb-capabilities, read 2026-12-30.
+# Cross-checked with https://github.com/Cimos/kicad-druid (8af046d).
+# If several rules match, KiCad uses the last one, so special cases come last.
+# Board Setup also enforces project minima, including 0.127 mm tracks.
 
-# TODO new rule: NPTH pads.
-# Inner diameter of pad should be 0.4-0.5 mm larger than NPTH drill diameter.
-# JLCPCB: "We make NPTH via dry sealing film process, if customer would like a NPTH but around with pad/copper, our engineer will dig out around pad/copper about 0.2mm-0.25mm, otherwise the metal potion will be flowed into the hole and it becomes a PTH. (there will be no copper dig out optimization for single board)."
+# --- Drills ---
 
-# TODO: new rule for plated slots: min diameter/width 0.5 mm on 2 layers,
-# 0.35 mm on multilayer. JLCPCB capability page, read 2026-12-23.
-
-# TODO new rule: non-plated slots: min diameter/width 1.0mm
-# JLCPCB: "The minimum Non-Plated Slot Width is 1.0mm, please draw the slot outline in the mechanical layer(GML or GKO)""
-
-(rule "Track width, outer layer (1oz copper)"
-	(layer outer)
-	(condition "A.Type == 'track'")
-	(constraint track_width (min 0.127mm))
+(rule "JLC hole diameter 0.2 to 6.3 mm"
+	(constraint hole_size (min 0.2mm) (max 6.3mm))
 )
 
-# HOW IS THIS 0.mm? "Pad to track clearance 0.1mm" on JLC Capabilities site
-(rule "Track spacing, outer layer (1oz copper)"
-	(layer outer)
-	(condition "A.Type == 'track' && B.Type == A.Type")
-	(constraint clearance (min 0.10mm))
+# Smaller vias are possible, but cost more.
+(rule "JLC via hole 0.2 mm"
+	(condition "A.Type == 'Via'")
+	(constraint hole_size (min 0.2mm) (max 6.3mm))
 )
 
-(rule "Track width, inner layer"
+(rule "JLC NPTH 0.5 mm"
+	(condition "A.Type == 'Pad' && !A.isPlated()")
+	(constraint hole_size (min 0.5mm) (max 6.3mm))
+)
+
+(rule "JLC plated slot 0.35 mm"
+	(condition "A.Type == 'Pad' && A.isPlated() && A.Hole_Size_X != A.Hole_Size_Y")
+	(constraint hole_size (min 0.35mm) (max 6.3mm))
+)
+
+(rule "JLC non-plated slot 1.0 mm"
+	(condition "A.Type == 'Pad' && !A.isPlated() && A.Hole_Size_X != A.Hole_Size_Y")
+	(constraint hole_size (min 1.0mm) (max 6.3mm))
+)
+
+(rule "JLC through vias only"
+	(condition "A.Type == 'Via'")
+	(constraint assertion "!A.isBlindBuriedVia() && !A.isMicroVia()")
+)
+
+# Via diameter: 0.1 mm larger than the hole, 0.15 mm preferred.
+(rule "JLC via ring"
+	(condition "A.Type == 'Via'")
+	(constraint annular_width (min 0.075mm))
+)
+
+# Smaller vias with a 0.2 or 0.25 mm hole cost more.
+(rule "JLC via diameter 0.45 mm, no surcharge"
+	(condition "A.Type == 'Via'")
+	(constraint via_diameter (min 0.45mm))
+)
+
+# 0.20 mm recommended, 0.15 mm absolute minimum.
+(rule "JLC PTH pad ring"
+	(condition "A.Type == 'Pad' && A.isPlated()")
+	(constraint annular_width (min 0.15mm))
+)
+
+# --- Hole to hole ---
+
+(rule "JLC hole to hole, via to via"
+	(constraint hole_to_hole (min 0.2mm))
+)
+
+(rule "JLC pad hole to pad hole 0.45 mm"
+	(condition "A.Type == 'Pad' && B.Type == 'Pad'")
+	(constraint hole_to_hole (min 0.45mm))
+)
+
+(rule "JLC via hole to pad hole 0.45 mm"
+	(condition "A.Type == 'Via' && B.Type == 'Pad'")
+	(constraint hole_to_hole (min 0.45mm))
+)
+
+# Exception, to be confirmed by JLCPCB (see the order notes): J1's pin and peg
+# holes are 0.223 mm apart. Confirm that the 0.45 mm pad rule excludes NPTH. The
+# connector makers' own layouts leave less: Harwin M50-315 0.193 mm, GCT BD050
+# 0.173 mm.
+(rule "J1 pin hole to peg hole"
+	(condition "A.Type == 'Pad' && B.Type == 'Pad' && !A.isPlated() && !B.isPlated() && A.memberOfFootprint('J1') && B.memberOfFootprint('J1')")
+	(constraint hole_to_hole (min 0.22mm))
+)
+
+# --- Hole to copper ---
+
+(rule "JLC NPTH and via hole to copper 0.2 mm"
+	(constraint hole_clearance (min 0.2mm))
+)
+
+(rule "JLC PTH pad hole to copper, outer 0.28 mm"
+	(layer outer)
+	(condition "A.Type == 'Pad' && A.isPlated() && A.Net != B.Net")
+	(constraint hole_clearance (min 0.28mm))
+)
+
+(rule "JLC PTH pad hole to copper, inner 0.3 mm"
 	(layer inner)
-	(condition "A.Type == 'track'")
+	(condition "A.Type == 'Pad' && A.isPlated() && A.Net != B.Net")
+	(constraint hole_clearance (min 0.3mm))
+)
+
+# --- Copper ---
+
+(rule "JLC track width, outer 0.10 mm"
+	(layer outer)
+	(condition "A.Type == 'Track'")
+	(constraint track_width (min 0.10mm))
+)
+
+(rule "JLC track width, inner 0.09 mm"
+	(layer inner)
+	(condition "A.Type == 'Track'")
 	(constraint track_width (min 0.09mm))
 )
 
-(rule "Track spacing, inner layer"
-	(layer inner)
-	(condition "A.Type == 'track' && B.Type == A.Type")
-	(constraint clearance (min 0.09mm))
+# Not for zones: a custom rule would replace their own, wider clearance.
+(rule "JLC copper spacing 0.10 mm"
+	(condition "A.Type != 'Zone' && B.Type != 'Zone'")
+	(constraint clearance (min 0.10mm))
 )
 
-(rule "Silkscreen text"
+(rule "JLC SMD pad to pad 0.15 mm"
+	(condition "A.Type == 'Pad' && B.Type == 'Pad' && A.Net != B.Net")
+	(constraint clearance (min 0.15mm))
+)
+
+(rule "JLC SMD pad size 0.25 mm"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'SMD'")
+	(constraint assertion "A.Size_X >= 0.25mm && A.Size_Y >= 0.25mm")
+)
+
+# Routed board edge, all copper.
+(rule "JLC copper to routed edge 0.2 mm"
+	(constraint edge_clearance (min 0.2mm))
+)
+
+# --- Legend ---
+
+(rule "JLC silkscreen text"
 	(layer "?.Silkscreen")
-	(condition "A.Type == 'Text' || A.Type == 'Text Box'")
+	(condition "A.Type == 'Text' || A.Type == 'Text Box' || A.Type == 'Field'")
 	(constraint text_thickness (min 0.15mm))
 	(constraint text_height (min 1mm))
 )
 
-(rule "Pad to Silkscreen"
+(rule "JLC pad to silkscreen 0.15 mm"
 	(layer outer)
-	(condition "A.Type == 'pad' && B.Layer == '?.Silkscreen'")
+	(condition "A.Type == 'Pad' && B.Layer == '?.Silkscreen'")
 	(constraint silk_clearance (min 0.15mm))
 )
-
-# JLCPCB capability page, read 2026-12-23: copper clearance from routed
-# board edges >= 0.2 mm.
-(rule "Edge (routed) to track clearance"
-	(condition "A.Type == 'track'")
-	(constraint edge_clearance (min 0.2mm))
-)
-
-#(rule "Edge (v-cut) to track clearance"
-#	(condition "A.Type == 'track'")
-#	(constraint edge_clearance (min 0.4mm))
-#)
-
-# JLCPCB restrictions ambiguous:
-# Illustration: 0.2 mm, 1&2 layer: 0.3 mm, multilayer: "(0.15mm more costly)"
-# This rule handles diameter minimum and maximum for ALL holes.
-# Other specialized rules handle restrictions (e.g. Via, PTH, NPTH) 
-(rule "Hole diameter"
-	(constraint hole_size (min 0.2mm) (max 6.3mm))
-)
-
-(rule "Hole (NPTH) diameter"
-	(layer outer)
-	(condition "!A.isPlated()")
-	(constraint hole_size (min 0.5mm))
-)
-
-# TODO: Hole to board edge ≥ 1 mm. Min. board size 10 × 10 mm
-(rule "Hole (castellated) diameter"
-	(layer outer)
-	(condition "A.Type == 'pad' && A.Fabrication_Property == 'Castellated pad'")
-	(constraint hole_size (min 0.6mm))
-)
-
-# JLCPCB capability page, read 2026-12-23: "Via diameter should be 0.1 mm
-# (0.15 mm preferred) larger than via hole size". A 0.35 mm via with a 0.2 mm
-# hole has a 0.075 mm ring and is accepted. PTH pads need 0.20 mm recommended,
-# 0.15 mm absolute minimum on multilayer 1 oz.
-(rule "Annular ring width (via)"
-	(layer outer)
-	(condition "A.Type == 'via'")
-	(constraint annular_width (min 0.075mm))
-)
-
-(rule "Annular ring width (PTH pad)"
-	(layer outer)
-	(condition "A.Type == 'pad' && A.isPlated()")
-	(constraint annular_width (min 0.15mm))
-)
-
-# Hole to hole, different nets. JLCPCB capability page, read 2026-12-23:
-# via to via 0.2 mm, via to pad hole 0.45 mm, pad hole to pad hole 0.5 mm.
-(rule "Clearance: hole to hole (perimeter), via to via"
-	(layer outer)
-	(condition "A.Type == 'via' && B.Type == 'via' && A.Net != B.Net")
-	(constraint hole_to_hole (min 0.2mm))
-)
-
-(rule "Clearance: hole to hole (perimeter), via to pad hole"
-	(layer outer)
-	(condition "A.Type != B.Type && A.Net != B.Net")
-	(constraint hole_to_hole (min 0.45mm))
-)
-
-(rule "Clearance: hole to hole (perimeter), pad to pad"
-	(layer outer)
-	(condition "A.Type == 'pad' && B.Type == 'pad' && A.Net != B.Net")
-	(constraint hole_to_hole (min 0.5mm))
-)
-
-(rule "Clearance: hole to hole (perimeter), same net"
-	(layer outer)
-	(condition "A.Net == B.Net")
-	(constraint hole_to_hole (min 0.254mm))
-)
-
-# JLCPCB capability page, read 2026-12-23: NPTH to track 0.2 mm.
-(rule "Clearance: track to NPTH hole (perimeter)"
-	(condition "!A.isPlated() && B.Type == 'track' && A.Net != B.Net")
-	(constraint hole_clearance (min 0.2mm))
-)
-
-# Via hole to track 0.2 mm and PTH pad hole to track 0.28 mm outer / 0.3 mm
-# inner. JLCPCB capability page, read 2026-12-23 (0.35 mm recommended).
-(rule "Clearance: via hole to track"
-	(condition "A.Type == 'via' && B.Type == 'track' && A.Net != B.Net")
-	(constraint hole_clearance (min 0.2mm))
-)
-
-(rule "Clearance: track to PTH pad hole perimeter, outer"
-	(layer outer)
-	(condition "A.Type == 'pad' && A.isPlated() && B.Type == 'track' && A.Net != B.Net")
-	(constraint hole_clearance (min 0.28mm))
-)
-
-(rule "Clearance: track to PTH pad hole perimeter, inner"
-	(layer inner)
-	(condition "A.Type == 'pad' && A.isPlated() && B.Type == 'track' && A.Net != B.Net")
-	(constraint hole_clearance (min 0.3mm))
-)
-
-# TODO: try combining with rule "Clearance: PTH to track, different nets"
-# HOW IS THIS 0.2mm? "Pad to track clearance 0.1mm" on JLC Capabilities site
-(rule "Clearance: track to pad"
-	(condition "A.Type == 'pad' && B.Type == 'track' &&  A.Net != B.Net")
-	(constraint clearance (min 0.1mm)) 
-)
-
-# JLCPCB capability page, read 2026-12-23: "SMD pad to pad clearance
-# (different nets) 0.15 mm".
-(rule "Clearance: pad/via to pad/via"
-	(layer outer)
-#	(condition "(A.Type == 'Pad' || A.Type == 'Via') && (B.Type == 'Pad' || B.Type == 'Via') && A.Net != B.Net")	
-	(condition "A.isPlated() && B.isPlated() && A.Net != B.Net")
-	(constraint clearance (min 0.15mm))
-)
-

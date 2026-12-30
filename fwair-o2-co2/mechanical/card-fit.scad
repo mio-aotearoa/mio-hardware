@@ -37,14 +37,14 @@ slot_spans = [[3.2, 10.8], [19.2, 26.8]];
 
 // ---- Direct B.Cu ES1-O2-25-01 + F.Cu bottom-entry 1.27 mm SMD header --------
 // J1 (Harwin M50-3150542, C6293298) sits directly on F.Cu (Z = 3.85..6.05 mm),
-// centered at case (15.00, 10.115) so Row 1 D0.58 mm NPTH bottom-entry holes
+// centered at case (15.00, 10.115) so Row 1 D0.65 mm NPTH bottom-entry holes
 // sit at case Y = 10.75 (X = 12.46, 15.00, 17.54) and 2x D0.70 mm locating-peg
 // holes sit at case Y = 10.115 (X = 13.095, 16.905).
 hdr_ctr = [15.00, 10.115];
 hdr_size = [6.86, 3.40, 2.20];
 pin_row_y = 10.75;
 pin_xs = [12.46, 15.00, 17.54];
-pin_hole_d = 0.58;
+pin_hole_d = 0.65;
 peg_xs = [15.00 - 1.905, 15.00 + 1.905];
 peg_hole_d = 0.70;
 

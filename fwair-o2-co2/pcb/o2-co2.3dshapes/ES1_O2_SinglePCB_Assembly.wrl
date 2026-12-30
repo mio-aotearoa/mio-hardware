@@ -42,13 +42,13 @@ Transform {
     }
   ]
 }
-# ES1-O2-25-01 side tabs: 12.5 x 5.0 x 1.5 mm (z = -0.80..-2.30 -> center -1.55 = -0.610236)
+# ES1-O2-25-01 side tabs: 12.5 x 5.0 x 0.9 mm (z = -2.30..-3.20 -> center -2.75 = -1.082677)
 Transform {
-  translation 0 -1.324803 -0.610236
+  translation 0 -1.324803 -1.082677
   children [
     Shape {
       appearance Appearance { material Material { diffuseColor 0.12 0.12 0.14 specularColor 0.2 0.2 0.2 shininess 0.35 } }
-      geometry Box { size 4.921260 1.968504 0.590551 }
+      geometry Box { size 4.921260 1.968504 0.354331 }
     }
   ]
 }

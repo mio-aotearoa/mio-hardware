@@ -84,7 +84,7 @@ committed.
 | Channel | Sensor | Specified range | Notes |
 | --- | --- | --- | --- |
 | CO₂ | Sensirion `STCC4` + `SHT40` | 400–5,000 ppm | Thermal conductivity — valid in ambient air; readings shift if background O₂ changes. Weekly 400 ppm ASC baseline. |
-| O₂ | EC Sense `ES1-O2-25-01` | 0–25% vol. | Biased 3-electrode cell (−400 to −600 mV, 100 Ω load, −40 to −55 µA in air). Confirm bias polarity & `1.75 mm` pin-row edge offset on a physical sample before ordering final PCBs. |
+| O₂ | EC Sense `ES1-O2-25-01` | 0–25% vol. | Biased 3-electrode cell (−400 to −600 mV, 100 Ω load, −40 to −55 µA in air). Pin order and bias match the [datasheet V1.4](../ES1-O2-25_-01+Oxygen+Gas+Sensor_Datasheet_V1.4_20250206.pdf). It does not dimension the pin-row edge offset (`1.75 mm`, scaled from the drawing), so confirm that on a physical sample. |
 
 ## Documentation
 

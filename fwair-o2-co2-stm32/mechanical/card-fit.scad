@@ -50,7 +50,8 @@ peg_hole_d = 0.70;
 // EC Sense ES1-O2-25-01 seated flush against main PCB B.Cu (Z = +3.05 mm):
 es1_ctr = [15.00, 6.75];
 es1_body = [11.5, 11.5, 4.8];
-es1_tabs = [12.5, 5.0, 1.5];
+es1_tabs = [12.5, 5.0, 0.9]; // thickness scaled from the datasheet drawing
+es1_tab_z = 1.5;             // pin face to tab, datasheet V1.4 page 2
 es1_boss_d = 6.0;
 es1_boss_h = 1.0;
 es1_mem_d = 5.0;
@@ -188,7 +189,7 @@ module o2_socket_and_sensor() {
     color([0.18, 0.51, 0.35]) {
         translate([es1_ctr[0] - es1_body[0] / 2, es1_ctr[1] - es1_body[1] / 2, pcb_h - es1_body[2]])
             cube(es1_body);
-        translate([es1_ctr[0] - es1_tabs[0] / 2, es1_ctr[1] - es1_tabs[1] / 2, pcb_h - es1_tabs[2]])
+        translate([es1_ctr[0] - es1_tabs[0] / 2, es1_ctr[1] - es1_tabs[1] / 2, pcb_h - es1_tab_z - es1_tabs[2]])
             cube(es1_tabs);
         translate([es1_ctr[0], es1_ctr[1], es1_bottom_z])
             cylinder(d = es1_boss_d, h = es1_boss_h, $fn = 36);
@@ -242,8 +243,13 @@ module case_base(make_printable) {
         // Internal sensor pocket through card floor into shroud up to B.Cu (0.20 mm per side)
         translate([es1_ctr[0] - es1_body[0] / 2 - 0.20,
                    es1_ctr[1] - es1_body[1] / 2 - 0.20,
-                   pcb_h - es1_body[2]])
-            cube([es1_body[0] + 0.40, es1_body[1] + 0.40, 4.90]);
+                   pcb_h - es1_body[2] - 0.15])
+            cube([es1_body[0] + 0.40, es1_body[1] + 0.40, 5.05]);
+        // Side-tab slots, open upward so the sensor drops in with the PCB
+        translate([es1_ctr[0] - es1_tabs[0] / 2 - 0.20,
+                   es1_ctr[1] - es1_tabs[1] / 2 - 0.20,
+                   pcb_h - es1_tab_z - es1_tabs[2] - 0.30])
+            cube([es1_tabs[0] + 0.40, es1_tabs[1] + 0.40, 4.90]);
         // Circular bottom inlet aperture (D = 6.40 mm) flush at Z = -2.75 mm
         translate([es1_ctr[0], es1_ctr[1], shroud_z0 - 0.1])
             cylinder(d = es1_boss_d + 0.40, h = es1_boss_h + 0.20, $fn = 48);
